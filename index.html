@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.5</title>
+<title>ALL ABOUT SPL STUDIO · v0.5.1</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.5</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.5.1</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -333,38 +333,21 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
           <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
         <input type="file" accept="image/*" hidden>
       </div>
-      <div class="sub">Rating (type it exactly as in Picture 2)</div>
-      <canvas class="rt-prev" id="rtPrevRating" hidden></canvas>
-      <div style="margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:end">
-        <label class="field" style="min-width:0">Rating<input type="text" id="rtValue" inputmode="decimal" maxlength="6" placeholder="e.g. 8.4" style="width:100%;min-width:0;font-size:20px;font-weight:800;padding:7px 9px;border:1px solid var(--line);border-radius:8px;color:var(--navy)"></label>
-        <label class="field">Colour<input type="color" id="rtColor" value="#D28149"></label>
-        <button class="sm" id="rtColorAuto" style="align-self:flex-end" title="Read the rating colour from Picture 2">From picture</button>
-      </div>
-      <div class="warnline" id="rtValueWarn" hidden></div>
-      <label class="field" style="margin-top:6px">Rating label<input type="text" id="rtLabel" maxlength="24" style="padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-weight:700;color:var(--navy)"></label>
-      <div class="sub">Player information (from Picture 3)</div>
-      <canvas class="rt-prev" id="rtPrevStats" hidden></canvas>
-      <label class="field" style="margin-top:6px">Player name<input type="text" id="rtName" maxlength="40" style="padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-weight:700;color:var(--navy)"></label>
-      <label class="field" style="margin-top:6px">Info line (club · position · age …)<input type="text" id="rtInfo" maxlength="60" style="padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-weight:650;color:var(--navy)"></label>
-      <div class="sub">Statistics</div>
-      <label class="field">Show statistics as
-        <select id="rtStatsMode"><option value="typed">Typed values (clean)</option><option value="screenshot">Picture 3 itself (cropped)</option></select>
-      </label>
-      <div class="rt-rows" id="rtRows"></div>
-      <button class="sm" id="rtAddRow" style="margin-top:6px">+ Add row</button>
-      <p class="tn-note">Only what you type is shown — nothing is read or guessed automatically. Empty rows are left out.</p>
-      <label class="field" style="margin-top:6px">Rating panel side
-        <select id="rtSide"><option value="auto">Auto (opposite the player)</option><option value="right">Right (player on the left)</option><option value="left">Left (player on the right)</option></select>
-      </label>
+      <div class="info" id="rtStatus" style="margin-top:4px">Upload the three pictures, then tap Generate Design. Nothing needs typing.</div>
       <button class="primary btn-gen" id="btnRtGenerate">Generate Design</button>
       <button class="sm" id="btnRtReset" style="width:100%">Reset Layout</button>
+      <details style="margin-top:10px"><summary style="font-weight:700;color:var(--navy);cursor:pointer">Optional adjustments</summary>
+      <label class="field" style="margin-top:6px">Panel side
+        <select id="rtSide"><option value="auto">Auto (opposite the player)</option><option value="right">Right (player on the left)</option><option value="left">Left (player on the right)</option></select>
+      </label>
       <div id="rtFraming" hidden>
         <div class="sub">Photo framing</div>
         <div class="slider"><span>Zoom</span><input type="range" id="rfZoom" min="100" max="250" step="1"><output id="outRfZoom"></output></div>
         <div class="slider"><span>Left / right</span><input type="range" id="rfX" min="0" max="100" step="1"><output id="outRfX"></output></div>
         <div class="slider"><span>Up / down</span><input type="range" id="rfY" min="0" max="100" step="1"><output id="outRfY"></output></div>
       </div>
-      <p class="tn-note" id="rtAutoNote">Auto side estimates where the player is from the sharpest part of the photo (no face recognition). Check the face is clear; switch the side or use Photo framing if needed.</p>
+      <p class="tn-note" id="rtAutoNote">Auto side estimates where the player is from the sharpest part of the photo (no face recognition). Select the circle or panel in Edit for size and background options.</p>
+      </details>
     </section>
 
     <section class="panel" data-tab="create">
@@ -433,6 +416,19 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
           </div>
         </div>
         <label class="field" data-kinds="text arrow" style="margin-top:8px">Colour<select id="inColor"></select></label>
+        <div data-kinds="medal">
+          <div class="sub">Rating circle (Picture 2)</div>
+          <div class="slider"><span>Size</span><input type="range" id="inMdSize" min="120" max="1100" step="1"><output id="outMdSize"></output></div>
+          <div class="slider"><span>Content</span><input type="range" id="inMdZoom" min="60" max="130" step="1"><output id="outMdZoom"></output></div>
+        </div>
+        <div data-kinds="card">
+          <div class="sub">Statistics panel (Picture 3)</div>
+          <div class="slider"><span>Width</span><input type="range" id="inCdSize" min="200" max="1900" step="1"><output id="outCdSize"></output></div>
+        </div>
+        <div data-kinds="medal card">
+          <label class="check" style="margin-top:4px"><input type="checkbox" id="inShotBg"> Blend screenshot background into the panel</label>
+          <div class="slider"><span>Tolerance</span><input type="range" id="inShotTol" min="6" max="120" step="1"><output id="outShotTol"></output></div>
+        </div>
         <div data-kinds="rating">
           <div class="sub">Rating circle</div>
           <div class="slider"><span>Size</span><input type="range" id="inRtSize" min="80" max="900" step="1"><output id="outRtSize"></output></div>
@@ -596,7 +592,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.5' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.5.1' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -1164,6 +1160,146 @@ Kinds.stats = {
     ctx.restore();
   },
 };
+/* ---------------------------------------------------------------------
+   SCREENSHOT INTEGRATION — no OCR, no reconstruction: the screenshot's own
+   pixels are composited. Plain backgrounds connected to the edge are made
+   transparent (pass 1 = outer margin, pass 2 = the app's card background),
+   so headshot, badges, icons, numbers and logos sit directly on our panel.
+   Light-mode screenshots keep their background (dark text stays readable).
+   --------------------------------------------------------------------- */
+const PANEL_FILL = '#0E1330';
+const Extract = {
+  cache: new Map(),
+  hex(c) { return '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase(); },
+  get(a, opt = {}) {
+    const on = opt.on !== false, tol = clamp(+opt.tol || 40, 4, 160), key = `${a.id}|${on}|${tol}`;
+    if (this.cache.has(key)) return this.cache.get(key);
+    if (a.w * a.h > 16e6) return null;
+    const { c, x, id } = BgRemove.pixels(a), d = id.data, w = a.w, h = a.h, N = w * h;
+    const lum = q => (0.2126 * q[0] + 0.7152 * q[1] + 0.0722 * q[2]) / 255;
+    const med = idx => { const ch = [[], [], []]; for (const i of idx) for (let k = 0; k < 3; k++) ch[k].push(d[i * 4 + k]);
+      return ch.map(v => { if (!v.length) return 0; v.sort((p, q) => p - q); return v[v.length >> 1]; }); };
+    const dist = (i, q) => Math.hypot(d[i * 4] - q[0], d[i * 4 + 1] - q[1], d[i * 4 + 2] - q[2]);
+    const uni = (idx, q, t) => idx.length ? idx.filter(i => dist(i, q) <= t).length / idx.length : 0;
+    const border = []; const st = Math.max(1, Math.floor((w + h) / 1200));
+    for (let X = 0; X < w; X += st) border.push(X, (h - 1) * w + X); for (let Y = 0; Y < h; Y += st) border.push(Y * w, Y * w + w - 1);
+    const bg1 = med(border), u1 = uni(border, bg1, 30);
+    const res = { canvas: c, bbox: { l: 0, t: 0, r: 0, b: 0 }, removed: false, fill: this.hex(bg1), light: lum(bg1) > 0.6, plain: u1 >= 0.6 };
+    const trimTo = q => {                       // crop away margins of background colour q (no transparency change)
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) if (dist(Y * w + X, q) > tol) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+      if (x1 >= 0) res.bbox = { l: x0, t: y0, r: w - 1 - x1, b: h - 1 - y1 };
+    };
+    if (!on || !res.plain || res.light) {       // keep the screenshot's own background (but still trim plain margins)
+      if (res.plain) trimTo(bg1);
+      this.cache.set(key, res); return res;
+    }
+    const gone = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+    const flood = (bg, seedAll) => {
+      qh = qt = 0;
+      const ok = i => !gone[i] && dist(i, bg) <= tol;
+      if (seedAll) { for (let i = 0; i < N; i++) if (gone[i]) q[qt++] = i; }
+      else { const sd = i => { if (ok(i)) { gone[i] = 1; q[qt++] = i; } }; for (let X = 0; X < w; X++) { sd(X); sd((h - 1) * w + X); } for (let Y = 0; Y < h; Y++) { sd(Y * w); sd(Y * w + w - 1); } }
+      while (qh < qt) { const i = q[qh++], X = i % w;
+        for (const n of [X > 0 ? i - 1 : -1, X < w - 1 ? i + 1 : -1, i >= w ? i - w : -1, i < N - w ? i + w : -1]) if (n >= 0 && ok(n)) { gone[n] = 1; q[qt++] = n; } }
+    };
+    flood(bg1, false);
+    // pass 2: the app's card background just inside what is left
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let i = 0; i < N; i++) if (!gone[i]) { const X = i % w, Y = (i / w) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+    let bgLast = bg1;
+    if (x1 > x0 + 8 && y1 > y0 + 8) {
+      const band = Math.max(2, Math.round(Math.min(x1 - x0, y1 - y0) * 0.05)), ring = [];
+      for (let Y = y0; Y <= y1; Y += 2) for (let X = x0; X <= x1; X += 2) {
+        const i = Y * w + X; if (gone[i]) continue;
+        if (X - x0 < band || x1 - X < band || Y - y0 < band || y1 - Y < band) ring.push(i);
+      }
+      const bg2 = med(ring);
+      if (uni(ring, bg2, 24) > 0.7 && lum(bg2) <= 0.6) { flood(bg2, true); bgLast = bg2; }
+    }
+    for (let i = 0; i < N; i++) if (gone[i]) d[i * 4 + 3] = 0;
+    for (let i = 0; i < N; i++) {             // soft rim: fade + remove the background tint
+      if (gone[i]) continue; const X = i % w;
+      if (!((X > 0 && gone[i - 1]) || (X < w - 1 && gone[i + 1]) || (i >= w && gone[i - w]) || (i < N - w && gone[i + w]))) continue;
+      const dd = dist(i, bgLast), soft = 40; if (dd >= tol + soft) continue;
+      const f = clamp((dd - tol) / soft, 0.08, 1), o = i * 4;
+      for (let k = 0; k < 3; k++) d[o + k] = clamp(Math.round((d[o + k] - (1 - f) * bgLast[k]) / f), 0, 255);
+      d[o + 3] = Math.round(d[o + 3] * f);
+    }
+    x.putImageData(id, 0, 0);
+    Object.assign(res, { bbox: BgRemove.bbox(d, w, h), removed: true, fill: this.hex(bgLast) });
+    if (this.cache.size > 24) this.cache.clear();
+    this.cache.set(key, res); return res;
+  },
+  circle(a, opt) {                             // smallest circle around all visible content (Badoiu–Clarkson)
+    const e = this.get(a, opt); if (!e) return null;
+    if (e.circle) return e.circle;
+    const b = e.bbox, x0 = b.l, y0 = b.t, x1 = a.w - b.r, y1 = a.h - b.b;
+    const pts = [];
+    if (e.removed) {
+      const d = e.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, a.w, a.h).data;
+      const st = Math.max(1, Math.round(Math.max(x1 - x0, y1 - y0) / 220));
+      for (let Y = y0; Y < y1; Y += st) for (let X = x0; X < x1; X += st) if (d[(Y * a.w + X) * 4 + 3] > 40) pts.push([X, Y]);
+    }
+    if (!pts.length) pts.push([x0, y0], [x1, y0], [x0, y1], [x1, y1]);
+    let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    for (let it = 1; it <= 300; it++) {
+      let far = pts[0], fd = -1; for (const p of pts) { const dd = (p[0] - cx) ** 2 + (p[1] - cy) ** 2; if (dd > fd) { fd = dd; far = p; } }
+      cx += (far[0] - cx) / (it + 1); cy += (far[1] - cy) / (it + 1);
+    }
+    let r = 1; for (const p of pts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cy));
+    e.circle = { cx, cy, r }; return e.circle;
+  },
+};
+Kinds.medal = {                                 // circular performance panel built from the rating screenshot
+  label: 'Rating circle',
+  rect(l) { const D = 100 * l.scale; return { x: l.x, y: l.y, w: D, h: D }; },
+  get(l) { return l.scale; }, set(l, s2) { l.scale = s2; }, min() { return 1.2; }, max() { return 11; },
+  ok(l) { return !!Assets.get(l.assetId); },
+  draw(ctx, l) {
+    const a = Assets.get(l.assetId); if (!a) return;
+    const opt = { on: l.bgOn !== false, tol: l.tol }, e = Extract.get(a, opt), fit = e && Extract.circle(a, opt);
+    const r = Kinds.medal.rect(l), D = r.w, cx = r.x + D / 2, cy = r.y + D / 2;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, D / 2, 0, Math.PI * 2); ctx.fillStyle = e && !e.removed ? e.fill : PANEL_FILL; ctx.fill();
+    if (e) {
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, D / 2 - D * 0.012, 0, Math.PI * 2); ctx.clip();
+      const k = (D / 2) * 0.9 * clamp(+l.zoom || 1, 0.4, 1.6) / fit.r;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(e.canvas, cx - fit.cx * k, cy - fit.cy * k, a.w * k, a.h * k);
+      ctx.restore();
+    }
+    ctx.lineWidth = Math.max(2.5, D * 0.0075); ctx.strokeStyle = BRAND.gold;
+    ctx.beginPath(); ctx.arc(cx, cy, D / 2 - ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  },
+};
+Kinds.card = {                                  // rounded statistics panel built from the info/stats screenshot
+  label: 'Statistics panel',
+  geo(l) {
+    const a = Assets.get(l.assetId); if (!a) return null;
+    const e = Extract.get(a, { on: l.bgOn !== false, tol: l.tol }); if (!e) return null;
+    const b = e.bbox, cw = a.w - b.l - b.r, ch = a.h - b.t - b.b, W = 100 * l.scale;
+    const pad = W * 0.045, padV = W * 0.035, k = (W - 2 * pad) / cw;
+    return { e, a, b, cw, ch, W, pad, padV, k, H: ch * k + 2 * padV };
+  },
+  rect(l) { const g = Kinds.card.geo(l); return { x: l.x, y: l.y, w: g ? g.W : 100 * l.scale, h: g ? g.H : 10 }; },
+  get(l) { return l.scale; }, set(l, s2) { l.scale = s2; }, min() { return 1.5; }, max() { return 19; },
+  ok(l) { return !!Assets.get(l.assetId); },
+  draw(ctx, l) {
+    const g = Kinds.card.geo(l); if (!g) return;
+    const { x, y } = l, w = g.W, h = g.H, rad = Math.min(w * 0.045, h * 0.25);
+    const path = () => { ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath(); };
+    ctx.save();
+    path(); ctx.fillStyle = g.e.removed ? PANEL_FILL : g.e.fill; ctx.fill();
+    ctx.save(); path(); ctx.clip(); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(g.e.canvas, g.b.l, g.b.t, g.cw, g.ch, x + g.pad, y + g.padV, g.cw * g.k, g.ch * g.k);
+    ctx.restore();
+    ctx.lineWidth = Math.max(2, w * 0.004); ctx.strokeStyle = BRAND.gold; path(); ctx.stroke();
+    ctx.restore();
+  },
+};
+
 /* ---- Where is the player? A local estimate from image sharpness (press photos: sharp subject,
        soft background). Not face detection: used only to choose a side; always overridable. ---- */
 const Subject = {
@@ -1257,6 +1393,12 @@ const Layer = {
   createText(opts = {}) {
     return { id: uid('l'), type: 'text', name: 'Headline', text: '', fontSize: 90, tracking: 0.02,
              lineHeight: 1.05, underline: true, caps: true, x: 0, y: 0, visible: true, ...opts };
+  },
+  createMedal(asset, opts = {}) {
+    return { id: uid('l'), type: 'medal', assetId: asset.id, name: 'Rating circle — ' + asset.name, bgOn: true, tol: 40, zoom: 1, x: 0, y: 0, scale: 5, visible: true, ...opts };
+  },
+  createCard(asset, opts = {}) {
+    return { id: uid('l'), type: 'card', assetId: asset.id, name: 'Statistics panel — ' + asset.name, bgOn: true, tol: 40, x: 0, y: 0, scale: 5, visible: true, ...opts };
   },
   createRating(opts = {}) {
     return { id: uid('l'), type: 'rating', name: 'Rating', value: '', label: 'RATING', color: BRAND.gold, numColor: 'auto', numSize: 0.46, ring: true, x: 0, y: 0, scale: 3, visible: true, ...opts };
@@ -1900,6 +2042,12 @@ function sanitizeLayer(l) {
     n.scale = Layer.clampScale(n, +l.scale);
     return n;
   }
+  if (type === 'medal' || type === 'card') {
+    if (!Assets.get(l.assetId)) return null;
+    const n = { ...base, type, assetId: l.assetId, name: base.name || (type === 'medal' ? 'Rating circle' : 'Statistics panel'),
+      bgOn: l.bgOn !== false, tol: clamp(+l.tol || 40, 4, 160), scale: 1, ...(type === 'medal' ? { zoom: clamp(+l.zoom || 1, 0.4, 1.6) } : {}) };
+    n.scale = Layer.clampScale(n, +l.scale); return n;
+  }
   if (type === 'rating') {
     const n = { ...base, type: 'rating', name: base.name || 'Rating', value: String(l.value ?? '').slice(0, 8), label: String(l.label ?? '').slice(0, 24),
       color: okColor(l.color) && l.color !== 'auto' ? l.color : BRAND.gold, numColor: okColor(l.numColor) ? l.numColor : 'auto',
@@ -2369,8 +2517,8 @@ const Transfer = {
    name, info line and statistics beneath it · footer printed over the photo.
    Every number comes from the user's typing; screenshots are references.
    ===================================================================== */
-const RROLE = Object.freeze({ player: 'rt-player', shadeSide: 'rt-shadeSide', shadeBottom: 'rt-shadeBottom', rating: 'rt-rating',
-                              name: 'rt-name', info: 'rt-info', stats: 'rt-stats', shot: 'rt-statsShot' });
+const RROLE = Object.freeze({ player: 'rt-player', shadeSide: 'rt-shadeSide', shadeBottom: 'rt-shadeBottom', medal: 'rt-medal', card: 'rt-card',
+                              rating: 'rt-rating', name: 'rt-name', info: 'rt-info', stats: 'rt-stats', shot: 'rt-statsShot' });
 const RSLOT_LABEL = { player: 'Player photograph', ratingShot: 'Rating screenshot', statsShot: 'Info & stats screenshot' };
 const Rating = {
   layer(role) { return state.layers.find(l => l.role === role) || null; },
@@ -2379,90 +2527,88 @@ const Rating = {
   slotIds() { const r = state.rating; return [r.player, r.ratingShot, r.statsShot].filter(Boolean); },
   sanitize(r, okId) {
     r = r || {};
-    const rows = Array.isArray(r.rows) ? r.rows.slice(0, 12).map(x => ({ label: String(x?.label ?? '').slice(0, 40), value: String(x?.value ?? '').slice(0, 16) })) : defaultRating().rows;
     return { ...defaultRating(), player: okId(r.player), ratingShot: okId(r.ratingShot), statsShot: okId(r.statsShot),
-      value: String(r.value ?? '').slice(0, 8), color: okColor(r.color) && r.color !== 'auto' ? r.color : null,
-      label: typeof r.label === 'string' ? r.label.slice(0, 24) : 'RATING', name: String(r.name ?? '').slice(0, 40), info: String(r.info ?? '').slice(0, 60),
-      statsMode: r.statsMode === 'screenshot' ? 'screenshot' : 'typed', rows, side: ['left', 'right'].includes(r.side) ? r.side : 'auto' };
+      side: ['left', 'right'].includes(r.side) ? r.side : 'auto' };
   },
-  filledRows() { return state.rating.rows.filter(r => String(r.label).trim() || String(r.value).trim()); },
-  valueLooksValid(v) { return /^\d{1,2}([.,]\d{1,2})?$/.test(String(v).trim()); },
-  color() { return state.rating.color || BRAND.gold; },
   panelSide(a) {
     const r = state.rating; if (r.side === 'left' || r.side === 'right') return { side: r.side, est: null };
     const est = a ? Subject.find(a) : null;
-    return { side: !est || est.x <= 0.5 ? 'right' : 'left', est };
+    return { side: !est || est.x >= 0.5 ? 'left' : 'right', est };      // panels go opposite the player
   },
+  cardH(sa, colW) {                              // height of the stats panel for a given width
+    if (!sa) return 0;
+    const tmp = Layer.createCard(sa, { scale: colW / 100 }); return Kinds.card.rect(tmp).h;
+  },
+  /* v0.5.1 composition (approved reference Picture 4): full-canvas player photo · circular panel made
+     from Picture 2 · rounded stats panel made from Picture 3 directly beneath · both opposite the player. */
   plan(W, H) {
-    const r = state.rating, m = safeMargin(W, H), f = Renderer.footerLayout(MCTX, W, H), out = {}, mn = Math.min(W, H);
-    const pa = r.player && Assets.get(r.player);
+    const r = state.rating, m = safeMargin(W, H), f = Renderer.footerLayout(MCTX, W, H), out = {};
+    const pa = r.player && Assets.get(r.player), ra = r.ratingShot && Assets.get(r.ratingShot), sa = r.statsShot && Assets.get(r.statsShot);
     const { side, est } = this.panelSide(pa);
-    const land = W / H > 1.3;
-    let colW = Math.round(W * (land ? 0.36 : 0.43)), colX = side === 'right' ? W - m - colW : m;
-    const sideLayout = land && pa && pa.w * (H / pa.h) < W * 0.62;
-    if (sideLayout) {                                          // landscape canvas + portrait photo: photo full height on the player's side
+    const land = W / H > 1.3, edge = Math.round(m * 0.6), gap = Math.round(Math.min(W, H) * 0.022);
+    const avail = f.bandTop - Math.round(m * 0.9) - Math.round(m * 0.8);
+    const sizeFor = colW => {                    // circle diameter + panel heights that fit the height available
+      let D = ra ? Math.round(colW * 0.94) : 0, ch = this.cardH(sa, colW);
+      const tot = () => D + (D && ch ? gap : 0) + ch;
+      if (tot() > avail) { const k = avail / tot(); D = Math.round(D * k); ch = this.cardH(sa, Math.round(colW * k)); colW = Math.round(colW * k); }
+      return { colW, D, ch, total: D + (D && ch ? gap : 0) + ch };
+    };
+    let colX, dims, sideLayout = land && pa && pa.w * (H / pa.h) < W * 0.62;
+    if (pa && sideLayout) {                       // landscape + portrait photo: photo full height on the player's side
       const l = Layer.create(pa, { role: RROLE.player, name: 'Player photo — ' + pa.name });
       l.scale = Layer.clampScale(l, H / pa.h); const pw = pa.w * l.scale;
-      l.x = side === 'right' ? 0 : W - pw; l.y = 0; out.player = l; out.clear = true;
-      colW = Math.min(Math.round(W - pw - 2 * m), Math.round(W * 0.42)); colX = side === 'right' ? Math.round(pw + (W - pw - colW) / 2) : Math.round((W - pw - colW) / 2);
+      l.x = side === 'left' ? W - pw : 0; l.y = 0; out.player = l; out.clear = true;
+      dims = sizeFor(Math.min(Math.round(W - pw - 2 * m), Math.round(W * 0.42)));
+      colX = side === 'left' ? Math.round((W - pw - dims.colW) / 2) : Math.round(pw + (W - pw - dims.colW) / 2);
       out.sidePanel = (W - pw) / W;
-    }
-    if (pa && !sideLayout) {
-      const l = Layer.create(pa, { role: RROLE.player, name: 'Player photo — ' + pa.name, cover: true });
-      const fx = est ? est.x : 0.5, half = est ? est.half : 0.18;
-      const base = Math.max(W / pa.w, H / pa.h), target = side === 'right' ? 0.29 : 0.71;
-      let best = null;
-      for (const z of [1, 1.08, 1.16, 1.25]) {               // zoom a little (max 125 %) if needed so the player clears the panel
-        const sc = base * z, w = pa.w * sc, x = clamp(target * W - fx * w, W - w, 0);
-        const edge = side === 'right' ? x + (fx + half * 0.8) * w : x + (fx - half * 0.8) * w;
-        const clear = side === 'right' ? edge <= colX - m * 0.3 : edge >= colX + colW + m * 0.3;
-        best = { sc, x, clear };
-        if (clear) break;
-      }
-      l.scale = Layer.clampScale(l, best.sc); l.x = best.x; l.y = 0;   // keep the top: never crop the head
-      out.player = l; out.clear = best.clear;
-    }
-    if (out.sidePanel) colW = Math.max(200, colW);
-    out.shadeSide = out.sidePanel
-      ? Layer.createShade({ role: RROLE.shadeSide, name: 'Panel background', edge: side, solid: out.sidePanel, size: Math.min(1, out.sidePanel + 0.08), opacity: 1 })
-      : Layer.createShade({ role: RROLE.shadeSide, name: 'Contrast overlay · panel side', edge: side, size: Math.min(1, (colW + 2 * m) / W + 0.12), opacity: 0.82 });
-    out.shadeBottom = Layer.createShade({ role: RROLE.shadeBottom, name: 'Contrast overlay · bottom', edge: 'bottom', size: 0.3, opacity: 0.7 });
-    // rating circle
-    const D = Math.round(Math.min(colW * 0.8, mn * (land ? 0.36 : 0.32)));
-    let y = Math.round(m * 1.2);
-    out.rating = Layer.createRating({ role: RROLE.rating, name: 'Rating', value: r.value, label: r.label, color: this.color() });
-    out.rating.scale = D / 100; out.rating.x = Math.round(colX + (colW - D) / 2); out.rating.y = y;
-    y += D + Math.round(mn * 0.03);
-    // name + info line (only if typed)
-    if (String(r.name).trim()) {
-      const t = Layer.createText({ role: RROLE.name, name: 'Player name', text: r.name, font: 'condensed', fontSize: Math.round(mn * 0.085), lineHeight: 1,
-        tracking: 0.01, fit: 0.5, underline: false, caps: true, color: BRAND.white, boxW: colW });
-      const L = TextLayout.get(t, W, H); t.x = Math.round(colX + (colW - L.w) / 2); t.y = y; out.name = t; y += Math.ceil(L.h) + Math.round(mn * 0.012);
-    }
-    if (String(r.info).trim()) {
-      const t = Layer.createText({ role: RROLE.info, name: 'Info line', text: r.info, fontSize: Math.round(mn * 0.032), weight: 700, lineHeight: 1.15,
-        tracking: 0.04, fit: 0.6, underline: false, caps: true, color: BRAND.gold, boxW: colW });
-      const L = TextLayout.get(t, W, H); t.x = Math.round(colX + (colW - L.w) / 2); t.y = y; out.info = t; y += Math.ceil(L.h);
-    }
-    y += Math.round(mn * 0.03);
-    const avail = f.bandTop - Math.round(m * 0.8) - y;
-    if (r.statsMode === 'screenshot') {
-      const sa = r.statsShot && Assets.get(r.statsShot);
-      if (sa) {
-        const l = Layer.create(sa, { role: RROLE.shot, name: 'Picture 3 — ' + sa.name });
-        l.scale = Layer.clampScale(l, Math.min(colW / sa.w, Math.max(40, avail) / sa.h));
-        l.x = Math.round(colX + (colW - sa.w * l.scale) / 2); l.y = y; out.shot = l;
-      }
     } else {
-      const rows = this.filledRows();
-      if (rows.length) {
-        const st = Layer.createStats({ role: RROLE.stats, name: 'Statistics', rows: rows.map(x => ({ ...x })), w: colW, fs: Math.round(mn * 0.034), opacity: 0.55 });
-        const h1 = Kinds.stats.layout(st).h;
-        if (h1 > avail && avail > 40) st.scale = Layer.clampScale(st, avail / h1);
-        const L = Kinds.stats.layout(st); st.x = Math.round(colX + (colW - L.w) / 2); st.y = y; out.stats = st;
+      let chosen = null;
+      for (const frac of land ? [0.4, 0.36] : [0.56, 0.5]) {
+        const d0 = sizeFor(Math.round(W * frac)), cX = side === 'left' ? edge : W - edge - d0.colW;
+        let photo = null;
+        if (pa) {
+          const fx = est ? est.x : 0.5, half = est ? est.half : 0.18, base = Math.max(W / pa.w, H / pa.h), target = side === 'left' ? 0.74 : 0.26;
+          for (const z of [1, 1.08, 1.16, 1.25]) {
+            const sc = base * z, w = pa.w * sc, x = clamp(target * W - fx * w, W - w, 0);
+            const faceEdge = side === 'left' ? x + (fx - half * 0.8) * w : x + (fx + half * 0.8) * w;
+            const clear = side === 'left' ? faceEdge >= cX + d0.colW + m * 0.2 : faceEdge <= cX - m * 0.2;
+            photo = { sc, x, clear }; if (clear) break;
+          }
+        }
+        chosen = { d0, cX, photo }; if (!photo || photo.clear) break;
+      }
+      if (pa && !chosen.photo.clear) {          // no room: slide the photo away from the panels; the gap becomes solid panel colour
+        const est2 = est || { x: 0.5, half: 0.18 }, ph = chosen.photo, w = pa.w * ph.sc, d0 = chosen.d0, cX = chosen.cX;
+        const need = side === 'left' ? cX + d0.colW + m * 0.2 - (ph.x + (est2.x - est2.half * 0.8) * w)
+                                     : (ph.x + (est2.x + est2.half * 0.8) * w) - (cX - m * 0.2);
+        const shift = Math.min(Math.max(0, need), W * 0.4);
+        ph.x += side === 'left' ? shift : -shift;
+        ph.gap = side === 'left' ? Math.max(0, ph.x) : Math.max(0, W - (ph.x + w));
+        ph.clear = shift >= need;
+      }
+      dims = chosen.d0; colX = chosen.cX;
+      if (pa) {
+        const l = Layer.create(pa, { role: RROLE.player, name: 'Player photo — ' + pa.name, cover: true });
+        l.scale = Layer.clampScale(l, chosen.photo.sc); l.x = chosen.photo.x; l.y = 0;   // keep the top: never crop the head
+        if (chosen.photo.gap > 0) { l.cover = false; out.sidePanel = chosen.photo.gap / W; out.gapFade = true; }
+        out.player = l; out.clear = chosen.photo.clear;
       }
     }
-    Object.assign(out, { side, colX, colW });
+    out.shadeSide = out.sidePanel
+      ? Layer.createShade({ role: RROLE.shadeSide, name: 'Panel background', edge: side, solid: out.sidePanel, size: Math.min(1, out.sidePanel + (out.gapFade ? 0.22 : 0.08)), opacity: 1 })
+      : Layer.createShade({ role: RROLE.shadeSide, name: 'Contrast overlay · panel side', edge: side, size: Math.min(1, (dims.colW + 2 * edge) / W + 0.1), opacity: 0.45 });
+    out.shadeBottom = Layer.createShade({ role: RROLE.shadeBottom, name: 'Contrast overlay · bottom', edge: 'bottom', size: 0.26, opacity: 0.7 });
+    let y = Math.max(m, Math.round(m * 0.9 + (avail - dims.total) / 2));
+    if (ra) {
+      const md = Layer.createMedal(ra, { role: RROLE.medal, name: 'Rating circle — ' + ra.name });
+      md.scale = Layer.clampScale(md, dims.D / 100); md.x = Math.round(colX + (dims.colW - dims.D) / 2); md.y = y;
+      out.medal = md; y += dims.D + gap;
+    }
+    if (sa) {
+      const cd = Layer.createCard(sa, { role: RROLE.card, name: 'Statistics panel — ' + sa.name });
+      cd.scale = Layer.clampScale(cd, dims.colW / 100); cd.x = colX; cd.y = y; out.card = cd;
+    }
+    Object.assign(out, { side, colX, colW: dims.colW });
     return out;
   },
   compose() {
@@ -2471,9 +2617,9 @@ const Rating = {
     const plan = this.plan(p.w, p.h);
     const keep = state.layers.filter(l => !/^(tn|rt)-/.test(typeof l.role === 'string' ? l.role : ''));
     const add = [];
-    for (const k of ['player', 'shadeSide', 'shadeBottom', 'shot', 'stats', 'rating', 'name', 'info']) {
+    for (const k of ['player', 'shadeSide', 'shadeBottom', 'card', 'medal']) {
       const l = plan[k]; if (!l) continue;
-      if (old[k]) l.id = old[k].id;
+      if (old[k]) { l.id = old[k].id; if (old[k].type === l.type && (k === 'medal' || k === 'card')) { l.bgOn = old[k].bgOn; l.tol = old[k].tol; if (k === 'medal') l.zoom = old[k].zoom; } }
       add.push(l);
     }
     state.layers = [...keep, ...add];
@@ -2481,35 +2627,35 @@ const Rating = {
     TextLayout.cache.clear();
     return plan;
   },
-  missing() {
-    const r = state.rating, miss = [];
-    if (!r.player) miss.push('player photograph');
-    if (!String(r.value).trim()) miss.push('rating value');
-    if (r.statsMode === 'typed' && !this.filledRows().length && !r.statsShot) miss.push('statistics');
-    return miss;
+  report() {                                     // honest status of what was done with each screenshot
+    const r = state.rating, out = [];
+    for (const [k, label] of [['ratingShot', 'Picture 2'], ['statsShot', 'Picture 3']]) {
+      const a = r[k] && Assets.get(r[k]); if (!a) { out.push(`${label}: not added`); continue; }
+      const e = Extract.get(a, { on: true, tol: 40 });
+      out.push(!e ? `${label}: too large to process` : e.removed ? `${label}: background blended into the panel ✓` : e.light ? `${label}: light screenshot — its own background is kept so text stays readable` : `${label}: busy background — kept as is`);
+    }
+    return out;
   },
   generate() {
     const r = state.rating;
     if (!r.player) { UI.toast('Add the player photograph (Picture 1) first.'); return false; }
     const hadTransfer = Transfer.hasDesign();
     const plan = this.compose(); state.selectedId = null; History.commit();
-    const miss = this.missing(), notes = [];
-    if (miss.length) notes.push('still missing: ' + miss.join(', '));
-    if (r.value && !this.valueLooksValid(r.value)) notes.push(`check the rating “${r.value}”`);
-    if (plan.clear === false) notes.push("the photo leaves little room — check the player's face is clear");
+    const notes = [];
+    if (!r.ratingShot) notes.push('Picture 2 missing'); if (!r.statsShot) notes.push('Picture 3 missing');
+    if (plan.clear === false) notes.push("little room beside the player — check the face is clear");
     if (hadTransfer) notes.push('the Transfer design was replaced (Undo restores it)');
-    UI.toast(notes.length ? 'Design generated — ' + notes.join('; ') + '.' : 'Rating design generated — every element stays editable.', 7000);
+    UI.toast(notes.length ? 'Design generated — ' + notes.join('; ') + '.' : 'Design generated — ready to Save to Photos.', 6000);
     return true;
   },
   resetLayout() {
     if (!this.hasDesign()) { UI.toast('Generate a design first.'); return; }
     this.compose(); state.selectedId = null; History.commit();
-    UI.toast('Automatic layout restored — your images and values were kept.');
+    UI.toast('Automatic layout restored.');
   },
   setSlot(k, assetId) {
     const a = Assets.get(assetId); if (!a) return;
     state.rating[k] = assetId;
-    if (k === 'ratingShot') { const c = dominantColor(a); if (c) state.rating.color = c; }
     if (this.hasDesign()) this.compose();
     History.commit();
   },
@@ -2517,23 +2663,9 @@ const Rating = {
     try { const a = await Assets.add(file); this.setSlot(k, a.id); UI.toast(`${RSLOT_LABEL[k]} added — original preserved.`); return a; }
     catch (err) { UI.toast(err.message); console.warn('[image]', err.kind || 'error', err.message); return null; }
   },
-  // live data edits update the elements in place (position/size untouched)
   setField(key, v, commit) {
     state.rating[key] = v;
-    const R = l => this.layer(l);
-    if (key === 'value' && R(RROLE.rating)) R(RROLE.rating).value = v;
-    if (key === 'label' && R(RROLE.rating)) R(RROLE.rating).label = v;
-    if (key === 'color' && R(RROLE.rating)) R(RROLE.rating).color = v || BRAND.gold;
-    if ((key === 'name' || key === 'info') && this.hasDesign()) {
-      const l = R(key === 'name' ? RROLE.name : RROLE.info);
-      if (l && String(v).trim()) Actions.setText(l, { text: v }, false);
-      else if (!!l !== !!String(v).trim()) this.compose();          // appeared / disappeared → re-layout
-    }
-    if (key === 'rows' && this.hasDesign()) {
-      const l = R(RROLE.stats), rows = this.filledRows().map(x => ({ ...x }));
-      if (l && rows.length) l.rows = rows; else if (!!l !== !!rows.length) this.compose();
-    }
-    if ((key === 'statsMode' || key === 'side') && this.hasDesign()) this.compose();
+    if (key === 'side' && this.hasDesign()) this.compose();
     if (commit) History.commit(); else Stage.draw();
   },
   frame(kind, v) {
@@ -2571,7 +2703,7 @@ const UI = {
     });
 
     // Transfer News panel
-    // Rating & Player Info panel
+    // Rating & Player Info panel (three pictures → Generate; no typing)
     document.querySelectorAll('.rslot').forEach(el => {
       const k = el.dataset.rslot, input = el.querySelector('input[type=file]');
       el.querySelector('[data-pick]').onclick = () => input.click();
@@ -2581,44 +2713,21 @@ const UI = {
       el.addEventListener('dragleave', () => el.classList.remove('over'));
       el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) Rating.upload(k, f); });
     });
-    let rtT;
-    const live = (id, key) => {
-      $(id).addEventListener('input', e => { Rating.setField(key, e.target.value, false); UI.syncRatingWarn(); clearTimeout(rtT); rtT = setTimeout(() => History.commit(), 700); });
-      $(id).addEventListener('change', () => { clearTimeout(rtT); History.commit(); });
-    };
-    live('#rtValue', 'value'); live('#rtLabel', 'label'); live('#rtName', 'name'); live('#rtInfo', 'info');
-    $('#rtColor').addEventListener('input', e => Rating.setField('color', e.target.value.toUpperCase(), false));
-    $('#rtColor').addEventListener('change', () => History.commit());
-    $('#rtColorAuto').onclick = () => {
-      const a = state.rating.ratingShot && Assets.get(state.rating.ratingShot);
-      if (!a) { UI.toast('Add the rating screenshot (Picture 2) first.'); return; }
-      const c = dominantColor(a);
-      if (!c) { UI.toast('No clear rating colour found in Picture 2 — pick it with the colour button.'); return; }
-      Rating.setField('color', c, true); UI.toast('Rating colour taken from Picture 2: ' + c);
-    };
-    $('#rtStatsMode').onchange = e => Rating.setField('statsMode', e.target.value, true);
     $('#rtSide').onchange = e => Rating.setField('side', e.target.value, true);
-    $('#rtRows').addEventListener('input', e => {
-      const inp = e.target.closest('input[data-i]'); if (!inp) return;
-      const rows = state.rating.rows.map(x => ({ ...x })); rows[+inp.dataset.i][inp.dataset.f] = inp.value;
-      Rating.setField('rows', rows, false); clearTimeout(rtT); rtT = setTimeout(() => History.commit(), 700);
-    });
-    $('#rtRows').addEventListener('focusout', e => {          // only when focus really leaves the rows (not row → row)
-      if ($('#rtRows').contains(e.relatedTarget)) return;
-      clearTimeout(rtT); History.commit();
-    });
-    $('#rtRows').addEventListener('click', e => {
-      const b = e.target.closest('[data-del]'); if (!b) return;
-      const rows = state.rating.rows.filter((_, i) => i !== +b.dataset.del); if (!rows.length) rows.push({ label: '', value: '' });
-      Rating.setField('rows', rows, true); UI._rowsHtml = null; UI.refresh();
-    });
-    $('#rtAddRow').onclick = () => { if (state.rating.rows.length >= 12) return; Rating.setField('rows', [...state.rating.rows, { label: '', value: '' }], true); UI._rowsHtml = null; UI.refresh(); };
     $('#btnRtGenerate').onclick = async () => { await Fonts.ready; Rating.generate(); };
     $('#btnRtReset').onclick = () => Rating.resetLayout();
     for (const [id, kind] of [['#rfZoom', 'zoom'], ['#rfX', 'x'], ['#rfY', 'y']]) {
       $(id).addEventListener('input', e => { Rating.frame(kind, +e.target.value / 100); Stage.draw(); UI.syncRating(); });
       $(id).addEventListener('change', () => History.commit());
     }
+    // circle / stats panel controls (Edit tab)
+    const shot = (id, fn) => { $(id).addEventListener('input', e => { const l = sel(); if (!l || !['medal', 'card'].includes(l.type)) return; fn(l, +e.target.value); Stage.draw(); UI.syncProps(true); });
+                               $(id).addEventListener('change', () => History.commit()); };
+    shot('#inMdSize', (l, v) => { if (l.type === 'medal') Layer.setScaleAroundCenter(l, v / 100); });
+    shot('#inMdZoom', (l, v) => { if (l.type === 'medal') l.zoom = v / 100; });
+    shot('#inCdSize', (l, v) => { if (l.type === 'card') { const cx = l.x + Layer.rect(l).w / 2; l.scale = Layer.clampScale(l, v / 100); l.x = cx - Layer.rect(l).w / 2; } });
+    shot('#inShotTol', (l, v) => { l.tol = v; });
+    $('#inShotBg').onchange = e => { const l = sel(); if (l && ['medal', 'card'].includes(l.type)) { l.bgOn = e.target.checked; History.commit(); } };
     // rating / stats element controls (Edit tab)
     const rsl = (id, key, f, kind) => {
       $(id).addEventListener('input', e => { const l = sel(); if (!l || l.type !== kind) return;
@@ -2838,7 +2947,7 @@ const UI = {
     $('#btnRedo').disabled = !History.canRedo();
     $('#emptyHint').style.display = state.layers.length ? 'none' : 'flex';
     $('#emptyHint').textContent = state.module === 'transfer' ? 'ADD THE PLAYER PHOTO + BOTH CLUB LOGOS, THEN TAP GENERATE DESIGN'
-      : state.module === 'rating-info' ? 'ADD THE PLAYER PHOTO, TYPE THE RATING, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
+      : state.module === 'rating-info' ? 'ADD THE THREE PICTURES, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
     document.querySelectorAll('.module').forEach(b => b.classList.toggle('active', b.dataset.module === state.module));
     $('#transferPanel').hidden = state.module !== 'transfer';
     $('#ratingPanel').hidden = state.module !== 'rating-info';
@@ -2876,11 +2985,6 @@ const UI = {
     $('#btnResetLayout').disabled = !Transfer.hasDesign();
     $('#btnGenerate').textContent = Transfer.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
   },
-  syncRatingWarn() {
-    const v = String(state.rating.value).trim(), w = $('#rtValueWarn');
-    w.hidden = !v || Rating.valueLooksValid(v);
-    w.textContent = 'Check this rating — expected a number like 7.8. It will be shown exactly as typed.';
-  },
   syncRating() {
     const r = state.rating, all = Assets.all();
     document.querySelectorAll('.rslot').forEach(el => {
@@ -2894,22 +2998,12 @@ const UI = {
       if (sl._o !== opts) { sl.innerHTML = opts; sl._o = opts; }
       sl.value = ''; sl.disabled = !all.length;
     });
-    // large reference previews to read values from while typing
-    for (const [id, k] of [['#rtPrevRating', 'ratingShot'], ['#rtPrevStats', 'statsShot']]) {
-      const c = $(id), a = r[k] && Assets.get(r[k]);
-      c.hidden = !a; if (!a || c.dataset.asset === a.id) continue;
-      c.dataset.asset = a.id; const maxW = 900, sc = Math.min(1, maxW / a.w);
-      c.width = Math.round(a.w * sc); c.height = Math.round(a.h * sc); c.getContext('2d').drawImage(a.img, 0, 0, c.width, c.height);
-    }
-    const setv = (id, v) => { const el = $(id); if (document.activeElement !== el && el.value !== v) el.value = v; };
-    setv('#rtValue', r.value); setv('#rtLabel', r.label); setv('#rtName', r.name); setv('#rtInfo', r.info);
-    setv('#rtColor', (r.color || BRAND.gold).toLowerCase()); $('#rtStatsMode').value = r.statsMode; $('#rtSide').value = r.side;
-    const rowsHtml = r.rows.map((x, i) => `<div class="rt-row"><input data-i="${i}" data-f="label" placeholder="Stat (e.g. Goals)" value="${esc(x.label)}"><input data-i="${i}" data-f="value" placeholder="Value" value="${esc(x.value)}"><button class="sm" data-del="${i}" title="Remove row">✕</button></div>`).join('');
-    if (this._rowsHtml !== rowsHtml && !$('#rtRows').contains(document.activeElement)) { $('#rtRows').innerHTML = rowsHtml; this._rowsHtml = rowsHtml; }
-    $('#rtRows').hidden = $('#rtAddRow').hidden = r.statsMode !== 'typed';
+    $('#rtSide').value = r.side;
     $('#btnRtReset').disabled = !Rating.hasDesign();
     $('#btnRtGenerate').textContent = Rating.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
-    this.syncRatingWarn();
+    const rep = (r.ratingShot || r.statsShot) ? Rating.report() : null;
+    const st = rep ? rep.join(' · ') : 'Upload the three pictures, then tap Generate Design. Nothing needs typing.';
+    if ($('#rtStatus').textContent !== st) $('#rtStatus').textContent = st;
     const fr = Rating.framing(); $('#rtFraming').hidden = !fr;
     if (fr) for (const [id, out, v] of [['#rfZoom', '#outRfZoom', fr.zoom], ['#rfX', '#outRfX', fr.x], ['#rfY', '#outRfY', fr.y]]) {
       if (document.activeElement !== $(id)) $(id).value = Math.round(v * 100); $(out).textContent = Math.round(v * 100) + '%';
@@ -2962,7 +3056,7 @@ const UI = {
     const rows = [...state.layers].reverse().map((l, ri) => {
       const a = Layer.isImage(l) && Assets.get(l.assetId), i = state.layers.length - 1 - ri;
       const tile = t => `<div style="width:34px;height:34px;border-radius:5px;background:#F1F2F6;display:flex;align-items:center;justify-content:center;color:${BRAND.navy};font-weight:900;font-size:15px">${t}</div>`;
-      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : tile('?');
+      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : (l.type === 'medal' || l.type === 'card') && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : tile('?');
       return `<div class="layer ${l.id === state.selectedId ? 'sel' : ''} ${l.visible ? '' : 'hidden'}" data-layer="${l.id}">
         ${thumb}
         <div class="lname" title="${esc(l.name)}">${esc(l.name)}</div>
@@ -2993,6 +3087,16 @@ const UI = {
       const on = !!(l.bg && l.bg.on); $('#inBgOn').checked = on; $('#inBgTol').disabled = $('#inBgSoft').disabled = !on;
       setIf('#inBgTol', (l.bg && l.bg.tol) || BgRemove.DEFAULT.tol); setIf('#inBgSoft', (l.bg && l.bg.soft != null) ? l.bg.soft : BgRemove.DEFAULT.soft);
       $('#outBgTol').textContent = String((l.bg && l.bg.tol) || BgRemove.DEFAULT.tol); $('#outBgSoft').textContent = String((l.bg && l.bg.soft != null) ? l.bg.soft : BgRemove.DEFAULT.soft);
+    }
+    if (kind === 'medal' || kind === 'card') {
+      if (kind === 'medal') { setIf('#inMdSize', Math.round(l.scale * 100)); $('#outMdSize').textContent = Math.round(l.scale * 100) + ' px';
+        setIf('#inMdZoom', Math.round((l.zoom || 1) * 100)); $('#outMdZoom').textContent = Math.round((l.zoom || 1) * 100) + '%'; }
+      if (kind === 'card') { setIf('#inCdSize', Math.round(l.scale * 100)); $('#outCdSize').textContent = Math.round(l.scale * 100) + ' px'; }
+      $('#inShotBg').checked = l.bgOn !== false; setIf('#inShotTol', l.tol || 40); $('#outShotTol').textContent = String(l.tol || 40);
+      const a = Assets.get(l.assetId), e = a && Extract.get(a, { on: l.bgOn !== false, tol: l.tol });
+      info.classList.remove('warn');
+      info.innerHTML = `Uses the original screenshot pixels (${a ? a.w + ' × ' + a.h : '?'}). ` + (!e ? 'Too large to process.' : e.removed ? 'Its plain background is blended into the panel.' : e.light ? 'Light screenshot: its background is kept so the text stays readable.' : 'Background kept as is.');
+      return;
     }
     if (kind === 'rating') {
       setIf('#inRtSize', Math.round(l.scale * 100)); $('#outRtSize').textContent = Math.round(l.scale * 100) + ' px';
@@ -3114,7 +3218,7 @@ UI.runDiag();         // self-test image loading on this device
 AutoSave.init().then(ok => ok && AutoSave.restore()).catch(() => {}).then(() => UI.runDiag());
 
 // Read-only hook for automated QC tests and future module development.
-window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
+window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
 })();
 </script>
 </body>

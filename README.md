@@ -12,7 +12,7 @@ All photos and logos are processed on the iPhone. The app blocks every network c
 
 ## Releasing an update (same URL)
 1. Replace `index.html` with the new version.
-2. In `sw.js`, change `VERSION` (e.g. `aaspl-studio-v0.4` → `aaspl-studio-v0.5`) so iPhones fetch the new files.
+2. In `sw.js`, change `VERSION` (e.g. `aaspl-studio-v0.4` → `aaspl-studio-v0.5.1`) so iPhones fetch the new files.
 3. Commit to `main`. GitHub Pages republishes automatically within 1–2 minutes.
 4. On the iPhone, close and reopen SPL Studio (twice if needed). Check More › Device check for the new version number.
 
