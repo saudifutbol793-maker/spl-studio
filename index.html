@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.4.1</title>
+<title>ALL ABOUT SPL STUDIO · v0.5</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -124,15 +124,15 @@ select{padding:7px;border:1px solid var(--line);border-radius:8px;color:var(--na
 .memrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 /* v0.3 — Transfer News */
 [hidden]{display:none!important}
-.slot{display:grid;grid-template-columns:52px 1fr;gap:9px;align-items:center;padding:7px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:#fff}
-.slot.over{border-color:var(--gold);background:#FFF7F1}
-.slot.filled{border-color:#C9CCDB}
+.slot,.rslot{display:grid;grid-template-columns:52px 1fr;gap:9px;align-items:center;padding:7px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:#fff}
+.slot.over,.rslot.over{border-color:var(--gold);background:#FFF7F1}
+.slot.filled,.rslot.filled{border-color:#C9CCDB}
 .slot-thumb{width:52px;height:52px;border-radius:7px;background:#F1F2F6;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#A2A6BC;font-weight:900;font-size:18px}
 .slot-thumb img,.slot-thumb canvas{width:100%;height:100%;object-fit:contain}
 .slot-meta{min-width:0;display:flex;flex-direction:column;gap:3px}
 .slot-meta b{font-size:12.5px;color:var(--navy)}
 .slot-name{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slot .row select{width:auto;flex:1;min-width:0;padding:4px 5px;font-size:11.5px}
+.slot .row select,.rslot .row select{width:auto;flex:1;min-width:0;padding:4px 5px;font-size:11.5px}
 textarea{font:inherit;font-weight:700;color:var(--navy);width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;resize:vertical;text-transform:none}
 label.check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--navy);cursor:pointer}
 label.check input{accent-color:var(--gold);width:16px;height:16px}
@@ -148,6 +148,23 @@ label.check input{accent-color:var(--gold);width:16px;height:16px}
 .diag b{color:var(--navy)}
 .ok{color:#1E6B3A;font-weight:800}.bad{color:#B3261E;font-weight:800}.mid{color:#8A4A1C;font-weight:800}
 #diagReport{width:100%;font:11px/1.35 ui-monospace,Menlo,monospace;margin-top:8px;height:110px}
+@media (max-width:390px){
+  body header.app{gap:6px;padding-left:8px;padding-right:8px}
+  body header.app .brand h1{font-size:12px;letter-spacing:.02em}
+  body header.app .ver{font-size:9.5px;padding:1px 5px}
+  body header.app .toolbar{gap:4px}
+  body header.app .toolbar button{min-width:40px;padding:8px 8px}
+  body header.app .toolbar #btnExportTop{padding:8px 10px;font-size:14px}
+}
+/* v0.5 — Rating & Player Info */
+.rt-prev{width:100%;background:#F1F2F6;border-radius:10px;display:block;margin-top:6px}
+.rt-rows{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.rt-row{display:grid;grid-template-columns:1fr 92px 34px;gap:6px}
+.rt-row input{padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:650;color:var(--navy);min-width:0}
+.rt-swatch{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);flex:0 0 auto}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+.warnline{font-size:12px;color:#8A4A1C;font-weight:650;margin-top:4px}
+@media (max-width:900px){ .rt-row input{min-height:44px;font-size:16px} .rt-row{grid-template-columns:1fr 96px 44px} }
 /* Toast */
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100vw - 32px);border-left:4px solid var(--gold)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -207,7 +224,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
   label.check input{width:22px;height:22px}
   .modules{flex-direction:row;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
   .module{flex:0 0 auto;min-height:56px}
-  .slot{grid-template-columns:64px 1fr}
+  .slot,.rslot{grid-template-columns:64px 1fr}
   .slot-thumb{width:64px;height:64px}
   .assets{max-height:none}
   #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);
@@ -224,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.4.1</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.5</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -298,6 +315,58 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
       <p class="tn-note">Layout is automatic geometry, not face detection: nothing is placed over the photo or logos, but check the player is framed well and drag or crop if needed.</p>
     </section>
 
+    <section class="panel" id="ratingPanel" data-tab="create" hidden>
+      <h2>Rating &amp; Player Info</h2>
+      <div class="rslot" data-rslot="player">
+        <div class="slot-thumb">1</div>
+        <div class="slot-meta"><b>Picture 1 · Player photograph</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>      <div class="rslot" data-rslot="ratingShot">
+        <div class="slot-thumb">2</div>
+        <div class="slot-meta"><b>Picture 2 · Rating screenshot</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>      <div class="rslot" data-rslot="statsShot">
+        <div class="slot-thumb">3</div>
+        <div class="slot-meta"><b>Picture 3 · Info &amp; stats screenshot</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <div class="sub">Rating (type it exactly as in Picture 2)</div>
+      <canvas class="rt-prev" id="rtPrevRating" hidden></canvas>
+      <div style="margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:end">
+        <label class="field" style="min-width:0">Rating<input type="text" id="rtValue" inputmode="decimal" maxlength="6" placeholder="e.g. 8.4" style="width:100%;min-width:0;font-size:20px;font-weight:800;padding:7px 9px;border:1px solid var(--line);border-radius:8px;color:var(--navy)"></label>
+        <label class="field">Colour<input type="color" id="rtColor" value="#D28149"></label>
+        <button class="sm" id="rtColorAuto" style="align-self:flex-end" title="Read the rating colour from Picture 2">From picture</button>
+      </div>
+      <div class="warnline" id="rtValueWarn" hidden></div>
+      <label class="field" style="margin-top:6px">Rating label<input type="text" id="rtLabel" maxlength="24" style="padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-weight:700;color:var(--navy)"></label>
+      <div class="sub">Player information (from Picture 3)</div>
+      <canvas class="rt-prev" id="rtPrevStats" hidden></canvas>
+      <label class="field" style="margin-top:6px">Player name<input type="text" id="rtName" maxlength="40" style="padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-weight:700;color:var(--navy)"></label>
+      <label class="field" style="margin-top:6px">Info line (club · position · age …)<input type="text" id="rtInfo" maxlength="60" style="padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-weight:650;color:var(--navy)"></label>
+      <div class="sub">Statistics</div>
+      <label class="field">Show statistics as
+        <select id="rtStatsMode"><option value="typed">Typed values (clean)</option><option value="screenshot">Picture 3 itself (cropped)</option></select>
+      </label>
+      <div class="rt-rows" id="rtRows"></div>
+      <button class="sm" id="rtAddRow" style="margin-top:6px">+ Add row</button>
+      <p class="tn-note">Only what you type is shown — nothing is read or guessed automatically. Empty rows are left out.</p>
+      <label class="field" style="margin-top:6px">Rating panel side
+        <select id="rtSide"><option value="auto">Auto (opposite the player)</option><option value="right">Right (player on the left)</option><option value="left">Left (player on the right)</option></select>
+      </label>
+      <button class="primary btn-gen" id="btnRtGenerate">Generate Design</button>
+      <button class="sm" id="btnRtReset" style="width:100%">Reset Layout</button>
+      <div id="rtFraming" hidden>
+        <div class="sub">Photo framing</div>
+        <div class="slider"><span>Zoom</span><input type="range" id="rfZoom" min="100" max="250" step="1"><output id="outRfZoom"></output></div>
+        <div class="slider"><span>Left / right</span><input type="range" id="rfX" min="0" max="100" step="1"><output id="outRfX"></output></div>
+        <div class="slider"><span>Up / down</span><input type="range" id="rfY" min="0" max="100" step="1"><output id="outRfY"></output></div>
+      </div>
+      <p class="tn-note" id="rtAutoNote">Auto side estimates where the player is from the sharpest part of the photo (no face recognition). Check the face is clear; switch the side or use Photo framing if needed.</p>
+    </section>
+
     <section class="panel" data-tab="create">
       <h2>Upload images</h2>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload images">
@@ -364,6 +433,19 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
           </div>
         </div>
         <label class="field" data-kinds="text arrow" style="margin-top:8px">Colour<select id="inColor"></select></label>
+        <div data-kinds="rating">
+          <div class="sub">Rating circle</div>
+          <div class="slider"><span>Size</span><input type="range" id="inRtSize" min="80" max="900" step="1"><output id="outRtSize"></output></div>
+          <div class="slider"><span>Number</span><input type="range" id="inRtNum" min="20" max="70" step="1"><output id="outRtNum"></output></div>
+          <label class="field">Number colour<select id="inRtNumColor"><option value="auto">Auto (contrast)</option><option value="#FFFFFF">White</option><option value="#101049">Navy</option></select></label>
+          <label class="check" style="margin-top:4px"><input type="checkbox" id="inRtRing"> White ring</label>
+        </div>
+        <div data-kinds="stats">
+          <div class="sub">Statistics panel</div>
+          <div class="slider"><span>Size</span><input type="range" id="inStSize" min="40" max="200" step="1"><output id="outStSize"></output></div>
+          <div class="slider"><span>Backing</span><input type="range" id="inStOp" min="0" max="95" step="1"><output id="outStOp"></output></div>
+          <p class="tn-note">Edit the values in Create › Statistics.</p>
+        </div>
         <label class="check" data-kinds="image" style="margin-top:8px"><input type="checkbox" id="inCover"> Keep photo edge-to-edge (no white gaps)</label>
         <div data-kinds="image">
           <div class="sub">Background</div>
@@ -378,7 +460,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
           <div class="slider"><span>Height</span><input type="range" id="inShadeSize" min="5" max="100" step="1"><output id="outShadeSize"></output></div>
         </div>
         <div class="grid2" style="margin-top:6px">
-          <button class="sm" id="btnFit" data-kinds="image arrow" title="Fit inside the content area">Fit</button>
+          <button class="sm" id="btnFit" data-kinds="image arrow rating stats" title="Fit inside the content area">Fit</button>
           <button class="sm" id="btnFill" data-kinds="image" title="Cover the content area (edges may extend off-canvas)">Fill</button>
           <button class="sm" id="btnCenter">Center</button>
           <button class="sm" id="btnCenterH">Center horizontally</button>
@@ -514,7 +596,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.4.1' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.5' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -531,7 +613,7 @@ const DEFAULT_PRESET = 'portrait';
 const MODULES = [
   { id: 'base',        name: 'Base Canvas',             implemented: true, tag: 'PHASE 1' },
   { id: 'transfer',    name: 'Transfer News',           implemented: true, tag: 'PHASE 2' },
-  { id: 'rating-info', name: 'Rating & Player Info',    implemented: false },
+  { id: 'rating-info', name: 'Rating & Player Info',    implemented: true, tag: 'PHASE 3' },
   { id: 'three-match', name: 'Three-Match Performance', implemented: false },
   { id: 'rating-heat', name: 'Rating & Heat Map',       implemented: false },
   { id: 'acl-elite',   name: 'ACL Elite Standings',     implemented: false },
@@ -723,6 +805,8 @@ const Assets = {
    ===================================================================== */
 const defaultTransfer = () => ({ player: null, clubA: null, clubB: null, preset: 'OFFICIAL', headline: 'OFFICIAL', underline: false, caps: true,
                                  headColor: 'auto', arrowColor: '#D28149', overlay: 'subtle', logoBg: true, headSpace: 'auto' });
+const defaultRating = () => ({ player: null, ratingShot: null, statsShot: null, value: '', color: null, label: 'RATING', name: '', info: '',
+                               statsMode: 'typed', rows: [{ label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }], side: 'auto' });
 const state = {
   preset: DEFAULT_PRESET,
   layers: [],         // bottom → top
@@ -731,6 +815,7 @@ const state = {
   module: 'transfer', // active module panel (UI only)
   footer: 'band',     // 'band' = white footer strip · 'integrated' = footer printed over the photo
   transfer: defaultTransfer(),   // Transfer News inputs (part of undo history + project)
+  rating: defaultRating(),       // Rating & Player Info inputs
 };
 
 /* ---------------------------------------------------------------------
@@ -739,7 +824,7 @@ const state = {
    --------------------------------------------------------------------- */
 const TextLayout = {
   cache: new Map(),
-  font(fs, l) { return l && l.font === 'condensed' ? `700 ${fs}px ${COND_STACK}` : `${TEXT.WEIGHT} ${fs}px ${TEXT.FONT}`; },
+  font(fs, l) { return l && l.font === 'condensed' ? `700 ${fs}px ${COND_STACK}` : `${(l && l.weight) || TEXT.WEIGHT} ${fs}px ${TEXT.FONT}`; },
   shown(l) { const t = String(l.text ?? ''); return l.caps ? t.toUpperCase() : t; },
   measureLine(str, fs, trackEm, l) {
     MCTX.font = this.font(fs, l);
@@ -749,7 +834,7 @@ const TextLayout = {
     return w + trackEm * fs * Math.max(0, chars.length - 1);
   },
   get(l, W, H) {
-    const key = [l.text, l.fontSize, l.tracking, l.lineHeight, l.caps, l.underline, l.font, l.fit, W, H].join('\u0001');
+    const key = [l.text, l.fontSize, l.tracking, l.lineHeight, l.caps, l.underline, l.font, l.fit, l.boxW, l.weight, W, H].join('\u0001');
     let r = this.cache.get(key);
     if (!r) { r = this.compute(l, W, H); if (this.cache.size > 300) this.cache.clear(); this.cache.set(key, r); }
     return r;
@@ -778,7 +863,7 @@ const TextLayout = {
     return out;
   },
   compute(l, W, H) {
-    const safeW = W - 2 * safeMargin(W, H);
+    const safeW = Math.min(W - 2 * safeMargin(W, H), +l.boxW > 40 ? +l.boxW : Infinity);
     const paras = this.shown(l).split(/\r?\n/);
     const tr = +l.tracking || 0;
     const maxW = (lines, fs) => Math.max(0, ...lines.map(x => this.measureLine(x, fs, tr, l)));
@@ -890,6 +975,7 @@ Kinds.shade = {                          // optional contrast overlay: a soft da
   rect(l) {
     const p = preset();
     if (l.edge === 'left') return { x: 0, y: 0, w: Math.round(p.w * clamp(+l.size || 0.3, 0.05, 1)), h: p.h };
+    if (l.edge === 'right') { const w = Math.round(p.w * clamp(+l.size || 0.3, 0.05, 1)); return { x: p.w - w, y: 0, w, h: p.h }; }
     const h = Math.round(p.h * clamp(+l.size || 0.3, 0.05, 1)); return { x: 0, y: l.edge === 'bottom' ? p.h - h : 0, w: p.w, h };
   },
   get() { return 1; }, set() {}, min() { return 1; }, max() { return 1; },
@@ -898,7 +984,7 @@ Kinds.shade = {                          // optional contrast overlay: a soft da
   draw(ctx, l) {
     const r = Kinds.shade.rect(l), a = clamp(+l.opacity || 0, 0, 1);
     const top = l.edge !== 'bottom';
-    const g = l.edge === 'left' ? ctx.createLinearGradient(r.x, 0, r.x + r.w, 0) : ctx.createLinearGradient(0, top ? r.y : r.y + r.h, 0, top ? r.y + r.h : r.y);
+    const g = l.edge === 'left' ? ctx.createLinearGradient(r.x, 0, r.x + r.w, 0) : l.edge === 'right' ? ctx.createLinearGradient(r.x + r.w, 0, r.x, 0) : ctx.createLinearGradient(0, top ? r.y : r.y + r.h, 0, top ? r.y + r.h : r.y);
     const solid = clamp((+l.solid || 0) / Math.max(0.01, +l.size || 0.3), 0, 0.98);
     if (solid > 0) {                               // headline band: solid dark, then a short smooth fade into the photo
       g.addColorStop(0, 'rgba(5,5,22,1)'); g.addColorStop(solid, 'rgba(5,5,22,1)');
@@ -1011,6 +1097,119 @@ const BgRemove = {
   },
 };
 
+/* ---- Rating circle: shows exactly the typed rating, in the rating's own colour ---- */
+function contrastOn(hex) { const n = parseInt(String(hex).slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.62 ? BRAND.navy : BRAND.white; }
+function fitFont(ctx, text, font, size, maxW) { let fs = size; ctx.font = font(fs); while (fs > 6 && ctx.measureText(text).width > maxW) { fs *= 0.95; ctx.font = font(fs); } return fs; }
+Kinds.rating = {
+  label: 'Rating circle',
+  rect(l) { const d = 100 * l.scale; return { x: l.x, y: l.y, w: d, h: d }; },
+  get(l) { return l.scale; }, set(l, s) { l.scale = s; },
+  min() { return 0.6; }, max() { return 9; },
+  ok() { return true; },
+  draw(ctx, l) {
+    const r = Kinds.rating.rect(l), d = r.w, cx = r.x + d / 2, cy = r.y + d / 2;
+    const fill = /^#[0-9A-Fa-f]{6}$/.test(l.color || '') ? l.color : BRAND.gold;
+    const ink = l.numColor && l.numColor !== 'auto' ? l.numColor : contrastOn(fill);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+    if (l.ring !== false) { ctx.lineWidth = d * 0.035; ctx.strokeStyle = BRAND.white; ctx.beginPath(); ctx.arc(cx, cy, d / 2 - d * 0.0175, 0, Math.PI * 2); ctx.stroke(); }
+    const val = String(l.value ?? '').trim() || '–';
+    const nf = fs => `700 ${fs}px ${COND_STACK}`;
+    const fs = fitFont(ctx, val, nf, d * clamp(+l.numSize || 0.46, 0.2, 0.7), d * 0.74);
+    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = nf(fs); const cap = ctx.measureText('8').actualBoundingBoxAscent || fs * 0.72;
+    const lab = String(l.label ?? '').trim().toUpperCase();
+    const numY = cy + cap / 2 - (lab ? d * 0.035 : 0);
+    ctx.fillText(val, cx, numY);
+    if (lab) {
+      const lf = s2 => `800 ${s2}px ${TEXT.FONT}`;
+      const ls = fitFont(ctx, lab, lf, d * 0.075, d * 0.62);
+      ctx.font = lf(ls); ctx.globalAlpha = 0.9; ctx.fillText(lab, cx, numY + ls * 1.65);
+    }
+    ctx.restore();
+  },
+};
+/* ---- Statistics panel: only the rows the user typed, never invented ---- */
+Kinds.stats = {
+  label: 'Statistics',
+  layout(l) {
+    const rows = (l.rows || []).filter(r => String(r.label || '').trim() || String(r.value || '').trim());
+    const fs = (+l.fs || 36) * l.scale, rowH = fs * 1.95, pad = fs * 0.55;
+    return { rows, fs, rowH, pad, w: (+l.w || 400) * l.scale, h: rows.length ? pad * 2 + rows.length * rowH : 0 };
+  },
+  rect(l) { const L = Kinds.stats.layout(l); return { x: l.x, y: l.y, w: L.w, h: Math.max(L.h, 1) }; },
+  get(l) { return l.scale; }, set(l, s) { l.scale = s; },
+  min() { return 0.4; }, max() { return 2.5; },
+  ok(l) { return Kinds.stats.layout(l).rows.length > 0; },
+  draw(ctx, l) {
+    const L = Kinds.stats.layout(l); if (!L.rows.length) return;
+    const { x, y } = l, w = L.w, h = L.h, rad = L.fs * 0.45;
+    ctx.save();
+    ctx.fillStyle = `rgba(16,16,73,${clamp(+l.opacity || 0, 0, 0.95)})`;
+    ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = BRAND.gold; ctx.fillRect(x + rad, y, w - 2 * rad, Math.max(2, L.fs * 0.08));
+    L.rows.forEach((r, i) => {
+      const ry = y + L.pad + i * L.rowH, base = ry + L.rowH / 2 + L.fs * 0.36;
+      if (i) { ctx.fillStyle = 'rgba(210,129,73,0.45)'; ctx.fillRect(x + L.pad, ry, w - 2 * L.pad, Math.max(1, L.fs * 0.03)); }
+      const val = String(r.value ?? '').trim(), lab = String(r.label ?? '').trim().toUpperCase();
+      const vf = s2 => `700 ${s2}px ${COND_STACK}`, lf = s2 => `700 ${s2}px ${TEXT.FONT}`;
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'right'; ctx.fillStyle = BRAND.white;
+      const vs = fitFont(ctx, val, vf, L.fs * 1.2, w * 0.38); ctx.font = vf(vs); ctx.fillText(val, x + w - L.pad, base + vs * 0.05);
+      ctx.textAlign = 'left'; ctx.globalAlpha = 0.86;
+      const ls = fitFont(ctx, lab, lf, L.fs * 0.72, w - 2 * L.pad - ctx.measureText(val).width - L.fs); ctx.font = lf(ls); ctx.fillText(lab, x + L.pad, base - L.fs * 0.06);
+      ctx.globalAlpha = 1;
+    });
+    ctx.restore();
+  },
+};
+/* ---- Where is the player? A local estimate from image sharpness (press photos: sharp subject,
+       soft background). Not face detection: used only to choose a side; always overridable. ---- */
+const Subject = {
+  cache: new Map(),
+  find(a) {
+    if (this.cache.has(a.id)) return this.cache.get(a.id);
+    const S = 180, k = Math.min(1, S / Math.max(a.w, a.h)), w = Math.max(8, Math.round(a.w * k)), h = Math.max(8, Math.round(a.h * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(a.img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    const col = new Float64Array(w), rowsUsed = Math.round(h * 0.5), rowE = new Float64Array(h);
+    for (let y = 1; y < h - 1; y++) for (let X = 1; X < w - 1; X++) {
+      const i = y * w + X, e = Math.abs(g[i + 1] - g[i - 1]) + Math.abs(g[i + w] - g[i - w]), e2 = e * e;
+      if (y < rowsUsed) col[X] += e2; rowE[y] += e2;
+    }
+    const sm = new Float64Array(w); for (let X = 0; X < w; X++) { let t = 0, n = 0; for (let j = -3; j <= 3; j++) if (X + j >= 0 && X + j < w) { t += col[X + j]; n++; } sm[X] = t / n; }
+    let tot = 0, cxs = 0; for (let X = 0; X < w; X++) { tot += sm[X]; cxs += sm[X] * X; }
+    const cx = tot ? cxs / tot : w / 2;
+    let acc = 0, half = 0; const order = [...sm.keys()].sort((p, q) => Math.abs(p - cx) - Math.abs(q - cx));
+    for (const X of order) { acc += sm[X]; half = Math.max(half, Math.abs(X - cx)); if (acc >= tot * 0.6) break; }
+    const res = { x: cx / w, half: clamp(half / w, 0.1, 0.3) };
+    this.cache.set(a.id, res);
+    return res;
+  },
+};
+/* ---- Rating colour read from the rating screenshot (most common strong colour) ---- */
+function dominantColor(a) {
+  const S = 220, k = Math.min(1, S / Math.max(a.w, a.h)), w = Math.max(4, Math.round(a.w * k)), h = Math.max(4, Math.round(a.h * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = false; x.drawImage(a.img, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data;
+  const bins = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 200) continue;
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+    if (sat < 0.35 || mx < 0.3) continue;
+    let hue = mx === mn ? 0 : mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4;
+    const key = Math.round(((hue * 60 + 360) % 360) / 15), e = bins.get(key) || { n: 0, exact: new Map() };
+    const ck = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; e.n++; e.exact.set(ck, (e.exact.get(ck) || 0) + 1); bins.set(key, e);
+  }
+  let best = null; for (const e of bins.values()) if (!best || e.n > best.n) best = e;
+  if (!best || best.n < 12) return null;
+  let top = 0, cnt = -1; for (const [k2, n] of best.exact) if (n > cnt) { cnt = n; top = k2; }   // exact original colour, not an average
+  return ('#' + top.toString(16).padStart(6, '0')).toUpperCase();
+}
+
 function resolveColor(l, colors, fallback) {
   const c = l.color;
   if (!c) return fallback;                 // layers from v0.3 projects keep their original navy
@@ -1059,6 +1258,12 @@ const Layer = {
     return { id: uid('l'), type: 'text', name: 'Headline', text: '', fontSize: 90, tracking: 0.02,
              lineHeight: 1.05, underline: true, caps: true, x: 0, y: 0, visible: true, ...opts };
   },
+  createRating(opts = {}) {
+    return { id: uid('l'), type: 'rating', name: 'Rating', value: '', label: 'RATING', color: BRAND.gold, numColor: 'auto', numSize: 0.46, ring: true, x: 0, y: 0, scale: 3, visible: true, ...opts };
+  },
+  createStats(opts = {}) {
+    return { id: uid('l'), type: 'stats', name: 'Statistics', rows: [], w: 400, fs: 36, opacity: 0.55, x: 0, y: 0, scale: 1, visible: true, ...opts };
+  },
   createShade(opts = {}) {
     return { id: uid('l'), type: 'shade', name: 'Contrast overlay', edge: 'top', size: 0.3, opacity: 0.5, x: 0, y: 0, visible: true, ...opts };
   },
@@ -1105,7 +1310,7 @@ const Saved = {
 };
 const History = {
   stack: [], index: -1,
-  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer }); },
+  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer, rating: state.rating }); },
   commit() {
     state.layers.forEach(Layer.constrain);   // text can never be committed outside the safe margins
     const snap = this.snapshot();
@@ -1121,12 +1326,15 @@ const History = {
     this.index = i;
     const s = JSON.parse(this.stack[i]);
     state.preset = s.preset; state.layers = s.layers; state.transfer = { ...defaultTransfer(), ...(s.transfer || {}) }; state.footer = s.footer || 'band';
+    state.rating = { ...defaultRating(), ...(s.rating || {}) };
     if (!sel()) state.selectedId = null;
     Stage.fit(); UI.refresh();
     AutoSave.schedule();
   },
-  undo() { if (this.canUndo()) this.restore(this.index - 1); },
-  redo() { if (this.canRedo()) this.restore(this.index + 1); },
+  // a live edit still waiting for its delayed save is recorded first, so Undo/Redo never skip it
+  flush() { if (this.stack[this.index] !== this.snapshot()) this.commit(); },
+  undo() { this.flush(); if (this.canUndo()) this.restore(this.index - 1); },
+  redo() { this.flush(); if (this.canRedo()) this.restore(this.index + 1); },
   canUndo() { return this.index > 0; },
   referencedAssetIds() {             // everything undo/redo could bring back
     const ids = new Set();
@@ -1134,6 +1342,7 @@ const History = {
       const s = JSON.parse(snap);
       for (const l of s.layers) if (l.assetId) ids.add(l.assetId);
       if (s.transfer) for (const k of ['player', 'clubA', 'clubB']) if (s.transfer[k]) ids.add(s.transfer[k]);
+      if (s.rating) for (const k of ['player', 'ratingShot', 'statsShot']) if (s.rating[k]) ids.add(s.rating[k]);
     }
     return ids;
   },
@@ -1439,14 +1648,14 @@ const Actions = {
   },
   /* ---- Memory management ---- */
   assetUsage(id) {
-    if (state.layers.some(l => l.assetId === id) || Transfer.slotIds().includes(id)) return 'design';
+    if (state.layers.some(l => l.assetId === id) || [...Transfer.slotIds(), ...Rating.slotIds()].includes(id)) return 'design';
     if (History.referencedAssetIds().has(id)) return 'history';
     return 'unused';
   },
   purgeUnused() {
     const keep = History.referencedAssetIds();
     state.layers.forEach(l => l.assetId && keep.add(l.assetId));
-    Transfer.slotIds().forEach(id => keep.add(id));
+    [...Transfer.slotIds(), ...Rating.slotIds()].forEach(id => keep.add(id));
     let n = 0;
     for (const a of Assets.all()) if (!keep.has(a.id) && Assets.release(a.id)) n++;
     UI.refresh();
@@ -1473,7 +1682,7 @@ const Actions = {
         savedAt: new Date().toISOString(),
         canvas: { preset: state.preset, width: p.w, height: p.h }, exportScale: state.exportScale,
         layers: JSON.parse(JSON.stringify(state.layers)), assets,
-        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)) },
+        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)) },
         footer: state.footer,
       };
       const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
@@ -1526,6 +1735,7 @@ const Actions = {
         logoBg: t.logoBg !== false, headSpace: (t.headSpace === 'auto' || t.headSpace == null) ? 'auto' : clamp(+t.headSpace || 0, 0, 0.6) };
       state.footer = proj.footer === 'integrated' ? 'integrated' : 'band';
       if (!proj.modules) { state.transfer.preset = 'OFFICIAL'; state.transfer.headline = 'OFFICIAL'; }
+      state.rating = Rating.sanitize(proj.modules?.rating, okId);
       if (MODULES.some(m => m.id === proj.modules?.active && m.implemented)) state.module = proj.modules.active;
       state.selectedId = null; TextLayout.cache.clear();
       Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
@@ -1580,6 +1790,7 @@ const Actions = {
     state.preset = key;
     TextLayout.cache.clear();
     if (Transfer.hasDesign()) { Transfer.compose({ keepHeadlineStyle: true }); UI.toast(`Transfer layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
+    else if (Rating.hasDesign()) { Rating.compose(); UI.toast(`Rating layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     Stage.fit(); History.commit();
   },
   setCrop(l, side, pct) {
@@ -1680,7 +1891,8 @@ function sanitizeLayer(l) {
       fontSize: clamp(+l.fontSize || 90, TEXT.MIN_FONT, TEXT.MAX_FONT), tracking: clamp(+l.tracking || 0, -0.05, 0.4),
       lineHeight: clamp(+l.lineHeight || 1.05, 0.8, 1.6), underline: !!l.underline, caps: l.caps !== false,
       ...(okColor(l.color) ? { color: l.color } : {}), ...(l.font === 'condensed' ? { font: 'condensed' } : {}),
-      ...(Number.isFinite(+l.fit) && l.fit ? { fit: clamp(+l.fit, 0.3, 1) } : {}) };
+      ...(Number.isFinite(+l.fit) && l.fit ? { fit: clamp(+l.fit, 0.3, 1) } : {}),
+      ...(+l.boxW > 40 ? { boxW: Math.round(+l.boxW) } : {}), ...([600, 700, 800, 900].includes(+l.weight) ? { weight: +l.weight } : {}) };
   }
   if (type === 'arrow') {
     const n = { ...base, type: 'arrow', name: base.name || 'Arrow', scale: 1,
@@ -1688,9 +1900,20 @@ function sanitizeLayer(l) {
     n.scale = Layer.clampScale(n, +l.scale);
     return n;
   }
+  if (type === 'rating') {
+    const n = { ...base, type: 'rating', name: base.name || 'Rating', value: String(l.value ?? '').slice(0, 8), label: String(l.label ?? '').slice(0, 24),
+      color: okColor(l.color) && l.color !== 'auto' ? l.color : BRAND.gold, numColor: okColor(l.numColor) ? l.numColor : 'auto',
+      numSize: clamp(+l.numSize || 0.46, 0.2, 0.7), ring: l.ring !== false, scale: 1 };
+    n.scale = Layer.clampScale(n, +l.scale); return n;
+  }
+  if (type === 'stats') {
+    const rows = Array.isArray(l.rows) ? l.rows.slice(0, 12).map(r => ({ label: String(r?.label ?? '').slice(0, 40), value: String(r?.value ?? '').slice(0, 16) })) : [];
+    const n = { ...base, type: 'stats', name: base.name || 'Statistics', rows, w: clamp(+l.w || 400, 100, 2000), fs: clamp(+l.fs || 36, 8, 200), opacity: clamp(+l.opacity || 0, 0, 0.95), scale: 1 };
+    n.scale = Layer.clampScale(n, +l.scale); return n;
+  }
   if (type === 'shade') {
     return { ...base, x: 0, y: 0, type: 'shade', name: base.name || 'Contrast overlay', edge: l.edge === 'bottom' ? 'bottom' : 'top',
-      size: clamp(+l.size || 0.3, 0.05, 1), opacity: clamp(+l.opacity || 0, 0, 1), ...(l.edge === 'left' ? { edge: 'left' } : {}), ...(+l.solid > 0 ? { solid: clamp(+l.solid, 0, 0.9) } : {}) };
+      size: clamp(+l.size || 0.3, 0.05, 1), opacity: clamp(+l.opacity || 0, 0, 1), ...(l.edge === 'left' || l.edge === 'right' ? { edge: l.edge } : {}), ...(+l.solid > 0 ? { solid: clamp(+l.solid, 0, 0.9) } : {}) };
   }
   return null;                           // unknown element types are skipped, never guessed
 }
@@ -1816,9 +2039,9 @@ const AutoSave = {
   schedule() { if (!this.db || this.restoring) return; clearTimeout(this.t); this.t = setTimeout(() => this.save(), 1200); },
   async save() {
     if (!this.db) return false;
-    const used = new Set([...state.layers.map(l => l.assetId).filter(Boolean), ...Transfer.slotIds()]);
+    const used = new Set([...state.layers.map(l => l.assetId).filter(Boolean), ...Transfer.slotIds(), ...Rating.slotIds()]);
     const rec = { v: 1, savedAt: Date.now(), preset: state.preset, footer: state.footer, module: state.module, exportScale: state.exportScale,
-      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)),
+      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)),
       assets: Assets.all().filter(a => used.has(a.id)).map(a => ({ id: a.id, name: a.name, type: a.type, lastModified: a.file.lastModified, blob: a.file })) };
     try { await this.req('readwrite', st => st.put(rec, 'current')); this.lastSavedAt = rec.savedAt; return true; }
     catch (e) { console.warn('[autosave]', e && e.message); return false; }
@@ -1840,6 +2063,7 @@ const AutoSave = {
       state.layers = (rec.layers || []).map(sanitizeLayer).filter(Boolean);
       const t = rec.transfer || {}, okId = id => (id && Assets.get(id)) ? id : null;
       state.transfer = { ...defaultTransfer(), ...t, player: okId(t.player), clubA: okId(t.clubA), clubB: okId(t.clubB) };
+      state.rating = Rating.sanitize(rec.rating, okId);
       TextLayout.cache.clear(); Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
       UI.toast('Your last design was restored.');
       return true;
@@ -2010,7 +2234,7 @@ const Transfer = {
       ? { tracking: old.headline.tracking, lineHeight: old.headline.lineHeight, underline: old.headline.underline, caps: old.headline.caps,
           ...(old.headline.color ? { color: old.headline.color } : {}) } : {};
     const plan = this.plan(p.w, p.h, t, style);
-    const keep = state.layers.filter(l => !(typeof l.role === 'string' && l.role.startsWith('tn-')));
+    const keep = state.layers.filter(l => !/^(tn|rt)-/.test(typeof l.role === 'string' ? l.role : ''));
     const add = [];
     for (const k of ['player', 'shadeLeft', 'shadeTop', 'shadeBottom', 'arrow', 'clubA', 'clubB', 'headline']) {
       const l = plan[k]; if (!l) continue;
@@ -2140,6 +2364,195 @@ const Transfer = {
 };
 
 /* =====================================================================
+   MODULE: RATING & PLAYER INFO
+   Photo edge-to-edge · rating circle on the side opposite the player ·
+   name, info line and statistics beneath it · footer printed over the photo.
+   Every number comes from the user's typing; screenshots are references.
+   ===================================================================== */
+const RROLE = Object.freeze({ player: 'rt-player', shadeSide: 'rt-shadeSide', shadeBottom: 'rt-shadeBottom', rating: 'rt-rating',
+                              name: 'rt-name', info: 'rt-info', stats: 'rt-stats', shot: 'rt-statsShot' });
+const RSLOT_LABEL = { player: 'Player photograph', ratingShot: 'Rating screenshot', statsShot: 'Info & stats screenshot' };
+const Rating = {
+  layer(role) { return state.layers.find(l => l.role === role) || null; },
+  roleLayers() { return state.layers.filter(l => typeof l.role === 'string' && l.role.startsWith('rt-')); },
+  hasDesign() { return this.roleLayers().length > 0; },
+  slotIds() { const r = state.rating; return [r.player, r.ratingShot, r.statsShot].filter(Boolean); },
+  sanitize(r, okId) {
+    r = r || {};
+    const rows = Array.isArray(r.rows) ? r.rows.slice(0, 12).map(x => ({ label: String(x?.label ?? '').slice(0, 40), value: String(x?.value ?? '').slice(0, 16) })) : defaultRating().rows;
+    return { ...defaultRating(), player: okId(r.player), ratingShot: okId(r.ratingShot), statsShot: okId(r.statsShot),
+      value: String(r.value ?? '').slice(0, 8), color: okColor(r.color) && r.color !== 'auto' ? r.color : null,
+      label: typeof r.label === 'string' ? r.label.slice(0, 24) : 'RATING', name: String(r.name ?? '').slice(0, 40), info: String(r.info ?? '').slice(0, 60),
+      statsMode: r.statsMode === 'screenshot' ? 'screenshot' : 'typed', rows, side: ['left', 'right'].includes(r.side) ? r.side : 'auto' };
+  },
+  filledRows() { return state.rating.rows.filter(r => String(r.label).trim() || String(r.value).trim()); },
+  valueLooksValid(v) { return /^\d{1,2}([.,]\d{1,2})?$/.test(String(v).trim()); },
+  color() { return state.rating.color || BRAND.gold; },
+  panelSide(a) {
+    const r = state.rating; if (r.side === 'left' || r.side === 'right') return { side: r.side, est: null };
+    const est = a ? Subject.find(a) : null;
+    return { side: !est || est.x <= 0.5 ? 'right' : 'left', est };
+  },
+  plan(W, H) {
+    const r = state.rating, m = safeMargin(W, H), f = Renderer.footerLayout(MCTX, W, H), out = {}, mn = Math.min(W, H);
+    const pa = r.player && Assets.get(r.player);
+    const { side, est } = this.panelSide(pa);
+    const land = W / H > 1.3;
+    let colW = Math.round(W * (land ? 0.36 : 0.43)), colX = side === 'right' ? W - m - colW : m;
+    const sideLayout = land && pa && pa.w * (H / pa.h) < W * 0.62;
+    if (sideLayout) {                                          // landscape canvas + portrait photo: photo full height on the player's side
+      const l = Layer.create(pa, { role: RROLE.player, name: 'Player photo — ' + pa.name });
+      l.scale = Layer.clampScale(l, H / pa.h); const pw = pa.w * l.scale;
+      l.x = side === 'right' ? 0 : W - pw; l.y = 0; out.player = l; out.clear = true;
+      colW = Math.min(Math.round(W - pw - 2 * m), Math.round(W * 0.42)); colX = side === 'right' ? Math.round(pw + (W - pw - colW) / 2) : Math.round((W - pw - colW) / 2);
+      out.sidePanel = (W - pw) / W;
+    }
+    if (pa && !sideLayout) {
+      const l = Layer.create(pa, { role: RROLE.player, name: 'Player photo — ' + pa.name, cover: true });
+      const fx = est ? est.x : 0.5, half = est ? est.half : 0.18;
+      const base = Math.max(W / pa.w, H / pa.h), target = side === 'right' ? 0.29 : 0.71;
+      let best = null;
+      for (const z of [1, 1.08, 1.16, 1.25]) {               // zoom a little (max 125 %) if needed so the player clears the panel
+        const sc = base * z, w = pa.w * sc, x = clamp(target * W - fx * w, W - w, 0);
+        const edge = side === 'right' ? x + (fx + half * 0.8) * w : x + (fx - half * 0.8) * w;
+        const clear = side === 'right' ? edge <= colX - m * 0.3 : edge >= colX + colW + m * 0.3;
+        best = { sc, x, clear };
+        if (clear) break;
+      }
+      l.scale = Layer.clampScale(l, best.sc); l.x = best.x; l.y = 0;   // keep the top: never crop the head
+      out.player = l; out.clear = best.clear;
+    }
+    if (out.sidePanel) colW = Math.max(200, colW);
+    out.shadeSide = out.sidePanel
+      ? Layer.createShade({ role: RROLE.shadeSide, name: 'Panel background', edge: side, solid: out.sidePanel, size: Math.min(1, out.sidePanel + 0.08), opacity: 1 })
+      : Layer.createShade({ role: RROLE.shadeSide, name: 'Contrast overlay · panel side', edge: side, size: Math.min(1, (colW + 2 * m) / W + 0.12), opacity: 0.82 });
+    out.shadeBottom = Layer.createShade({ role: RROLE.shadeBottom, name: 'Contrast overlay · bottom', edge: 'bottom', size: 0.3, opacity: 0.7 });
+    // rating circle
+    const D = Math.round(Math.min(colW * 0.8, mn * (land ? 0.36 : 0.32)));
+    let y = Math.round(m * 1.2);
+    out.rating = Layer.createRating({ role: RROLE.rating, name: 'Rating', value: r.value, label: r.label, color: this.color() });
+    out.rating.scale = D / 100; out.rating.x = Math.round(colX + (colW - D) / 2); out.rating.y = y;
+    y += D + Math.round(mn * 0.03);
+    // name + info line (only if typed)
+    if (String(r.name).trim()) {
+      const t = Layer.createText({ role: RROLE.name, name: 'Player name', text: r.name, font: 'condensed', fontSize: Math.round(mn * 0.085), lineHeight: 1,
+        tracking: 0.01, fit: 0.5, underline: false, caps: true, color: BRAND.white, boxW: colW });
+      const L = TextLayout.get(t, W, H); t.x = Math.round(colX + (colW - L.w) / 2); t.y = y; out.name = t; y += Math.ceil(L.h) + Math.round(mn * 0.012);
+    }
+    if (String(r.info).trim()) {
+      const t = Layer.createText({ role: RROLE.info, name: 'Info line', text: r.info, fontSize: Math.round(mn * 0.032), weight: 700, lineHeight: 1.15,
+        tracking: 0.04, fit: 0.6, underline: false, caps: true, color: BRAND.gold, boxW: colW });
+      const L = TextLayout.get(t, W, H); t.x = Math.round(colX + (colW - L.w) / 2); t.y = y; out.info = t; y += Math.ceil(L.h);
+    }
+    y += Math.round(mn * 0.03);
+    const avail = f.bandTop - Math.round(m * 0.8) - y;
+    if (r.statsMode === 'screenshot') {
+      const sa = r.statsShot && Assets.get(r.statsShot);
+      if (sa) {
+        const l = Layer.create(sa, { role: RROLE.shot, name: 'Picture 3 — ' + sa.name });
+        l.scale = Layer.clampScale(l, Math.min(colW / sa.w, Math.max(40, avail) / sa.h));
+        l.x = Math.round(colX + (colW - sa.w * l.scale) / 2); l.y = y; out.shot = l;
+      }
+    } else {
+      const rows = this.filledRows();
+      if (rows.length) {
+        const st = Layer.createStats({ role: RROLE.stats, name: 'Statistics', rows: rows.map(x => ({ ...x })), w: colW, fs: Math.round(mn * 0.034), opacity: 0.55 });
+        const h1 = Kinds.stats.layout(st).h;
+        if (h1 > avail && avail > 40) st.scale = Layer.clampScale(st, avail / h1);
+        const L = Kinds.stats.layout(st); st.x = Math.round(colX + (colW - L.w) / 2); st.y = y; out.stats = st;
+      }
+    }
+    Object.assign(out, { side, colX, colW });
+    return out;
+  },
+  compose() {
+    const p = preset(), old = {};
+    for (const [k, role] of Object.entries(RROLE)) old[k] = this.layer(role);
+    const plan = this.plan(p.w, p.h);
+    const keep = state.layers.filter(l => !/^(tn|rt)-/.test(typeof l.role === 'string' ? l.role : ''));
+    const add = [];
+    for (const k of ['player', 'shadeSide', 'shadeBottom', 'shot', 'stats', 'rating', 'name', 'info']) {
+      const l = plan[k]; if (!l) continue;
+      if (old[k]) l.id = old[k].id;
+      add.push(l);
+    }
+    state.layers = [...keep, ...add];
+    state.footer = 'integrated';
+    TextLayout.cache.clear();
+    return plan;
+  },
+  missing() {
+    const r = state.rating, miss = [];
+    if (!r.player) miss.push('player photograph');
+    if (!String(r.value).trim()) miss.push('rating value');
+    if (r.statsMode === 'typed' && !this.filledRows().length && !r.statsShot) miss.push('statistics');
+    return miss;
+  },
+  generate() {
+    const r = state.rating;
+    if (!r.player) { UI.toast('Add the player photograph (Picture 1) first.'); return false; }
+    const hadTransfer = Transfer.hasDesign();
+    const plan = this.compose(); state.selectedId = null; History.commit();
+    const miss = this.missing(), notes = [];
+    if (miss.length) notes.push('still missing: ' + miss.join(', '));
+    if (r.value && !this.valueLooksValid(r.value)) notes.push(`check the rating “${r.value}”`);
+    if (plan.clear === false) notes.push("the photo leaves little room — check the player's face is clear");
+    if (hadTransfer) notes.push('the Transfer design was replaced (Undo restores it)');
+    UI.toast(notes.length ? 'Design generated — ' + notes.join('; ') + '.' : 'Rating design generated — every element stays editable.', 7000);
+    return true;
+  },
+  resetLayout() {
+    if (!this.hasDesign()) { UI.toast('Generate a design first.'); return; }
+    this.compose(); state.selectedId = null; History.commit();
+    UI.toast('Automatic layout restored — your images and values were kept.');
+  },
+  setSlot(k, assetId) {
+    const a = Assets.get(assetId); if (!a) return;
+    state.rating[k] = assetId;
+    if (k === 'ratingShot') { const c = dominantColor(a); if (c) state.rating.color = c; }
+    if (this.hasDesign()) this.compose();
+    History.commit();
+  },
+  async upload(k, file) {
+    try { const a = await Assets.add(file); this.setSlot(k, a.id); UI.toast(`${RSLOT_LABEL[k]} added — original preserved.`); return a; }
+    catch (err) { UI.toast(err.message); console.warn('[image]', err.kind || 'error', err.message); return null; }
+  },
+  // live data edits update the elements in place (position/size untouched)
+  setField(key, v, commit) {
+    state.rating[key] = v;
+    const R = l => this.layer(l);
+    if (key === 'value' && R(RROLE.rating)) R(RROLE.rating).value = v;
+    if (key === 'label' && R(RROLE.rating)) R(RROLE.rating).label = v;
+    if (key === 'color' && R(RROLE.rating)) R(RROLE.rating).color = v || BRAND.gold;
+    if ((key === 'name' || key === 'info') && this.hasDesign()) {
+      const l = R(key === 'name' ? RROLE.name : RROLE.info);
+      if (l && String(v).trim()) Actions.setText(l, { text: v }, false);
+      else if (!!l !== !!String(v).trim()) this.compose();          // appeared / disappeared → re-layout
+    }
+    if (key === 'rows' && this.hasDesign()) {
+      const l = R(RROLE.stats), rows = this.filledRows().map(x => ({ ...x }));
+      if (l && rows.length) l.rows = rows; else if (!!l !== !!rows.length) this.compose();
+    }
+    if ((key === 'statsMode' || key === 'side') && this.hasDesign()) this.compose();
+    if (commit) History.commit(); else Stage.draw();
+  },
+  frame(kind, v) {
+    const l = this.layer(RROLE.player), p = preset(); if (!l) return;
+    if (kind === 'zoom') Layer.setScaleAroundCenter(l, Kinds.image.coverScale(l) * clamp(v, 1, 3));
+    Kinds.image.constrain(l);
+    const r = Layer.rect(l);
+    if (kind === 'x') l.x = (p.w - r.w) * clamp(v, 0, 1);
+    if (kind === 'y') l.y = (p.h - r.h) * clamp(v, 0, 1);
+    Kinds.image.constrain(l);
+  },
+  framing() {
+    const l = this.layer(RROLE.player), p = preset(); if (!l || !l.cover) return null;
+    const r = Layer.rect(l);
+    return { zoom: l.scale / Kinds.image.coverScale(l), x: p.w - r.w ? l.x / (p.w - r.w) : 0.5, y: p.h - r.h ? l.y / (p.h - r.h) : 0 };
+  },
+};
+
+/* =====================================================================
    UI — panels bound to state
    ===================================================================== */
 const UI = {
@@ -2158,6 +2571,65 @@ const UI = {
     });
 
     // Transfer News panel
+    // Rating & Player Info panel
+    document.querySelectorAll('.rslot').forEach(el => {
+      const k = el.dataset.rslot, input = el.querySelector('input[type=file]');
+      el.querySelector('[data-pick]').onclick = () => input.click();
+      input.addEventListener('change', async () => { if (input.files[0]) await Rating.upload(k, input.files[0]); input.value = ''; });
+      el.querySelector('[data-lib]').addEventListener('change', e => { if (e.target.value) Rating.setSlot(k, e.target.value); });
+      el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('over'); });
+      el.addEventListener('dragleave', () => el.classList.remove('over'));
+      el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) Rating.upload(k, f); });
+    });
+    let rtT;
+    const live = (id, key) => {
+      $(id).addEventListener('input', e => { Rating.setField(key, e.target.value, false); UI.syncRatingWarn(); clearTimeout(rtT); rtT = setTimeout(() => History.commit(), 700); });
+      $(id).addEventListener('change', () => { clearTimeout(rtT); History.commit(); });
+    };
+    live('#rtValue', 'value'); live('#rtLabel', 'label'); live('#rtName', 'name'); live('#rtInfo', 'info');
+    $('#rtColor').addEventListener('input', e => Rating.setField('color', e.target.value.toUpperCase(), false));
+    $('#rtColor').addEventListener('change', () => History.commit());
+    $('#rtColorAuto').onclick = () => {
+      const a = state.rating.ratingShot && Assets.get(state.rating.ratingShot);
+      if (!a) { UI.toast('Add the rating screenshot (Picture 2) first.'); return; }
+      const c = dominantColor(a);
+      if (!c) { UI.toast('No clear rating colour found in Picture 2 — pick it with the colour button.'); return; }
+      Rating.setField('color', c, true); UI.toast('Rating colour taken from Picture 2: ' + c);
+    };
+    $('#rtStatsMode').onchange = e => Rating.setField('statsMode', e.target.value, true);
+    $('#rtSide').onchange = e => Rating.setField('side', e.target.value, true);
+    $('#rtRows').addEventListener('input', e => {
+      const inp = e.target.closest('input[data-i]'); if (!inp) return;
+      const rows = state.rating.rows.map(x => ({ ...x })); rows[+inp.dataset.i][inp.dataset.f] = inp.value;
+      Rating.setField('rows', rows, false); clearTimeout(rtT); rtT = setTimeout(() => History.commit(), 700);
+    });
+    $('#rtRows').addEventListener('focusout', e => {          // only when focus really leaves the rows (not row → row)
+      if ($('#rtRows').contains(e.relatedTarget)) return;
+      clearTimeout(rtT); History.commit();
+    });
+    $('#rtRows').addEventListener('click', e => {
+      const b = e.target.closest('[data-del]'); if (!b) return;
+      const rows = state.rating.rows.filter((_, i) => i !== +b.dataset.del); if (!rows.length) rows.push({ label: '', value: '' });
+      Rating.setField('rows', rows, true); UI._rowsHtml = null; UI.refresh();
+    });
+    $('#rtAddRow').onclick = () => { if (state.rating.rows.length >= 12) return; Rating.setField('rows', [...state.rating.rows, { label: '', value: '' }], true); UI._rowsHtml = null; UI.refresh(); };
+    $('#btnRtGenerate').onclick = async () => { await Fonts.ready; Rating.generate(); };
+    $('#btnRtReset').onclick = () => Rating.resetLayout();
+    for (const [id, kind] of [['#rfZoom', 'zoom'], ['#rfX', 'x'], ['#rfY', 'y']]) {
+      $(id).addEventListener('input', e => { Rating.frame(kind, +e.target.value / 100); Stage.draw(); UI.syncRating(); });
+      $(id).addEventListener('change', () => History.commit());
+    }
+    // rating / stats element controls (Edit tab)
+    const rsl = (id, key, f, kind) => {
+      $(id).addEventListener('input', e => { const l = sel(); if (!l || l.type !== kind) return;
+        if (key === 'scale') Layer.setScaleAroundCenter(l, f(+e.target.value)); else l[key] = f(+e.target.value); Stage.draw(); UI.syncProps(true); });
+      $(id).addEventListener('change', () => History.commit());
+    };
+    rsl('#inRtSize', 'scale', v => v / 100, 'rating'); rsl('#inRtNum', 'numSize', v => v / 100, 'rating');
+    rsl('#inStSize', 'scale', v => v / 100, 'stats'); rsl('#inStOp', 'opacity', v => v / 100, 'stats');
+    $('#inRtNumColor').onchange = e => { const l = sel(); if (l && l.type === 'rating') { l.numColor = e.target.value; History.commit(); } };
+    $('#inRtRing').onchange = e => { const l = sel(); if (l && l.type === 'rating') { l.ring = e.target.checked; History.commit(); } };
+
     $('#tnPreset').innerHTML = [...HEADLINE_PRESETS, 'CUSTOM'].map(v => `<option value="${v}">${v === 'CUSTOM' ? 'CUSTOM HEADLINE' : v}</option>`).join('');
     $('#tnPreset').addEventListener('change', e => {
       const v = e.target.value;
@@ -2365,9 +2837,12 @@ const UI = {
     $('#btnUndo').disabled = !History.canUndo();
     $('#btnRedo').disabled = !History.canRedo();
     $('#emptyHint').style.display = state.layers.length ? 'none' : 'flex';
-    $('#emptyHint').textContent = state.module === 'transfer' ? 'ADD THE PLAYER PHOTO + BOTH CLUB LOGOS, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
+    $('#emptyHint').textContent = state.module === 'transfer' ? 'ADD THE PLAYER PHOTO + BOTH CLUB LOGOS, THEN TAP GENERATE DESIGN'
+      : state.module === 'rating-info' ? 'ADD THE PLAYER PHOTO, TYPE THE RATING, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
     document.querySelectorAll('.module').forEach(b => b.classList.toggle('active', b.dataset.module === state.module));
     $('#transferPanel').hidden = state.module !== 'transfer';
+    $('#ratingPanel').hidden = state.module !== 'rating-info';
+    this.syncRating();
     this.syncTransfer();
     this.syncFooterWarn();
     const dirty = Saved.dirty();
@@ -2401,6 +2876,45 @@ const UI = {
     $('#btnResetLayout').disabled = !Transfer.hasDesign();
     $('#btnGenerate').textContent = Transfer.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
   },
+  syncRatingWarn() {
+    const v = String(state.rating.value).trim(), w = $('#rtValueWarn');
+    w.hidden = !v || Rating.valueLooksValid(v);
+    w.textContent = 'Check this rating — expected a number like 7.8. It will be shown exactly as typed.';
+  },
+  syncRating() {
+    const r = state.rating, all = Assets.all();
+    document.querySelectorAll('.rslot').forEach(el => {
+      const k = el.dataset.rslot, a = r[k] && Assets.get(r[k]);
+      el.classList.toggle('filled', !!a);
+      const th = el.querySelector('.slot-thumb'), want = a ? a.id : '';
+      if (th.dataset.asset !== want) { th.dataset.asset = want; th.innerHTML = a ? thumbHTML(a) : ({ player: '1', ratingShot: '2', statsShot: '3' })[k]; paintThumbs(th); }
+      el.querySelector('.slot-name').textContent = a ? `${a.name} · ${a.w} × ${a.h}` : 'Not chosen';
+      const sl = el.querySelector('[data-lib]');
+      const opts = `<option value="">or use uploaded…</option>` + all.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+      if (sl._o !== opts) { sl.innerHTML = opts; sl._o = opts; }
+      sl.value = ''; sl.disabled = !all.length;
+    });
+    // large reference previews to read values from while typing
+    for (const [id, k] of [['#rtPrevRating', 'ratingShot'], ['#rtPrevStats', 'statsShot']]) {
+      const c = $(id), a = r[k] && Assets.get(r[k]);
+      c.hidden = !a; if (!a || c.dataset.asset === a.id) continue;
+      c.dataset.asset = a.id; const maxW = 900, sc = Math.min(1, maxW / a.w);
+      c.width = Math.round(a.w * sc); c.height = Math.round(a.h * sc); c.getContext('2d').drawImage(a.img, 0, 0, c.width, c.height);
+    }
+    const setv = (id, v) => { const el = $(id); if (document.activeElement !== el && el.value !== v) el.value = v; };
+    setv('#rtValue', r.value); setv('#rtLabel', r.label); setv('#rtName', r.name); setv('#rtInfo', r.info);
+    setv('#rtColor', (r.color || BRAND.gold).toLowerCase()); $('#rtStatsMode').value = r.statsMode; $('#rtSide').value = r.side;
+    const rowsHtml = r.rows.map((x, i) => `<div class="rt-row"><input data-i="${i}" data-f="label" placeholder="Stat (e.g. Goals)" value="${esc(x.label)}"><input data-i="${i}" data-f="value" placeholder="Value" value="${esc(x.value)}"><button class="sm" data-del="${i}" title="Remove row">✕</button></div>`).join('');
+    if (this._rowsHtml !== rowsHtml && !$('#rtRows').contains(document.activeElement)) { $('#rtRows').innerHTML = rowsHtml; this._rowsHtml = rowsHtml; }
+    $('#rtRows').hidden = $('#rtAddRow').hidden = r.statsMode !== 'typed';
+    $('#btnRtReset').disabled = !Rating.hasDesign();
+    $('#btnRtGenerate').textContent = Rating.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
+    this.syncRatingWarn();
+    const fr = Rating.framing(); $('#rtFraming').hidden = !fr;
+    if (fr) for (const [id, out, v] of [['#rfZoom', '#outRfZoom', fr.zoom], ['#rfX', '#outRfX', fr.x], ['#rfY', '#outRfY', fr.y]]) {
+      if (document.activeElement !== $(id)) $(id).value = Math.round(v * 100); $(out).textContent = Math.round(v * 100) + '%';
+    }
+  },
   syncFraming() {
     const fr = Transfer.framing(); $('#tnFraming').hidden = !fr; if (!fr) return;
     const set = (id, out, v, txt) => { const el = $(id); if (document.activeElement !== el) el.value = v; $(out).textContent = txt; };
@@ -2425,7 +2939,7 @@ const UI = {
   },
   syncAssets() {
     const hist = History.referencedAssetIds();
-    const slots = Transfer.slotIds();
+    const slots = [...Transfer.slotIds(), ...Rating.slotIds()];
     const usage = a => (state.layers.some(l => l.assetId === a.id) || slots.includes(a.id)) ? 'design' : hist.has(a.id) ? 'history' : 'unused';
     const badge = { design: '<span class="badge use">IN DESIGN</span>', history: '<span class="badge hist">IN UNDO HISTORY</span>', unused: '<span class="badge free">UNUSED</span>' };
     const all = Assets.all(), unused = all.filter(a => usage(a) === 'unused');
@@ -2448,7 +2962,7 @@ const UI = {
     const rows = [...state.layers].reverse().map((l, ri) => {
       const a = Layer.isImage(l) && Assets.get(l.assetId), i = state.layers.length - 1 - ri;
       const tile = t => `<div style="width:34px;height:34px;border-radius:5px;background:#F1F2F6;display:flex;align-items:center;justify-content:center;color:${BRAND.navy};font-weight:900;font-size:15px">${t}</div>`;
-      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : tile('?');
+      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : tile('?');
       return `<div class="layer ${l.id === state.selectedId ? 'sel' : ''} ${l.visible ? '' : 'hidden'}" data-layer="${l.id}">
         ${thumb}
         <div class="lname" title="${esc(l.name)}">${esc(l.name)}</div>
@@ -2479,6 +2993,20 @@ const UI = {
       const on = !!(l.bg && l.bg.on); $('#inBgOn').checked = on; $('#inBgTol').disabled = $('#inBgSoft').disabled = !on;
       setIf('#inBgTol', (l.bg && l.bg.tol) || BgRemove.DEFAULT.tol); setIf('#inBgSoft', (l.bg && l.bg.soft != null) ? l.bg.soft : BgRemove.DEFAULT.soft);
       $('#outBgTol').textContent = String((l.bg && l.bg.tol) || BgRemove.DEFAULT.tol); $('#outBgSoft').textContent = String((l.bg && l.bg.soft != null) ? l.bg.soft : BgRemove.DEFAULT.soft);
+    }
+    if (kind === 'rating') {
+      setIf('#inRtSize', Math.round(l.scale * 100)); $('#outRtSize').textContent = Math.round(l.scale * 100) + ' px';
+      setIf('#inRtNum', Math.round((l.numSize || 0.46) * 100)); $('#outRtNum').textContent = Math.round((l.numSize || 0.46) * 100) + '%';
+      $('#inRtNumColor').value = l.numColor || 'auto'; $('#inRtRing').checked = l.ring !== false;
+      info.classList.toggle('warn', !String(l.value).trim());
+      info.innerHTML = String(l.value).trim() ? `Shows exactly: <b>${esc(l.value)}</b> · colour ${esc(l.color)}` : '<b>No rating typed yet</b> — enter it in Create › Rating.';
+      return;
+    }
+    if (kind === 'stats') {
+      setIf('#inStSize', Math.round(l.scale * 100)); $('#outStSize').textContent = Math.round(l.scale * 100) + '%';
+      setIf('#inStOp', Math.round(l.opacity * 100)); $('#outStOp').textContent = Math.round(l.opacity * 100) + '%';
+      info.classList.remove('warn'); info.innerHTML = `${Kinds.stats.layout(l).rows.length} row(s), exactly as typed.`;
+      return;
     }
     if (kind === 'shade') {
       setIf('#inShadeOp', Math.round(l.opacity * 100)); setIf('#inShadeSize', Math.round(l.size * 100));
@@ -2586,7 +3114,7 @@ UI.runDiag();         // self-test image loading on this device
 AutoSave.init().then(ok => ok && AutoSave.restore()).catch(() => {}).then(() => UI.runDiag());
 
 // Read-only hook for automated QC tests and future module development.
-window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
+window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
 })();
 </script>
 </body>
