@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Offline lock: no network requests of any kind are permitted (no fetch/XHR, no external fonts, scripts or images). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; connect-src 'none'; font-src data:; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SPL Studio">
+<meta name="theme-color" content="#101049">
+<title>ALL ABOUT SPL STUDIO · v0.4</title>
+<style>
+:root{
+  --navy:#101049; --gold:#D28149; --white:#FFFFFF;
+  --bg:#EEF0F6; --line:#DDE0EA; --text:#15153a; --muted:#6A6E86; --stage:#D5D8E3;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:7px 10px;font-weight:650;line-height:1.1;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--navy)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+button.primary:hover:not(:disabled){filter:brightness(.95);border-color:var(--gold)}
+button.danger{color:#B3261E}
+button.sm{padding:5px 8px;font-size:12px}
+
+/* Header */
+header.app{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--navy);color:#fff;border-bottom:3px solid var(--gold)}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.08em}
+.brand h1 span{color:var(--gold)}
+.brand h1 i{font-style:normal}
+.ver{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gold);color:#fff;letter-spacing:.04em}
+.toolbar{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header .toolbar button{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.28)}
+header .toolbar button:hover:not(:disabled){border-color:#fff}
+header .toolbar button.primary{background:var(--gold);border-color:var(--gold)}
+
+/* Layout */
+main{display:grid;grid-template-columns:270px minmax(0,1fr) 300px;gap:12px;padding:12px;align-items:start}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.panel h2{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);display:flex;align-items:center;gap:7px}
+.panel h2::before{content:"";width:4px;height:13px;background:var(--gold);border-radius:2px}
+.muted{color:var(--muted);font-size:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+
+/* Modules */
+.modules{display:flex;flex-direction:column;gap:6px}
+.module{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left;font-weight:650;color:var(--navy)}
+.module.active{border-color:var(--navy);background:var(--navy);color:#fff}
+.module.locked{color:#8E91A8;background:#F7F8FB;border-style:dashed}
+.tag{font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.tag.live{background:var(--gold);color:#fff}
+.tag.todo{background:#E6E8F0;color:#6A6E86}
+
+/* Upload */
+.drop{border:2px dashed #C3C7D6;border-radius:10px;padding:16px 10px;text-align:center;background:#FAFBFD;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--gold);background:#FFF7F1}
+.drop strong{display:block;color:var(--navy);margin-bottom:3px}
+.assets{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:300px;overflow:auto}
+.asset{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:9px}
+.asset img,.asset canvas{width:44px;height:44px;object-fit:contain;background:#F1F2F6;border-radius:6px}
+.asset .meta{min-width:0}
+.asset .name{font-weight:650;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset .row{margin-top:4px}
+
+/* Stage */
+.stage-col{display:flex;flex-direction:column;gap:8px;min-width:0;position:sticky;top:70px}
+.stage{position:relative;height:calc(100vh - 150px);min-height:380px;background:var(--stage);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line)}
+.stage.over{outline:3px dashed var(--gold);outline-offset:-8px}
+.canvas-box{position:relative;box-shadow:0 6px 24px rgba(16,16,73,.18);background:#fff}
+.canvas-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#overlay{touch-action:none;cursor:default}
+.empty-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#A2A6BC;font-weight:700;letter-spacing:.06em;text-align:center;padding:20px;font-size:13px}
+.statusbar{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:0 4px}
+.statusbar b{color:var(--navy)}
+
+/* Controls */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.seg button small{font-weight:500;font-size:11px;color:var(--muted)}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg button.on small{color:#C9CBE0}
+label.field{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:650;color:var(--muted)}
+label.field input[type=number]{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:7px;color:var(--navy);font-weight:650}
+.slider{display:grid;grid-template-columns:52px 1fr 46px;gap:6px;align-items:center;font-size:12px;font-weight:650;color:var(--muted)}
+.slider output{text-align:right;color:var(--navy);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.sub{margin:12px 0 6px;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.info{font-size:11.5px;color:var(--muted);background:#F6F7FA;border-radius:8px;padding:7px 8px;margin-top:8px}
+.info.warn{background:#FFF4EC;color:#8A4A1C}
+.disabled-block{opacity:.45;pointer-events:none}
+
+/* Layers */
+.layers{display:flex;flex-direction:column;gap:5px}
+.layer{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:5px 6px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.layer.sel{border-color:var(--gold);background:#FFF7F1}
+.layer.hidden .lname{text-decoration:line-through;color:#9A9DB2}
+.layer img,.layer canvas{width:34px;height:34px;object-fit:contain;background:#F1F2F6;border-radius:5px}
+.lname{font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.footer-layer{cursor:default;background:#F6F7FA;border-style:dashed}
+.lock{font-size:10px;font-weight:800;color:var(--gold);letter-spacing:.06em}
+
+select{padding:7px;border:1px solid var(--line);border-radius:8px;color:var(--navy);font-weight:650;background:#fff;width:100%}
+.export-btn{width:100%;padding:11px;font-size:14px;margin-top:8px}
+.checks{margin:0;padding-left:16px;font-size:12px;color:var(--muted)}
+.checks li{margin:2px 0}
+
+/* v0.2 */
+.footer-warn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF1E6;border:1px solid #F0C3A2;color:#7A3A10;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600}
+.footer-warn[hidden]{display:none}
+.footer-warn button{margin-left:auto}
+.badge{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:999px;margin-left:4px;vertical-align:1px}
+.badge.use{background:#E3F3E8;color:#1E6B3A}.badge.hist{background:#EEF0F7;color:#4A4E6E}.badge.free{background:#FFF1E6;color:#8A4A1C}
+.dirty{color:var(--gold)!important}
+.memrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+/* v0.3 — Transfer News */
+[hidden]{display:none!important}
+.slot{display:grid;grid-template-columns:52px 1fr;gap:9px;align-items:center;padding:7px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:#fff}
+.slot.over{border-color:var(--gold);background:#FFF7F1}
+.slot.filled{border-color:#C9CCDB}
+.slot-thumb{width:52px;height:52px;border-radius:7px;background:#F1F2F6;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#A2A6BC;font-weight:900;font-size:18px}
+.slot-thumb img,.slot-thumb canvas{width:100%;height:100%;object-fit:contain}
+.slot-meta{min-width:0;display:flex;flex-direction:column;gap:3px}
+.slot-meta b{font-size:12.5px;color:var(--navy)}
+.slot-name{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .row select{width:auto;flex:1;min-width:0;padding:4px 5px;font-size:11.5px}
+textarea{font:inherit;font-weight:700;color:var(--navy);width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;resize:vertical;text-transform:none}
+label.check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--navy);cursor:pointer}
+label.check input{accent-color:var(--gold);width:16px;height:16px}
+.btn-gen{width:100%;padding:12px;font-size:15px;margin:10px 0 6px}
+.tn-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+/* v0.3.1 — device compatibility */
+.envbar{background:#FFF1E6;border-bottom:1px solid #F0C3A2;color:#7A3A10;font-size:12.5px;font-weight:600;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.envbar[hidden]{display:none}
+.envbar button{margin-left:auto}
+.diag{list-style:none;margin:0;padding:0;font-size:12px}
+.diag li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.diag li:last-child{border-bottom:0}
+.diag b{color:var(--navy)}
+.ok{color:#1E6B3A;font-weight:800}.bad{color:#B3261E;font-weight:800}.mid{color:#8A4A1C;font-weight:800}
+#diagReport{width:100%;font:11px/1.35 ui-monospace,Menlo,monospace;margin-top:8px;height:110px}
+/* Toast */
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100vw - 32px);border-left:4px solid var(--gold)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Responsive */
+@media (max-width:1100px){ main{grid-template-columns:240px minmax(0,1fr) 270px} }
+/* ---------- v0.4 iPhone-first layout (phones / narrow screens) ---------- */
+#tabbar{display:none}
+.mobile-only{display:none}
+.sheet,.viewer{position:fixed;inset:0;z-index:60;background:rgba(6,6,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden],.viewer[hidden]{display:none}
+.sheet-card{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet-head b{font-size:17px;color:var(--navy)}
+.ex-preview{background:#E9EBF2;border-radius:12px;display:flex;align-items:center;justify-content:center;max-height:44vh;overflow:hidden}
+.ex-preview img,.ex-preview canvas{max-width:100%;max-height:44vh;display:block}
+button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
+.viewer{background:#000;flex-direction:column;align-items:stretch}
+.viewer-bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff;font-weight:650;font-size:14px;background:#0b0b2a}
+.viewer-bar button{margin-left:auto}
+.viewer-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center}
+.viewer-body img,.viewer-body canvas{width:100%;height:auto;display:block;-webkit-touch-callout:default}
+.help ol{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+.help li{margin:4px 0}
+.help code{background:#F1F2F6;padding:1px 5px;border-radius:4px}
+@media (max-width:900px){
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom));font-size:15px}
+  header.app{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:8px;flex-wrap:nowrap;border-bottom-width:2px}
+  .brand{gap:6px;min-width:0}
+  .brand h1{font-size:13px;letter-spacing:.04em;white-space:nowrap}
+  .ver{font-size:10px;padding:1px 6px}
+  .toolbar{margin-left:auto;width:auto;flex-wrap:nowrap;gap:5px}
+  #btnOpen,#btnSave,#btnReset{display:none}
+  .brand h1 .long,.toolbar .lbl{display:none}
+  .toolbar button{font-size:18px}
+  #btnExportTop{font-size:15px;padding:8px 14px}
+  .toolbar button{flex:0 0 auto;min-height:40px;min-width:44px;padding:8px 10px;font-size:14px;border-radius:10px}
+  main{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}
+  aside{display:contents}
+  .panel,.stage-col{min-width:0;max-width:100%}
+  .stage-col{order:-1;position:relative;top:auto;z-index:1;background:var(--bg);padding-bottom:2px}
+  body[data-tab="edit"] .stage-col,body[data-tab="layers"] .stage-col{position:sticky;top:var(--hdr,54px);z-index:20}
+  body[data-tab="edit"] .stage,body[data-tab="layers"] .stage{height:min(48vh,calc(100vw * 1.2))}
+  .stage{height:min(56vh,calc(100vw * 1.32));min-height:260px;border-radius:12px}
+  .statusbar{display:none}
+  .panel[data-tab]{display:none}
+  body[data-tab="create"] .panel[data-tab~="create"],body[data-tab="edit"] .panel[data-tab~="edit"],
+  body[data-tab="layers"] .panel[data-tab~="layers"],body[data-tab="export"] .panel[data-tab~="export"],
+  body[data-tab="more"] .panel[data-tab~="more"]{display:block}
+  .panel{padding:14px;border-radius:14px}
+  button{min-height:44px;font-size:15px;border-radius:10px}
+  button.sm{min-height:42px;font-size:14px;padding:8px 10px}
+  select,input[type=number],textarea{min-height:44px;font-size:16px}
+  input[type=range]{height:34px}
+  .slider{grid-template-columns:62px 1fr 52px;font-size:13px}
+  label.check{font-size:15px;min-height:40px}
+  label.check input{width:22px;height:22px}
+  .modules{flex-direction:row;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .module{flex:0 0 auto;min-height:56px}
+  .slot{grid-template-columns:64px 1fr}
+  .slot-thumb{width:64px;height:64px}
+  .assets{max-height:none}
+  #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);
+          padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -4px 16px rgba(16,16,73,.06)}
+  #tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:var(--muted);min-height:54px;padding:4px 0;border-radius:10px}
+  #tabbar button .ic{font-size:21px;line-height:1}
+  #tabbar button.on{color:var(--navy);background:#F3F4F9}
+  #tabbar button.attn .ic{color:var(--gold)}
+  .mobile-only{display:block}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.4</span></div>
+  <div class="toolbar">
+    <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
+    <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
+    <button id="btnUndo" title="Undo (Ctrl/⌘+Z)" aria-label="Undo">↶<span class="lbl"> Undo</span></button>
+    <button id="btnRedo" title="Redo (Ctrl/⌘+Shift+Z)" aria-label="Redo">↷<span class="lbl"> Redo</span></button>
+    <button id="btnReset" title="Reset design (undoable)">Reset</button>
+    <button id="btnExportTop" class="primary" title="Export PNG">Export PNG</button>
+  </div>
+</header>
+
+<div class="envbar" id="envbar" hidden><span id="envText"></span><button class="sm" id="btnEnvHelp">Setup guide</button></div>
+
+<main>
+  <!-- LEFT: modules + upload + asset library -->
+  <aside>
+    <section class="panel" data-tab="create">
+      <h2>Design module</h2>
+      <div class="modules" id="modules"></div>
+    </section>
+
+    <section class="panel" id="transferPanel" data-tab="create" hidden>
+      <h2>Transfer News</h2>
+      <div class="slot" data-slot="player">
+        <div class="slot-thumb">1</div>
+        <div class="slot-meta"><b>Player photograph</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <div class="slot" data-slot="clubA">
+        <div class="slot-thumb">A</div>
+        <div class="slot-meta"><b>Club A logo — current / departing</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <div class="slot" data-slot="clubB">
+        <div class="slot-thumb">B</div>
+        <div class="slot-meta"><b>Club B logo — destination</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <label class="field" style="margin-top:4px">Transfer-stage headline
+        <select id="tnPreset"></select>
+      </label>
+      <textarea id="tnHeadline" rows="2" style="margin-top:6px" placeholder="Type any headline"></textarea>
+      <div class="row" style="margin-top:6px;gap:14px">
+        <label class="check"><input type="checkbox" id="tnUnderline"> Gold underline</label>
+        <label class="check"><input type="checkbox" id="tnCaps" checked> Capitals</label>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <label class="field">Headline colour<select id="tnHeadColor"></select></label>
+        <label class="field">Arrow colour<select id="tnArrowColor"></select></label>
+      </div>
+      <label class="field" style="margin-top:6px">Contrast overlay (behind headline + logos)
+        <select id="tnOverlay"><option value="off">Off</option><option value="subtle">Subtle</option><option value="strong">Strong</option></select>
+      </label>
+      <button class="primary btn-gen" id="btnGenerate">Generate Design</button>
+      <div class="grid2">
+        <button class="sm" id="btnSwap">⇄ Swap Clubs</button>
+        <button class="sm" id="btnResetLayout">Reset Layout</button>
+      </div>
+      <p class="tn-note">Layout is automatic geometry, not face detection: nothing is placed over the photo or logos, but check the player is framed well and drag or crop if needed.</p>
+    </section>
+
+    <section class="panel" data-tab="create">
+      <h2>Upload images</h2>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload images">
+        <strong>Drop images here</strong>
+        <span class="muted">or tap to choose · JPG, PNG, WebP…</span>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+      <input type="file" id="projectInput" hidden>
+      <div class="assets" id="assets"></div>
+      <div class="memrow">
+        <button class="sm" id="btnPurge" title="Remove uploads not used by the design or undo history">Remove unused assets</button>
+        <button class="sm" id="btnClearHistory" title="Keep the current design, forget older undo steps">Clear undo history</button>
+      </div>
+      <p class="muted" id="memInfo" style="margin:6px 0 0"></p>
+      <p class="muted" style="margin:8px 0 0">Originals stay on this device, unchanged. You can download any original back.</p>
+    </section>
+  </aside>
+
+  <!-- CENTER: stage -->
+  <div class="stage-col">
+    <div class="stage" id="stage">
+      <div class="canvas-box" id="canvasBox">
+        <canvas id="preview"></canvas>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="empty-hint" id="emptyHint">UPLOAD AN IMAGE TO START</div>
+    </div>
+    <div class="footer-warn" id="footerWarn" hidden>
+      <span id="footerWarnText"></span>
+      <button class="sm primary" id="btnFitSafeAll">Fit inside safe area</button>
+    </div>
+    <div class="statusbar" id="statusbar"></div>
+  </div>
+
+  <!-- RIGHT: canvas, element, layers, export -->
+  <aside>
+    <section class="panel" data-tab="export">
+      <h2>Canvas size</h2>
+      <div class="seg" id="presetSeg"></div>
+    </section>
+
+    <section class="panel" id="propsPanel" data-tab="edit">
+      <h2>Selected element</h2>
+      <div id="propsEmpty" class="muted">Tap an element on the canvas or in the layer list.</div>
+      <div id="props" hidden>
+        <div class="lname" id="propName" style="margin-bottom:8px"></div>
+        <div class="grid2">
+          <label class="field">X (px)<input type="number" id="inX" step="1"></label>
+          <label class="field">Y (px)<input type="number" id="inY" step="1"></label>
+        </div>
+        <div data-kinds="image arrow">
+          <div class="sub">Size (proportional)</div>
+          <div class="slider"><span>Scale</span><input type="range" id="inScale" min="1" max="800" step="0.1"><output id="outScale"></output></div>
+        </div>
+        <div data-kinds="text">
+          <div class="sub">Headline</div>
+          <textarea id="inText" rows="2" aria-label="Headline text"></textarea>
+          <div class="slider"><span>Size</span><input type="range" id="inFont" min="16" max="400" step="1"><output id="outFont"></output></div>
+          <div class="slider"><span>Letters</span><input type="range" id="inTrack" min="-5" max="40" step="1"><output id="outTrack"></output></div>
+          <div class="slider"><span>Lines</span><input type="range" id="inLead" min="80" max="160" step="1"><output id="outLead"></output></div>
+          <div class="row" style="gap:14px;margin-top:4px">
+            <label class="check"><input type="checkbox" id="inUnderline"> Gold underline</label>
+            <label class="check"><input type="checkbox" id="inCaps"> Capitals</label>
+          </div>
+        </div>
+        <label class="field" data-kinds="text arrow" style="margin-top:8px">Colour<select id="inColor"></select></label>
+        <label class="check" data-kinds="image" style="margin-top:8px"><input type="checkbox" id="inCover"> Keep photo edge-to-edge (no white gaps)</label>
+        <div data-kinds="shade">
+          <div class="sub">Contrast overlay</div>
+          <div class="slider"><span>Strength</span><input type="range" id="inShadeOp" min="0" max="95" step="1"><output id="outShadeOp"></output></div>
+          <div class="slider"><span>Height</span><input type="range" id="inShadeSize" min="5" max="100" step="1"><output id="outShadeSize"></output></div>
+        </div>
+        <div class="grid2" style="margin-top:6px">
+          <button class="sm" id="btnFit" data-kinds="image arrow" title="Fit inside the content area">Fit</button>
+          <button class="sm" id="btnFill" data-kinds="image" title="Cover the content area (edges may extend off-canvas)">Fill</button>
+          <button class="sm" id="btnCenter">Center</button>
+          <button class="sm" id="btnCenterH">Center horizontally</button>
+          <button class="sm" id="btnActual" data-kinds="image" title="Draw at 100% of original pixels">100%</button>
+        </div>
+        <button class="sm" id="btnFitSafe" style="width:100%;margin-top:6px" title="Move / shrink so nothing sits under the footer">Fit inside safe area (above footer)</button>
+        <div data-kinds="image">
+        <div class="sub">Crop (non-destructive)</div>
+        <div class="slider"><span>Left</span><input type="range" id="cropL" min="0" max="95" step="0.5"><output id="outCropL"></output></div>
+        <div class="slider"><span>Right</span><input type="range" id="cropR" min="0" max="95" step="0.5"><output id="outCropR"></output></div>
+        <div class="slider"><span>Top</span><input type="range" id="cropT" min="0" max="95" step="0.5"><output id="outCropT"></output></div>
+        <div class="slider"><span>Bottom</span><input type="range" id="cropB" min="0" max="95" step="0.5"><output id="outCropB"></output></div>
+        <button class="sm" id="btnCropReset" style="margin-top:4px">Reset crop</button>
+        </div>
+        <div class="sub">Layer order</div>
+        <div class="grid4">
+          <button class="sm" id="btnFront" title="Bring to front">Front</button>
+          <button class="sm" id="btnFwd" title="Bring forward">Up</button>
+          <button class="sm" id="btnBack" title="Send backward">Down</button>
+          <button class="sm" id="btnBottom" title="Send to back">Back</button>
+        </div>
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <button class="sm" id="btnDuplicate">Duplicate</button>
+          <button class="sm danger" id="btnDelete">Remove from design</button>
+        </div>
+        <div class="info" id="propInfo"></div>
+      </div>
+    </section>
+
+    <section class="panel" data-tab="layers">
+      <h2>Layers</h2>
+      <div class="layers" id="layers"></div>
+    </section>
+
+    <section class="panel" data-tab="export">
+      <h2>Export</h2>
+      <label class="field">Resolution
+        <select id="exportScale">
+          <option value="1">1× — exact canvas size</option>
+          <option value="2">2× — high-resolution</option>
+        </select>
+      </label>
+      <button class="primary export-btn" id="btnExport">Export PNG</button>
+      <div class="info" id="exportInfo">Nothing exported yet.</div>
+      <button class="sm" id="btnShare" style="width:100%;margin-top:6px" hidden>Share / Save to Photos…</button>
+    </section>
+
+    <section class="panel mobile-only" id="morePanel" data-tab="more">
+      <h2>Project</h2>
+      <div class="grid2">
+        <button id="mOpen">Open project</button>
+        <button id="mSave">Save project</button>
+      </div>
+      <button id="mReset" style="width:100%;margin-top:8px">Reset design</button>
+      <button id="mHelp" style="width:100%;margin-top:8px">Home Screen setup guide</button>
+      <p class="muted" style="margin:8px 0 0">Your current design is also saved automatically on this device and restored when you reopen the app.</p>
+    </section>
+
+    <section class="panel" id="diagPanel" data-tab="more">
+      <h2>Device check</h2>
+      <ul class="diag" id="diagList"><li>Running…</li></ul>
+      <div class="row" style="margin-top:8px"><button class="sm" id="btnDiag">Run check again</button><button class="sm" id="btnDiagReport">Show report</button></div>
+      <textarea id="diagReport" readonly hidden></textarea>
+    </section>
+
+    <section class="panel" data-tab="more">
+      <h2>Safeguards</h2>
+      <ul class="checks">
+        <li>Runs fully offline — network access is blocked by the page itself.</li>
+        <li>Canvas background is always #FFFFFF.</li>
+        <li>Images are never recolored, redrawn or stretched — only cropped, scaled proportionally and moved.</li>
+        <li>The footer is added automatically, once, on every export.</li>
+        <li>You are warned before closing with unsaved changes.</li>
+        <li>Headlines are stored exactly as typed and kept inside the safe margins.</li>
+        <li>Contrast overlays are drawn on top of the photo; the photo itself is never altered.</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<nav id="tabbar" aria-label="Sections">
+  <button data-go="create" class="on"><span class="ic">＋</span>Create</button>
+  <button data-go="edit"><span class="ic">✎</span>Edit</button>
+  <button data-go="layers"><span class="ic">☰</span>Layers</button>
+  <button data-go="export"><span class="ic">⇪</span>Export</button>
+  <button data-go="more"><span class="ic">⋯</span>More</button>
+</nav>
+
+<div class="sheet" id="exportSheet" hidden role="dialog" aria-modal="true" aria-labelledby="exTitle">
+  <div class="sheet-card">
+    <div class="sheet-head"><b id="exTitle">Your graphic is ready</b><button class="sm" id="exClose">Done</button></div>
+    <div class="ex-preview" id="exPreview"></div>
+    <div class="muted" id="exMeta"></div>
+    <button class="primary big" id="exSave">Save to Photos</button>
+    <button class="big" id="exShare">Share to an app…</button>
+    <div class="grid2">
+      <button id="exFile">Save PNG file</button>
+      <button id="exOpen">Open full-resolution</button>
+    </div>
+    <div class="info" id="exStatus"></div>
+  </div>
+</div>
+
+<div class="viewer" id="fullView" hidden role="dialog" aria-modal="true">
+  <div class="viewer-bar"><span id="fvHint">Press and hold the image, then tap “Save to Photos”.</span><button class="sm" id="fvClose">Close</button></div>
+  <div class="viewer-body" id="fvBody"></div>
+</div>
+
+<div class="sheet" id="helpSheet" hidden role="dialog" aria-modal="true">
+  <div class="sheet-card help">
+    <div class="sheet-head"><b>Install SPL Studio on your Home Screen</b><button class="sm" id="helpClose">Close</button></div>
+    <p class="muted" style="margin:0">One-time setup, free. After this you open the Studio from its own icon — no Safari or Chrome in daily use, and it works offline.</p>
+    <ol>
+      <li>Create a free account at github.com (no payment needed).</li>
+      <li>Create a new repository, e.g. <code>spl-studio</code> (Public).</li>
+      <li>Upload every file from the <b>SPL-Studio-app</b> folder: <code>index.html</code>, <code>manifest.webmanifest</code>, <code>sw.js</code> and the three icon files.</li>
+      <li>Repository <b>Settings › Pages</b> → Source: <i>Deploy from a branch</i>, Branch: <i>main</i> / <i>root</i> → Save. Wait about a minute.</li>
+      <li>On the iPhone, open <code>https://YOUR-NAME.github.io/spl-studio/</code> in Safari — this is the only time Safari is needed.</li>
+      <li>Tap <b>Share › Add to Home Screen › Add</b>.</li>
+      <li>From now on, open <b>SPL Studio</b> from the Home Screen.</li>
+    </ol>
+    <p class="muted" style="margin:0">No Apple developer account, signing or fees. The app's code is public on GitHub, but your photos never leave the iPhone — the page blocks all network connections.</p>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   CONFIG — permanent design system
+   ===================================================================== */
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.4' };
+const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
+const FOOTER = Object.freeze({
+  segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
+  font: '"Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif',
+  weight: 700,
+});
+const PRESETS = Object.freeze({
+  square:    { label: 'Square',    w: 1080, h: 1080 },
+  portrait:  { label: 'Portrait',  w: 1080, h: 1350 },
+  landscape: { label: 'Landscape', w: 1920, h: 1080 },
+});
+const DEFAULT_PRESET = 'portrait';
+// Module registry. Only implemented modules get a panel + composer.
+const MODULES = [
+  { id: 'base',        name: 'Base Canvas',             implemented: true, tag: 'PHASE 1' },
+  { id: 'transfer',    name: 'Transfer News',           implemented: true, tag: 'PHASE 2' },
+  { id: 'rating-info', name: 'Rating & Player Info',    implemented: false },
+  { id: 'three-match', name: 'Three-Match Performance', implemented: false },
+  { id: 'rating-heat', name: 'Rating & Heat Map',       implemented: false },
+  { id: 'acl-elite',   name: 'ACL Elite Standings',     implemented: false },
+];
+// Scale limits — the ONLY definition. Slider, handles, pinch, Fit/Fill,
+// 100%, project loading and the renderer all go through Layer.clampScale().
+const SCALE = Object.freeze({ MIN_SIDE_PX: 16, MAX: 8 });   // min: shortest side ≥ 16 px · max: 800 %
+const PROJECT_FORMAT = 'all-about-spl-studio-project';
+const PROJECT_FORMAT_VERSION = 2;          // v2 adds text/arrow layers + module state; v1 (Studio 0.2) still opens
+const TEXT = Object.freeze({ MIN_FONT: 16, MAX_FONT: 400, WEIGHT: 900, FONT: FOOTER.font });
+const ARROW = Object.freeze({ W: 200, H: 80 });           // base geometry at 100 %
+// Condensed headline face: Oswald Bold (SIL Open Font License 1.1, © The Oswald Project Authors),
+// embedded so headlines look identical on every device and need no network.
+const CONDENSED_WOFF2 = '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';
+const COND_STACK = '"StudioCondensed", "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif';
+const COLOR_CHOICES = Object.freeze([['auto', 'Auto (by photo)'], ['#FFFFFF', 'White'], ['#101049', 'Navy'], ['#D28149', 'Gold']]);
+const Fonts = {
+  ready: Promise.resolve(false),
+  load() {
+    this.ready = (async () => {
+      try {
+        if (typeof FontFace !== 'function' || !document.fonts) return false;
+        const bytes = Uint8Array.from(atob(CONDENSED_WOFF2), c => c.charCodeAt(0));
+        const ff = new FontFace('StudioCondensed', bytes.buffer, { weight: '700' });
+        await ff.load(); document.fonts.add(ff);
+        TextLayout.cache.clear();
+        return true;
+      } catch (e) { console.warn('[font]', e.message); return false; }
+    })();
+    return this.ready;
+  },
+};
+const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;  // complex scripts: drawn as whole strings
+const MCTX = document.createElement('canvas').getContext('2d'); // shared text-measuring context
+const safeMargin = (W, H) => Math.round(Math.min(W, H) * 0.05);
+const HISTORY_LIMIT = 150;
+
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+let _uid = 0;
+const uid = (p) => `${p}${Date.now().toString(36)}${(++_uid).toString(36)}`;
+
+/* =====================================================================
+   IMAGE LOADER — layered decoding that survives restrictive viewers.
+   v0.3 used only blob: URL + img.decode(). Some in-app viewers add a
+   security policy that refuses blob: images, so decoding failed for
+   every file. Now three independent methods are tried in order:
+     1. blob: URL  + <img> onload   (fast, low memory)
+     2. data: URL  + <img> onload   (FileReader.readAsDataURL)
+     3. createImageBitmap(file)     (no URL at all; not affected by img-src policies)
+   The original File object (its exact bytes) is always kept untouched.
+   ===================================================================== */
+class ImageLoadError extends Error {
+  constructor(kind, message) { super(message); this.kind = kind; }   // kind: read | unsupported | heic | blocked | decode
+}
+const ImageLoader = {
+  caps: null,                 // results of the built-in self-test
+  violations: [],             // security-policy violations seen on this page
+  lastMethod: null,
+  TINY_PNG: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  init() {
+    document.addEventListener('securitypolicyviolation', e => {
+      this.violations.push({ directive: e.effectiveDirective || e.violatedDirective || '', uri: String(e.blockedURI || '').slice(0, 12) });
+    });
+  },
+  timeout(p, ms, what) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' timed out')), ms))]); },
+  viaImg(src) {
+    return new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => (i.naturalWidth && i.naturalHeight) ? res(i) : rej(new Error('empty image'));
+      i.onerror = () => rej(new Error('img error'));
+      i.src = src;
+    });
+  },
+  dataURL(file) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error || new Error('read error')); r.readAsDataURL(file); });
+  },
+  sniff(b) {                                   // identify the real format from the first bytes
+    const s = (i, n) => String.fromCharCode(...b.slice(i, i + n));
+    if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return 'JPEG';
+    if (b[0] === 0x89 && s(1, 3) === 'PNG') return 'PNG';
+    if (s(0, 4) === 'RIFF' && s(8, 4) === 'WEBP') return 'WebP';
+    if (s(0, 3) === 'GIF') return 'GIF';
+    if (s(0, 2) === 'BM') return 'BMP';
+    if (s(4, 4) === 'ftyp') { const brand = s(8, 4); if (/^(heic|heix|hevc|hevx|mif1|msf1|heim|heis)$/.test(brand)) return 'HEIC'; if (/^avi[fs]$/.test(brand)) return 'AVIF'; }
+    if (s(0, 5) === '<?xml' || s(0, 4) === '<svg') return 'SVG';
+    return null;
+  },
+  jpegSize(b) {                                // read W×H from a JPEG header (for error messages)
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xFF) { i++; continue; }
+      const m = b[i + 1], len = (b[i + 2] << 8) | b[i + 3];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: (b[i + 5] << 8) | b[i + 6], w: (b[i + 7] << 8) | b[i + 8] };
+      i += 2 + len;
+    }
+    return null;
+  },
+  async tryMethods(file, only) {
+    const tried = [], caps = this.caps || {};
+    const want = m => (!only || only.includes(m)) && caps[m] !== false;
+    if (want('blob')) {
+      const url = URL.createObjectURL(file);
+      try { const img = await this.timeout(this.viaImg(url), 30000, 'blob'); return { source: img, w: img.naturalWidth, h: img.naturalHeight, url, method: 'blob' }; }
+      catch (e) { URL.revokeObjectURL(url); tried.push('blob: ' + e.message); }
+    }
+    if (want('data')) {
+      try { const d = await this.dataURL(file); const img = await this.timeout(this.viaImg(d), 30000, 'data'); return { source: img, w: img.naturalWidth, h: img.naturalHeight, url: d, method: 'data' }; }
+      catch (e) { tried.push('data: ' + e.message); }
+    }
+    if (want('bitmap') && typeof createImageBitmap === 'function') {
+      try { const bm = await this.timeout(createImageBitmap(file), 30000, 'bitmap'); return { source: bm, w: bm.width, h: bm.height, url: null, method: 'bitmap' }; }
+      catch (e) { tried.push('bitmap: ' + e.message); }
+    }
+    const err = new Error(tried.join(' · ') || 'no method available'); err.tried = tried; throw err;
+  },
+  async probe() {                              // self-test with a known-good 1×1 PNG
+    const bytes = Uint8Array.from(atob(this.TINY_PNG), c => c.charCodeAt(0));
+    const f = new File([bytes], 'probe.png', { type: 'image/png' });
+    const caps = {}, saved = this.caps; this.caps = null;
+    for (const m of ['blob', 'data', 'bitmap']) {
+      try { const r = await this.timeout(this.tryMethods(f, [m]), 5000, m); caps[m] = true; if (r.method === 'blob') URL.revokeObjectURL(r.url); if (r.source.close) r.source.close(); }
+      catch { caps[m] = false; }
+    }
+    this.caps = caps; void saved;
+    return caps;
+  },
+  async load(file) {
+    const name = file.name || 'image';
+    let head;
+    try { head = new Uint8Array(await file.slice(0, 65536).arrayBuffer()); }
+    catch (e) { throw new ImageLoadError('read', `Couldn't read “${name}” — this browser or in-app viewer denied access to the file. Try choosing it again, or open the Studio in Safari.`); }
+    if (!file.size) throw new ImageLoadError('read', `“${name}” is empty (0 bytes) — the file didn't transfer. Choose it again.`);
+    const fmt = this.sniff(head);
+    if (!fmt) throw new ImageLoadError('unsupported', `“${name}” isn't a supported image format. Use JPEG, PNG or WebP.`);
+    if (fmt === 'SVG') throw new ImageLoadError('unsupported', `“${name}” is an SVG drawing. Please use a JPEG, PNG or WebP image instead.`);
+    try {
+      const r = await this.tryMethods(file);
+      this.lastMethod = r.method;
+      const el = document.getElementById('diagLast'); if (el) el.textContent = { blob: 'method 1 · blob URL', data: 'method 2 · data URL', bitmap: 'method 3 · ImageBitmap' }[r.method];
+      return { ...r, format: fmt };
+    } catch (e) {
+      if (fmt === 'HEIC' || fmt === 'AVIF') throw new ImageLoadError('heic', `“${name}” is a ${fmt} photo, which this browser can't decode. On iPhone, pick the photo from the Photos library (iOS then sends a JPEG), or set Settings › Camera › Formats › Most Compatible.`);
+      const caps = await this.probe();           // is the environment blocking images altogether?
+      if (!caps.blob && !caps.data && !caps.bitmap) throw new ImageLoadError('blocked', `This viewer is blocking image loading (security restriction), so “${name}” can't be opened here. Open the Studio in Safari — see “How to open in Safari”.`);
+      const d = fmt === 'JPEG' ? this.jpegSize(head) : null;
+      throw new ImageLoadError('decode', `“${name}” is a ${fmt} file but couldn't be decoded${d ? ` (${d.w} × ${d.h} px, ${(d.w * d.h / 1e6).toFixed(1)} MP)` : ''}. It may be damaged, or too large for this device's memory.`);
+    }
+  },
+};
+
+/* =====================================================================
+   ASSET STORE — original files are kept untouched (read-only)
+   ===================================================================== */
+const Assets = {
+  map: new Map(),
+  async add(file, keepId) {
+    if (!keepId) {                    // same file chosen again → reuse the stored original
+      const same = [...this.map.values()].find(x => x.name === (file.name || 'image') && x.bytes === file.size && x.type === file.type && x.file.lastModified === file.lastModified);
+      if (same) return same;
+    }
+    const r = await ImageLoader.load(file);          // throws ImageLoadError with a specific reason
+    const asset = Object.freeze({
+      id: keepId || uid('a'), name: file.name || 'image', type: file.type, bytes: file.size,
+      file, url: r.url, img: r.source, w: r.w, h: r.h, method: r.method, format: r.format,
+      thumb: makeThumb(r.source, r.w, r.h),
+    });
+    this.map.set(asset.id, asset);
+    return asset;
+  },
+  get(id) { return this.map.get(id); },
+  release(id) {                      // free object URL + decoded bitmap
+    const a = this.map.get(id); if (!a) return false;
+    if (a.url && a.url.startsWith('blob:')) URL.revokeObjectURL(a.url);
+    if (a.img.close) a.img.close(); else a.img.removeAttribute('src');
+    a.thumb.width = a.thumb.height = 0;
+    this.map.delete(id);
+    return true;
+  },
+  releaseAll() { for (const id of [...this.map.keys()]) this.release(id); },
+  all() { return [...this.map.values()]; },
+};
+
+/* =====================================================================
+   STATE + HISTORY
+   Layer geometry is stored as position + ONE scale factor + crop insets.
+   Width/height are always derived, so non-proportional stretching is
+   impossible by construction.
+   ===================================================================== */
+const defaultTransfer = () => ({ player: null, clubA: null, clubB: null, preset: 'OFFICIAL', headline: 'OFFICIAL', underline: false, caps: true,
+                                 headColor: 'auto', arrowColor: '#D28149', overlay: 'subtle' });
+const state = {
+  preset: DEFAULT_PRESET,
+  layers: [],         // bottom → top
+  selectedId: null,
+  exportScale: 1,
+  module: 'transfer', // active module panel (UI only)
+  footer: 'band',     // 'band' = white footer strip · 'integrated' = footer printed over the photo
+  transfer: defaultTransfer(),   // Transfer News inputs (part of undo history + project)
+};
+
+/* ---------------------------------------------------------------------
+   TEXT LAYOUT — automatic size adaptation, wrapping, safe margins.
+   The stored text is never modified; only how it is broken into lines.
+   --------------------------------------------------------------------- */
+const TextLayout = {
+  cache: new Map(),
+  font(fs, l) { return l && l.font === 'condensed' ? `700 ${fs}px ${COND_STACK}` : `${TEXT.WEIGHT} ${fs}px ${TEXT.FONT}`; },
+  shown(l) { const t = String(l.text ?? ''); return l.caps ? t.toUpperCase() : t; },
+  measureLine(str, fs, trackEm, l) {
+    MCTX.font = this.font(fs, l);
+    if (!trackEm || RTL.test(str)) return MCTX.measureText(str).width;
+    const chars = [...str]; let w = 0;
+    for (const c of chars) w += MCTX.measureText(c).width;
+    return w + trackEm * fs * Math.max(0, chars.length - 1);
+  },
+  get(l, W, H) {
+    const key = [l.text, l.fontSize, l.tracking, l.lineHeight, l.caps, l.underline, l.font, l.fit, W, H].join('\u0001');
+    let r = this.cache.get(key);
+    if (!r) { r = this.compute(l, W, H); if (this.cache.size > 300) this.cache.clear(); this.cache.set(key, r); }
+    return r;
+  },
+  wrap(paras, fs, tr, safeW, l) {
+    const out = [];
+    for (const p of paras) {
+      if (this.measureLine(p, fs, tr, l) <= safeW) { out.push(p); continue; }
+      const words = p.split(' ').filter(w => w !== '');
+      if (words.length < 2) return null;
+      let best = null;                     // most balanced 2-line split
+      for (let i = 1; i < words.length; i++) {
+        const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+        const m = Math.max(this.measureLine(a, fs, tr, l), this.measureLine(b, fs, tr, l));
+        if (m <= safeW && (!best || m < best.m)) best = { m, lines: [a, b] };
+      }
+      if (best) { out.push(...best.lines); continue; }
+      let cur = '';                        // otherwise greedy
+      for (const w of words) {
+        const t = cur ? cur + ' ' + w : w;
+        if (this.measureLine(t, fs, tr, l) <= safeW) cur = t;
+        else { if (!cur) return null; out.push(cur); cur = w; if (this.measureLine(cur, fs, tr, l) > safeW) return null; }
+      }
+      if (cur) out.push(cur);
+    }
+    return out;
+  },
+  compute(l, W, H) {
+    const safeW = W - 2 * safeMargin(W, H);
+    const paras = this.shown(l).split(/\r?\n/);
+    const tr = +l.tracking || 0;
+    const maxW = (lines, fs) => Math.max(0, ...lines.map(x => this.measureLine(x, fs, tr, l)));
+    const base = clamp(+l.fontSize || 80, TEXT.MIN_FONT, TEXT.MAX_FONT);
+    let fs = base, lines = paras, ok = false;
+    // 1) keep the user's own line breaks, shrinking up to 30 %
+    const fit = clamp(+l.fit || 0.7, 0.3, 1);     // how far a line may shrink before it wraps
+    for (fs = base; fs >= Math.max(TEXT.MIN_FONT, base * fit); fs *= 0.97) if (maxW(paras, fs) <= safeW) { ok = true; break; }
+    // 2) otherwise wrap at spaces (max 3 lines), shrinking as needed
+    if (!ok) for (fs = base; fs >= TEXT.MIN_FONT; fs *= 0.97) {
+      const w = this.wrap(paras, fs, tr, safeW, l);
+      if (w && w.length <= 3) { lines = w; ok = true; break; }
+    }
+    // 3) last resort (e.g. one enormous word): shrink until it fits
+    if (!ok) { lines = paras; fs = Math.max(4, base * safeW / Math.max(1, maxW(paras, base)) * 0.999); }
+    MCTX.font = this.font(fs, l);
+    const capH = MCTX.measureText('H').actualBoundingBoxAscent || fs * 0.72;
+    const lh = fs * (+l.lineHeight || 1.05);
+    const widths = lines.map(x => this.measureLine(x, fs, tr, l));
+    const w = Math.max(1, ...widths);
+    const descent = fs * 0.1;
+    const ul = l.underline ? { gap: Math.round(fs * 0.3), t: Math.max(3, Math.round(fs * 0.07)), w: Math.round(Math.min(w, Math.max(fs * 2, w * 0.26))) } : null;
+    const h = capH + (lines.length - 1) * lh + descent + (ul ? ul.gap + ul.t : 0);
+    return { lines, widths, fs, capH, lh, w, h, ul, tr, descent, safeW, shrunk: fs < base - 0.01, wrapped: lines.length > paras.length };
+  },
+};
+
+/* ---------------------------------------------------------------------
+   LAYER KINDS — every element type implements the same interface:
+   rect · get/set scale · min/max · draw · (constrain). Selection, moving,
+   resizing, ordering, undo, save/open and export are therefore shared.
+   --------------------------------------------------------------------- */
+const Kinds = {
+  image: {
+    label: 'Image',
+    rect(l) { return { x: l.x, y: l.y, w: Layer.srcW(l) * l.scale, h: Layer.srcH(l) * l.scale }; },
+    get(l) { return l.scale; }, set(l, s) { l.scale = s; },
+    min(l) {
+      const m = Math.min(SCALE.MAX, SCALE.MIN_SIDE_PX / Math.min(Layer.srcW(l), Layer.srcH(l)));
+      return l.cover ? Math.min(SCALE.MAX, Math.max(m, Kinds.image.coverScale(l))) : m;
+    },
+    max() { return SCALE.MAX; },
+    ok(l) { return !!Assets.get(l.assetId); },
+    coverScale(l) { const p = preset(); return Math.max(p.w / Layer.srcW(l), p.h / Layer.srcH(l)); },
+    constrain(l) {                       // edge-to-edge photo: always covers the whole canvas, never leaves white gaps
+      if (!l.cover || !Assets.get(l.assetId)) return;
+      const p = preset();
+      if (l.scale < Kinds.image.coverScale(l) - 1e-9) Layer.setScaleAroundCenter(l, Kinds.image.coverScale(l));
+      const r = Layer.rect(l);
+      l.x = clamp(l.x, p.w - r.w, 0); l.y = clamp(l.y, p.h - r.h, 0);
+    },
+    draw(ctx, l) {
+      const a = Assets.get(l.assetId); if (!a) return;
+      const r = Layer.rect(l);
+      ctx.drawImage(a.img, l.crop.l, l.crop.t, Layer.srcW(l), Layer.srcH(l), r.x, r.y, r.w, r.h);
+    },
+  },
+  text: {
+    label: 'Text',
+    rect(l) { const p = preset(), L = TextLayout.get(l, p.w, p.h); return { x: l.x, y: l.y, w: L.w, h: L.h }; },
+    get(l) { return l.fontSize; }, set(l, s) { l.fontSize = s; },
+    min() { return TEXT.MIN_FONT; }, max() { return TEXT.MAX_FONT; },
+    ok() { return true; },
+    constrain(l) {                       // keep text inside the safe margins, above the footer
+      const p = preset(), m = safeMargin(p.w, p.h), r = Layer.rect(l);
+      const band = Renderer.footerLayout(MCTX, p.w, p.h).bandTop;
+      l.x = Math.round(clamp(l.x, m, Math.max(m, p.w - m - r.w)));
+      l.y = Math.round(clamp(l.y, m, Math.max(m, band - Math.round(m * 0.4) - r.h)));
+    },
+    draw(ctx, l, W, H, colors) {
+      const L = TextLayout.get(l, W, H), r = { x: l.x, y: l.y };
+      ctx.save();
+      ctx.font = TextLayout.font(L.fs, l); ctx.fillStyle = resolveColor(l, colors, BRAND.navy);
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      L.lines.forEach((line, i) => {
+        let x = r.x + (L.w - L.widths[i]) / 2;
+        const base = r.y + L.capH + i * L.lh;
+        if (!L.tr || RTL.test(line)) { ctx.fillText(line, x, base); return; }
+        for (const c of [...line]) { ctx.fillText(c, x, base); x += ctx.measureText(c).width + L.tr * L.fs; }
+      });
+      if (L.ul) {
+        ctx.fillStyle = BRAND.gold;
+        const y = r.y + L.capH + (L.lines.length - 1) * L.lh + L.descent + L.ul.gap;
+        ctx.fillRect(Math.round(r.x + (L.w - L.ul.w) / 2), Math.round(y), L.ul.w, L.ul.t);
+      }
+      ctx.restore();
+    },
+  },
+  arrow: {
+    label: 'Arrow',
+    rect(l) { return { x: l.x, y: l.y, w: ARROW.W * l.scale, h: ARROW.H * l.scale }; },
+    get(l) { return l.scale; }, set(l, s) { l.scale = s; },
+    min() { return SCALE.MIN_SIDE_PX / ARROW.H; }, max() { return SCALE.MAX; },
+    ok() { return true; },
+    draw(ctx, l, W, H, colors) {         // one clean, solid, right-facing arrow — no glow
+      const r = Layer.rect(l), head = r.h * 0.95, shaft = r.h * (l.shaft || 0.3);
+      const x0 = r.x, x1 = r.x + r.w, cy = r.y + r.h / 2, hx = x1 - head;
+      ctx.save(); ctx.fillStyle = resolveColor(l, colors, BRAND.navy); ctx.beginPath();
+      ctx.moveTo(x0, cy - shaft / 2); ctx.lineTo(hx, cy - shaft / 2); ctx.lineTo(hx, r.y);
+      ctx.lineTo(x1, cy); ctx.lineTo(hx, r.y + r.h); ctx.lineTo(hx, cy + shaft / 2);
+      ctx.lineTo(x0, cy + shaft / 2); ctx.closePath(); ctx.fill(); ctx.restore();
+    },
+  },
+};
+
+Kinds.shade = {                          // optional contrast overlay: a soft dark fade, never touches the photo itself
+  label: 'Contrast overlay', locked: true,
+  rect(l) { const p = preset(), h = Math.round(p.h * clamp(+l.size || 0.3, 0.05, 1)); return { x: 0, y: l.edge === 'bottom' ? p.h - h : 0, w: p.w, h }; },
+  get() { return 1; }, set() {}, min() { return 1; }, max() { return 1; },
+  ok() { return true; },
+  constrain(l) { l.x = 0; l.y = 0; },
+  draw(ctx, l) {
+    const r = Kinds.shade.rect(l), a = clamp(+l.opacity || 0, 0, 0.95);
+    const top = l.edge !== 'bottom';
+    const g = ctx.createLinearGradient(0, top ? r.y : r.y + r.h, 0, top ? r.y + r.h : r.y);
+    g.addColorStop(0, `rgba(5,5,22,${a})`); g.addColorStop(0.45, `rgba(5,5,22,${a * 0.55})`); g.addColorStop(1, 'rgba(5,5,22,0)');
+    ctx.save(); ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.restore();
+  },
+};
+function resolveColor(l, colors, fallback) {
+  const c = l.color;
+  if (!c) return fallback;                 // layers from v0.3 projects keep their original navy
+  if (c === 'auto') return (colors && colors[l.id]) || fallback;
+  return c;
+}
+// Auto colour: decides white vs navy from what is actually underneath, using a small
+// fixed-resolution render so the preview and every export size choose identically.
+const AutoColor = {
+  c: null,
+  lum(x, r, s) {
+    const cw = x.canvas.width, ch = x.canvas.height;
+    const x0 = clamp(Math.floor(r.x * s), 0, cw - 1), y0 = clamp(Math.floor(r.y * s), 0, ch - 1);
+    const x1 = clamp(Math.ceil((r.x + r.w) * s), x0 + 1, cw), y1 = clamp(Math.ceil((r.y + r.h) * s), y0 + 1, ch);
+    const d = x.getImageData(x0, y0, x1 - x0, y1 - y0).data; let t = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { t += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; n++; }
+    return n ? t / n / 255 : 1;
+  },
+  resolve(W, H, layers, footer) {
+    const needs = layers.some(l => l.visible && l.color === 'auto') || footer === 'integrated';
+    if (!needs) return {};
+    const s = 0.2, c = this.c || (this.c = document.createElement('canvas'));
+    c.width = Math.ceil(W * s); c.height = Math.ceil(H * s);
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.setTransform(s, 0, 0, s, 0, 0); x.fillStyle = BRAND.white; x.fillRect(0, 0, W, H);
+    const out = {};
+    for (const l of layers) {
+      if (!l.visible || !Layer.usable(l)) continue;
+      if (l.color === 'auto') out[l.id] = this.lum(x, Layer.rect(l), s) < 0.58 ? BRAND.white : BRAND.navy;
+      Layer.kind(l).draw(x, l, W, H, out);
+    }
+    if (footer === 'integrated') {
+      const f = Renderer.footerLayout(MCTX, W, H);
+      out.__footer = this.lum(x, { x: 0, y: f.bandTop, w: W, h: f.bandH }, s) < 0.58 ? BRAND.white : BRAND.navy;
+    }
+    return out;
+  },
+};
+
+const Layer = {
+  create(asset, opts = {}) {
+    return { id: uid('l'), type: 'image', assetId: asset.id, name: asset.name, x: 0, y: 0, scale: 1,
+             crop: { l: 0, t: 0, r: 0, b: 0 }, visible: true, ...opts };
+  },
+  createText(opts = {}) {
+    return { id: uid('l'), type: 'text', name: 'Headline', text: '', fontSize: 90, tracking: 0.02,
+             lineHeight: 1.05, underline: true, caps: true, x: 0, y: 0, visible: true, ...opts };
+  },
+  createShade(opts = {}) {
+    return { id: uid('l'), type: 'shade', name: 'Contrast overlay', edge: 'top', size: 0.3, opacity: 0.5, x: 0, y: 0, visible: true, ...opts };
+  },
+  createArrow(opts = {}) {
+    return { id: uid('l'), type: 'arrow', name: 'Arrow', x: 0, y: 0, scale: 1, visible: true, ...opts };
+  },
+  type(l) { return Kinds[l.type] ? l.type : 'image'; },
+  kind(l) { return Kinds[Layer.type(l)]; },
+  isImage(l) { return Layer.type(l) === 'image'; },
+  srcW(l) { const a = Assets.get(l.assetId); return a.w - l.crop.l - l.crop.r; },
+  srcH(l) { const a = Assets.get(l.assetId); return a.h - l.crop.t - l.crop.b; },
+  rect(l) { return Layer.kind(l).rect(l); },
+  getScale(l) { return Layer.kind(l).get(l); },
+  minScale(l) { return Layer.kind(l).min(l); },
+  maxScale(l) { return l ? Layer.kind(l).max(l) : SCALE.MAX; },
+  clampScale(l, s) { return clamp(Number.isFinite(s) ? s : Layer.getScale(l), Layer.minScale(l), Layer.maxScale(l)); },
+  setScale(l, s) { Layer.kind(l).set(l, Layer.clampScale(l, s)); },
+  setScaleAroundCenter(l, s) {
+    const r = Layer.rect(l), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    Layer.setScale(l, s);
+    const n = Layer.rect(l);
+    l.x = cx - n.w / 2; l.y = cy - n.h / 2;
+  },
+  scaleToFit(l, w, h, cover = false) {  // proportional; iterates because text size is non-linear
+    for (let i = 0; i < 5; i++) {
+      const r = Layer.rect(l), f = cover ? Math.max(w / r.w, h / r.h) : Math.min(w / r.w, h / r.h);
+      if (!Number.isFinite(f) || Math.abs(f - 1) < 1e-9) break;
+      Layer.setScale(l, Layer.getScale(l) * f);
+    }
+  },
+  constrain(l) { const k = Layer.kind(l); if (k.constrain) k.constrain(l); },
+  usable(l) { return Layer.kind(l).ok(l); },
+};
+
+const sel = () => state.layers.find(l => l.id === state.selectedId) || null;
+const preset = () => PRESETS[state.preset];
+
+// Unsaved-work tracking: compares the design + asset set with the last save.
+const Saved = {
+  sig: null,
+  signature() { return JSON.stringify({ d: History.snapshot(), a: [...Assets.map.keys()].sort() }); },
+  mark() { this.sig = this.signature(); },
+  dirty() { return this.signature() !== this.sig; },
+};
+const History = {
+  stack: [], index: -1,
+  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer }); },
+  commit() {
+    state.layers.forEach(Layer.constrain);   // text can never be committed outside the safe margins
+    const snap = this.snapshot();
+    if (this.stack[this.index] === snap) return;
+    this.stack.splice(this.index + 1);
+    this.stack.push(snap);
+    if (this.stack.length > HISTORY_LIMIT) this.stack.shift();
+    this.index = this.stack.length - 1;
+    UI.refresh();
+    AutoSave.schedule();
+  },
+  restore(i) {
+    this.index = i;
+    const s = JSON.parse(this.stack[i]);
+    state.preset = s.preset; state.layers = s.layers; state.transfer = { ...defaultTransfer(), ...(s.transfer || {}) }; state.footer = s.footer || 'band';
+    if (!sel()) state.selectedId = null;
+    Stage.fit(); UI.refresh();
+    AutoSave.schedule();
+  },
+  undo() { if (this.canUndo()) this.restore(this.index - 1); },
+  redo() { if (this.canRedo()) this.restore(this.index + 1); },
+  canUndo() { return this.index > 0; },
+  referencedAssetIds() {             // everything undo/redo could bring back
+    const ids = new Set();
+    for (const snap of this.stack) {
+      const s = JSON.parse(snap);
+      for (const l of s.layers) if (l.assetId) ids.add(l.assetId);
+      if (s.transfer) for (const k of ['player', 'clubA', 'clubB']) if (s.transfer[k]) ids.add(s.transfer[k]);
+    }
+    return ids;
+  },
+  clear() {                          // keep current design only
+    this.stack = [this.snapshot()]; this.index = 0; UI.refresh();
+  },
+  reset() { this.stack = []; this.index = -1; this.commit(); },
+  canRedo() { return this.index < this.stack.length - 1; },
+};
+
+/* =====================================================================
+   RENDERER — one function draws both the preview and the export,
+   so the PNG is pixel-identical to the preview at 1×.
+   ===================================================================== */
+const Renderer = {
+  measureFooter(ctx, fs) {
+    ctx.save();
+    ctx.font = `${FOOTER.weight} ${fs}px ${FOOTER.font}`;
+    const track = fs * 0.1, sepGap = fs * 0.85, sepW = Math.max(2, Math.round(fs * 0.11));
+    const segs = FOOTER.segments.map(t => {
+      const chars = [...t].map(c => ({ c, w: ctx.measureText(c).width }));
+      const w = chars.reduce((s, ch) => s + ch.w, 0) + track * (chars.length - 1);
+      return { t, chars, w };
+    });
+    const capH = ctx.measureText('H').actualBoundingBoxAscent || fs * 0.72;
+    ctx.restore();
+    const width = segs.reduce((s, g) => s + g.w, 0) + (segs.length - 1) * (2 * sepGap + sepW);
+    return { segs, width, track, sepGap, sepW, capH };
+  },
+  footerLayout(ctx, W, H) {
+    const base = Math.min(W, H);
+    const margin = Math.round(base * 0.05);
+    let fs = Math.max(12, Math.round(base * 0.024));
+    let m = this.measureFooter(ctx, fs);
+    while (m.width > W - 2 * margin && fs > 9) { fs -= 1; m = this.measureFooter(ctx, fs); }
+    const bandH = Math.round(fs * 2.7);
+    return { ...m, fs, margin, bandH, bandTop: H - bandH };
+  },
+  drawFooter(ctx, W, H, style = 'band', textColor = BRAND.navy) {
+    const f = this.footerLayout(ctx, W, H);
+    ctx.save();
+    if (style !== 'integrated') {                  // classic: white strip keeps the footer readable over any image
+      ctx.fillStyle = BRAND.white;
+      ctx.fillRect(0, f.bandTop, W, f.bandH);
+      textColor = BRAND.navy;
+    }
+    ctx.font = `${FOOTER.weight} ${f.fs}px ${FOOTER.font}`;
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    const cy = f.bandTop + f.bandH / 2;
+    const baseline = cy + f.capH / 2;
+    let x = (W - f.width) / 2;
+    f.segs.forEach((g, i) => {
+      ctx.fillStyle = textColor;
+      g.chars.forEach((ch, j) => { ctx.fillText(ch.c, x, baseline); x += ch.w + (j < g.chars.length - 1 ? f.track : 0); });
+      if (i < f.segs.length - 1) {
+        x += f.sepGap;
+        const sh = Math.round(f.capH * 1.25);
+        ctx.fillStyle = BRAND.gold;
+        ctx.fillRect(Math.round(x), Math.round(cy - sh / 2), f.sepW, sh);
+        x += f.sepW + f.sepGap;
+      }
+    });
+    ctx.restore();
+    return f;
+  },
+  render(ctx, W, H, layers, k = 1) {
+    ctx.save();
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+    ctx.fillStyle = BRAND.white;
+    ctx.fillRect(0, 0, W, H);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    const footer = state.footer === 'integrated' ? 'integrated' : 'band';
+    const colors = AutoColor.resolve(W, H, layers, footer);
+    for (const l of layers) {
+      if (!l.visible || !Layer.usable(l)) continue;
+      Layer.kind(l).draw(ctx, l, W, H, colors);
+    }
+    this.drawFooter(ctx, W, H, footer, colors.__footer || BRAND.white);     // exactly one footer, always last
+    ctx.restore();
+  },
+};
+
+/* =====================================================================
+   STAGE — live preview + direct manipulation (mouse, pen, touch)
+   ===================================================================== */
+const Stage = {
+  el: $('#stage'), box: $('#canvasBox'), preview: $('#preview'), overlay: $('#overlay'),
+  pointers: new Map(), gesture: null, hoverId: null,
+  init() {
+    this.pctx = this.preview.getContext('2d');
+    this.octx = this.overlay.getContext('2d');
+    new ResizeObserver(() => this.fit()).observe(this.el);
+    const o = this.overlay;
+    o.addEventListener('pointerdown', e => this.down(e));
+    o.addEventListener('pointermove', e => this.move(e));
+    o.addEventListener('pointerup', e => this.up(e));
+    o.addEventListener('pointercancel', e => this.up(e));
+    o.addEventListener('pointerleave', () => { if (!this.gesture) { this.hoverId = null; this.drawOverlay(); } });
+    o.addEventListener('dblclick', e => { const l = sel(); if (l && Layer.isImage(l)) { Actions.fit(l); } });
+    this.fit();
+  },
+  fit() {
+    const p = preset();
+    if (this.preview.width !== p.w || this.preview.height !== p.h) {
+      this.preview.width = this.overlay.width = p.w;
+      this.preview.height = this.overlay.height = p.h;
+    }
+    const pad = 24;
+    const aw = Math.max(50, this.el.clientWidth - pad), ah = Math.max(50, this.el.clientHeight - pad);
+    const s = Math.min(aw / p.w, ah / p.h);
+    this.box.style.width = Math.floor(p.w * s) + 'px';
+    this.box.style.height = Math.floor(p.h * s) + 'px';
+    this.displayScale = s;
+    this.draw();
+  },
+  draw() {
+    const p = preset();
+    Renderer.render(this.pctx, p.w, p.h, state.layers, 1);
+    this.drawOverlay();
+    UI.status();
+  },
+  px() { return preset().w / this.overlay.getBoundingClientRect().width; }, // canvas px per CSS px
+  drawOverlay() {
+    const p = preset(), c = this.octx, u = this.px();
+    c.clearRect(0, 0, p.w, p.h);
+    // Footer zone guide (preview only)
+    const f = Renderer.footerLayout(c, p.w, p.h);
+    c.save();
+    c.setLineDash([6 * u, 5 * u]); c.lineWidth = 1 * u; c.strokeStyle = 'rgba(210,129,73,.75)';
+    c.beginPath(); c.moveTo(0, f.bandTop + .5); c.lineTo(p.w, f.bandTop + .5); c.stroke();
+    c.restore();
+    // Preview-only marking of image areas hidden by the footer
+    for (const l of Actions.footerOverlaps()) {
+      const r = Layer.rect(l);
+      const x0 = Math.max(0, r.x), x1 = Math.min(p.w, r.x + r.w), y0 = f.bandTop, y1 = Math.min(p.h, r.y + r.h);
+      if (x1 <= x0 || y1 <= y0) continue;
+      c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip();
+      c.fillStyle = 'rgba(210,129,73,.10)'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+      c.strokeStyle = 'rgba(210,129,73,.55)'; c.lineWidth = 1.5 * u;
+      for (let t = x0 - (y1 - y0); t < x1; t += 10 * u) { c.beginPath(); c.moveTo(t, y1); c.lineTo(t + (y1 - y0), y0); c.stroke(); }
+      c.restore();
+    }
+    const hov = state.layers.find(l => l.id === this.hoverId);
+    if (hov && hov.id !== state.selectedId && hov.visible) {
+      const r = Layer.rect(hov);
+      c.save(); c.setLineDash([5 * u, 4 * u]); c.lineWidth = 1.5 * u; c.strokeStyle = BRAND.navy;
+      c.strokeRect(r.x, r.y, r.w, r.h); c.restore();
+    }
+    const l = sel();
+    if (l) {
+      const r = Layer.rect(l);
+      c.save();
+      c.lineWidth = 2 * u; c.strokeStyle = BRAND.gold; c.strokeRect(r.x, r.y, r.w, r.h);
+      const hs = 12 * u;
+      for (const [hx, hy] of this.corners(r)) {
+        c.fillStyle = '#fff'; c.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+        c.lineWidth = 2 * u; c.strokeStyle = BRAND.gold; c.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
+      }
+      c.restore();
+    }
+  },
+  corners(r) { return [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]]; },
+  toCanvas(e) {
+    const b = this.overlay.getBoundingClientRect(), p = preset();
+    return { x: (e.clientX - b.left) * p.w / b.width, y: (e.clientY - b.top) * p.h / b.height };
+  },
+  hitHandle(l, pt) {
+    const tol = (this.pointerType === 'touch' ? 22 : 11) * this.px();
+    const cs = this.corners(Layer.rect(l));
+    for (let i = 0; i < 4; i++) if (Math.abs(pt.x - cs[i][0]) <= tol && Math.abs(pt.y - cs[i][1]) <= tol) return i;
+    return -1;
+  },
+  hitLayer(pt) {
+    for (let i = state.layers.length - 1; i >= 0; i--) {
+      const l = state.layers[i]; if (!l.visible || Layer.kind(l).locked) continue;
+      const r = Layer.rect(l);
+      if (pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h) return l;
+    }
+    return null;
+  },
+  down(e) {
+    e.preventDefault();
+    this.pointerType = e.pointerType;
+    this.overlay.setPointerCapture(e.pointerId);
+    const pt = this.toCanvas(e);
+    this.pointers.set(e.pointerId, pt);
+    const cur = sel();
+    if (this.pointers.size === 2 && cur) {            // pinch-to-resize
+      const [a, b] = [...this.pointers.values()];
+      this.gesture = { mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: Layer.getScale(cur), changed: false };
+      return;
+    }
+    if (this.pointers.size > 1) return;
+    if (cur) {
+      const h = this.hitHandle(cur, pt);
+      if (h >= 0) {
+        const r = Layer.rect(cur), cs = this.corners(r), anchor = cs[(h + 2) % 4];
+        this.gesture = { mode: 'resize', handle: h, ax: anchor[0], ay: anchor[1], w0: r.w, h0: r.h, s0: Layer.getScale(cur), changed: false };
+        return;
+      }
+    }
+    const hit = this.hitLayer(pt);
+    if (hit) {
+      if (state.selectedId !== hit.id && document.body.dataset.tab !== 'edit') $('#tabbar [data-go=edit]')?.classList.add('attn');
+      state.selectedId = hit.id;
+      this.gesture = { mode: 'move', dx: pt.x - hit.x, dy: pt.y - hit.y, changed: false };
+    } else {
+      state.selectedId = null; this.gesture = null;
+    }
+    UI.refresh();
+  },
+  move(e) {
+    const pt = this.toCanvas(e);
+    if (this.pointers.has(e.pointerId)) this.pointers.set(e.pointerId, pt);
+    const g = this.gesture, l = sel();
+    if (!g || !l) {
+      if (e.pointerType === 'mouse') {
+        const cur = sel(), h = cur ? this.hitHandle(cur, pt) : -1;
+        const hit = this.hitLayer(pt);
+        this.overlay.style.cursor = h === 0 || h === 2 ? 'nwse-resize' : h === 1 || h === 3 ? 'nesw-resize' : hit ? 'move' : 'default';
+        const id = hit ? hit.id : null;
+        if (id !== this.hoverId) { this.hoverId = id; this.drawOverlay(); }
+      }
+      return;
+    }
+    if (g.mode === 'move') {
+      l.x = Math.round(pt.x - g.dx); l.y = Math.round(pt.y - g.dy);
+    } else if (g.mode === 'resize') {
+      const f = Math.max(Math.abs(pt.x - g.ax) / g.w0, Math.abs(pt.y - g.ay) / g.h0);
+      Layer.setScale(l, g.s0 * f);
+      const n = Layer.rect(l);
+      const left = g.handle === 0 || g.handle === 3, top = g.handle === 0 || g.handle === 1;
+      l.x = left ? g.ax - n.w : g.ax;
+      l.y = top ? g.ay - n.h : g.ay;
+    } else if (g.mode === 'pinch') {
+      if (this.pointers.size < 2) return;
+      const [a, b] = [...this.pointers.values()];
+      Layer.setScaleAroundCenter(l, g.s0 * Math.hypot(a.x - b.x, a.y - b.y) / g.d0);
+    }
+    Layer.constrain(l);
+    g.changed = true;
+    this.draw();
+    UI.syncProps(true);
+  },
+  up(e) {
+    this.pointers.delete(e.pointerId);
+    if (this.pointers.size > 0 && this.gesture && this.gesture.mode === 'pinch') return;
+    const g = this.gesture; this.gesture = null;
+    if (g && g.changed) History.commit(); else UI.refresh();
+  },
+};
+
+/* =====================================================================
+   ACTIONS — every user-facing operation lives here (reusable by modules)
+   ===================================================================== */
+const Actions = {
+  contentArea() {
+    const p = preset();
+    const f = Renderer.footerLayout(Stage.octx, p.w, p.h);
+    return { x: 0, y: 0, w: p.w, h: f.bandTop };
+  },
+  fit(l, commit = true) {
+    const a = this.contentArea();
+    Layer.scaleToFit(l, a.w, a.h);
+    this.center(l, false);
+    if (commit) History.commit();
+  },
+  fill(l) {
+    const a = this.contentArea();
+    Layer.scaleToFit(l, a.w, a.h, true);
+    this.center(l, false); History.commit();
+  },
+  actual(l) { Layer.setScaleAroundCenter(l, 1); History.commit(); },
+  /* ---- Footer protection ---- */
+  footerOverlaps() {
+    const p = preset(), band = this.contentArea().h;
+    return state.layers.filter(l => {
+      if (!l.visible || !Layer.usable(l) || Layer.kind(l).locked) return false;
+      if (l.cover && state.footer === 'integrated') return false;   // full-bleed photo is meant to run under the footer
+      const r = Layer.rect(l);
+      return r.y + r.h > band + 0.5 && r.y < p.h && r.x < p.w && r.x + r.w > 0;
+    });
+  },
+  fitSafe(l, commit = true) {        // move (and only if needed, shrink) above the footer
+    const a = this.contentArea();
+    let r = Layer.rect(l);
+    if (r.w > a.w || r.h > a.h) {
+      const c = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+      Layer.scaleToFit(l, Math.min(a.w, r.w), Math.min(a.h, r.h));
+      r = Layer.rect(l); l.x = c.x - r.w / 2; l.y = c.y - r.h / 2; r = Layer.rect(l);
+    }
+    l.x = Math.round(clamp(r.x, a.x, a.x + a.w - r.w));
+    l.y = Math.round(clamp(r.y, a.y, a.y + a.h - r.h));
+    if (Layer.rect(l).y + Layer.rect(l).h > a.h) l.y = Math.floor(a.h - Layer.rect(l).h); // guard rounding
+    if (commit) History.commit();
+  },
+  fitSafeAll() {
+    const list = this.footerOverlaps(); if (!list.length) return;
+    list.forEach(l => this.fitSafe(l, false));
+    History.commit();
+    UI.toast(`${list.length} element${list.length > 1 ? 's' : ''} moved above the footer — originals untouched.`);
+  },
+  /* ---- Memory management ---- */
+  assetUsage(id) {
+    if (state.layers.some(l => l.assetId === id) || Transfer.slotIds().includes(id)) return 'design';
+    if (History.referencedAssetIds().has(id)) return 'history';
+    return 'unused';
+  },
+  purgeUnused() {
+    const keep = History.referencedAssetIds();
+    state.layers.forEach(l => l.assetId && keep.add(l.assetId));
+    Transfer.slotIds().forEach(id => keep.add(id));
+    let n = 0;
+    for (const a of Assets.all()) if (!keep.has(a.id) && Assets.release(a.id)) n++;
+    UI.refresh();
+    UI.toast(n ? `Released ${n} unused asset${n > 1 ? 's' : ''}.` : 'No unused assets — everything is needed by the design or undo history.');
+    return n;
+  },
+  clearHistory() {
+    if (!History.canUndo() && !History.canRedo()) { UI.toast('Undo history is already empty.'); return; }
+    if (!confirm('Clear undo history? Your current design stays; older steps can no longer be undone.')) return;
+    History.clear(); UI.toast('Undo history cleared. Unused assets can now be removed.');
+  },
+  /* ---- Project save / open ---- */
+  async saveProject() {
+    try {
+      const assets = [];
+      for (const a of Assets.all()) {
+        const data = await blobToBase64(a.file);
+        assets.push({ id: a.id, name: a.name, type: a.type, bytes: a.bytes, width: a.w, height: a.h,
+                      sha256: await sha256(a.file), data });
+      }
+      const p = preset();
+      const proj = {
+        format: PROJECT_FORMAT, formatVersion: PROJECT_FORMAT_VERSION, appVersion: APP.version,
+        savedAt: new Date().toISOString(),
+        canvas: { preset: state.preset, width: p.w, height: p.h }, exportScale: state.exportScale,
+        layers: JSON.parse(JSON.stringify(state.layers)), assets,
+        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)) },
+        footer: state.footer,
+      };
+      const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
+      const name = `ALL-ABOUT-SPL_project_${stamp()}.aasproj`;
+      if (UI.useSheet()) {
+        await Sheet.open({ blob, name, type: 'application/octet-stream', kind: 'project', onDone: () => { Saved.mark(); UI.refresh(); } });
+        return name;
+      }
+      downloadBlob(blob, name);
+      Saved.mark(); UI.refresh();
+      UI.toast(`Project saved — ${assets.length} original${assets.length === 1 ? '' : 's'} included.`);
+      return name;
+    } catch (err) { UI.toast('Save failed: ' + err.message); }
+  },
+  async openProject(file) {
+    let proj;
+    try { proj = JSON.parse(await file.text()); } catch { UI.toast('This is not a Studio project file.'); return false; }
+    try {
+      if (!proj || proj.format !== PROJECT_FORMAT) throw new Error('This is not a Studio project file.');
+      if (proj.formatVersion > PROJECT_FORMAT_VERSION) throw new Error('Project was made by a newer Studio version.');
+      if (!PRESETS[proj.canvas?.preset]) throw new Error('Unknown canvas size in project.');
+      if (!Array.isArray(proj.layers) || !Array.isArray(proj.assets)) throw new Error('Project file is incomplete.');
+      // decode + verify every original before touching the current design
+      const files = [];
+      for (const a of proj.assets) {
+        const bytes = base64ToBytes(a.data);
+        const f = new File([bytes], a.name, { type: a.type || '' });
+        if (a.sha256 && hasSubtle()) {
+          if (await sha256(f) !== a.sha256) throw new Error(`"${a.name}" is damaged (checksum mismatch).`);
+        }
+        files.push({ id: a.id, file: f });
+      }
+      const ids = new Set(files.map(x => x.id));
+      for (const l of proj.layers) if ((l.type == null || l.type === 'image') && !ids.has(l.assetId)) throw new Error('Project references a missing image.');
+      if (Saved.dirty() && !confirm('Open this project? Unsaved changes to the current design will be lost.')) return false;
+      Assets.releaseAll();
+      for (const { id, file: f } of files) await Assets.add(f, id);
+      state.preset = proj.canvas.preset;
+      state.exportScale = proj.exportScale === 2 ? 2 : 1;
+      $('#exportScale').value = String(state.exportScale);
+      state.layers = proj.layers.map(l => sanitizeLayer(l)).filter(Boolean);
+      const t = proj.modules?.transfer || {}, okId = id => (id && Assets.get(id)) ? id : null;
+      state.transfer = { ...defaultTransfer(),
+        player: okId(t.player), clubA: okId(t.clubA), clubB: okId(t.clubB),
+        preset: typeof t.preset === 'string' ? t.preset : 'CUSTOM',
+        headline: typeof t.headline === 'string' ? t.headline : '',
+        underline: t.underline !== false, caps: t.caps !== false,
+        headColor: okColor(t.headColor) ? t.headColor : 'auto', arrowColor: okColor(t.arrowColor) ? t.arrowColor : '#D28149',
+        overlay: ['off', 'subtle', 'strong'].includes(t.overlay) ? t.overlay : 'subtle' };
+      state.footer = proj.footer === 'integrated' ? 'integrated' : 'band';
+      if (!proj.modules) { state.transfer.preset = 'OFFICIAL'; state.transfer.headline = 'OFFICIAL'; }
+      if (MODULES.some(m => m.id === proj.modules?.active && m.implemented)) state.module = proj.modules.active;
+      state.selectedId = null; TextLayout.cache.clear();
+      Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
+      UI.toast(`Project opened — ${state.layers.length} layer${state.layers.length === 1 ? '' : 's'}, ${files.length} original${files.length === 1 ? '' : 's'}.`);
+      return true;
+    } catch (err) { UI.toast(err.message); return false; }
+  },
+  center(l, commit = true) {
+    const a = this.contentArea(), r = Layer.rect(l);
+    l.x = Math.round(a.x + (a.w - r.w) / 2); l.y = Math.round(a.y + (a.h - r.h) / 2);
+    if (commit) History.commit();
+  },
+  centerH(l) { const r = Layer.rect(l); l.x = Math.round((preset().w - r.w) / 2); History.commit(); },
+  setText(l, patch, commit) {             // edit text props keeping the box centre
+    const r = Layer.rect(l), cx = r.x + r.w / 2;
+    Object.assign(l, patch);
+    const n = Layer.rect(l); l.x = cx - n.w / 2; Layer.constrain(l);
+    if (l.role === 'tn-headline') {
+      if ('text' in patch) { state.transfer.headline = l.text; state.transfer.preset = Transfer.presetFor(l.text); }
+      if ('underline' in patch) state.transfer.underline = l.underline;
+      if ('caps' in patch) state.transfer.caps = l.caps;
+    }
+    if (commit) History.commit(); else Stage.draw();
+  },
+  async upload(files) {
+    const list = [...files].filter(f => f && !/\.aasproj$/i.test(f.name));
+    if (!list.length) { UI.toast('Please choose image files.'); return; }
+    let added = 0;
+    for (const f of list) {
+      try {
+        const a = await Assets.add(f);
+        this.addToCanvas(a, false, added);
+        added++;
+      } catch (err) { UI.toast(err.message); console.warn('[image]', err.kind || 'error', err.message); }
+    }
+    if (added) { History.commit(); if (added === list.length) UI.toast(`${added} image${added > 1 ? 's' : ''} added — originals preserved.`); }
+  },
+  addToCanvas(a, commit = true, offsetIndex = 0) {
+    const l = Layer.create(a);
+    state.layers.push(l);
+    this.fit(l, false);
+    l.x += offsetIndex * 24; l.y += offsetIndex * 24;
+    this.fitSafe(l, false);          // cascade offset must never push an upload under the footer
+    state.selectedId = l.id;
+    if (commit) History.commit();
+  },
+  setPreset(key) {
+    if (!PRESETS[key] || key === state.preset) return;
+    const o = preset(), n = PRESETS[key];
+    const dx = (n.w - o.w) / 2, dy = (n.h - o.h) / 2;   // keep design centred
+    state.layers.forEach(l => { l.x = Math.round(l.x + dx); l.y = Math.round(l.y + dy); });
+    state.preset = key;
+    TextLayout.cache.clear();
+    if (Transfer.hasDesign()) { Transfer.compose({ keepHeadlineStyle: true }); UI.toast(`Transfer layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
+    Stage.fit(); History.commit();
+  },
+  setCrop(l, side, pct) {
+    const a = Assets.get(l.assetId);
+    const dim = side === 'l' || side === 'r' ? a.w : a.h;
+    const opp = { l: 'r', r: 'l', t: 'b', b: 't' }[side];
+    const minKeep = Math.max(8, dim * 0.05);
+    let v = Math.round(dim * pct / 100);
+    v = clamp(v, 0, dim - l.crop[opp] - minKeep);
+    const delta = v - l.crop[side];
+    l.crop[side] = v;
+    // keep the visible part of the photo where it is on the canvas
+    if (side === 'l') l.x += delta * l.scale;
+    if (side === 't') l.y += delta * l.scale;
+  },
+  resetCrop(l) {
+    l.x -= l.crop.l * l.scale; l.y -= l.crop.t * l.scale;
+    l.crop = { l: 0, t: 0, r: 0, b: 0 };
+    History.commit();
+  },
+  reorder(l, where) {
+    const arr = state.layers, i = arr.indexOf(l);
+    arr.splice(i, 1);
+    const j = where === 'front' ? arr.length : where === 'back' ? 0 : where === 'up' ? Math.min(arr.length, i + 1) : Math.max(0, i - 1);
+    arr.splice(j, 0, l);
+    History.commit();
+  },
+  remove(l) {
+    state.layers = state.layers.filter(x => x !== l);
+    state.selectedId = null; History.commit();
+  },
+  duplicate(l) {
+    const c = JSON.parse(JSON.stringify(l)); c.id = uid('l'); c.x += 30; c.y += 30;
+    delete c.role; c.name = c.name + ' (copy)';        // copies are free elements, not module slots
+    state.layers.splice(state.layers.indexOf(l) + 1, 0, c);
+    state.selectedId = c.id; History.commit();
+  },
+  reset() {
+    if (!state.layers.length && state.preset === DEFAULT_PRESET) { UI.toast('Design is already empty.'); return; }
+    state.layers = []; state.selectedId = null; state.preset = DEFAULT_PRESET;
+    Stage.fit(); History.commit();
+    UI.toast('Design reset. Uploaded originals kept — Undo restores the design.');
+  },
+  async renderPNG(k = state.exportScale) {
+    await Fonts.ready;
+    const p = preset();
+    const c = document.createElement('canvas');
+    c.width = p.w * k; c.height = p.h * k;
+    Renderer.render(c.getContext('2d'), p.w, p.h, state.layers, k);
+    const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Export failed — this device ran out of canvas memory. Try 1× resolution.')), 'image/png'));
+    const out = { blob, w: c.width, h: c.height };
+    c.width = c.height = 0;                       // release canvas memory promptly (iOS has a tight limit)
+    return out;
+  },
+  async exportPNG() {
+    try {
+      const { blob, w, h } = await this.renderPNG();
+      const name = `ALL-ABOUT-SPL_${w}x${h}_${stamp()}.png`;
+      lastExport = { blob, name };
+      if (UI.useSheet()) {                         // iPhone: Save to Photos / Share / file / full-resolution
+        $('#exportInfo').innerHTML = `✓ <b>${name}</b><br>${w} × ${h} px · ${(blob.size / 1024).toFixed(0)} KB`;
+        await Sheet.open({ blob, name, type: 'image/png', kind: 'image', w, h });
+        return { name, w, h, size: blob.size };
+      }
+      downloadBlob(blob, name);
+      // verify what was actually written (skipped where the browser lacks createImageBitmap)
+      let ok = true;
+      try { const bmp = await createImageBitmap(blob); ok = bmp.width === w && bmp.height === h; bmp.close && bmp.close(); } catch { ok = true; }
+      $('#exportInfo').innerHTML = `${ok ? '✓' : '⚠'} <b>${name}</b><br>${w} × ${h} px · ${(blob.size / 1024).toFixed(0)} KB` +
+        (Env.iOS ? '<br>On iPhone: if no download appeared, use “Share / Save to Photos…”.' : '');
+      $('#btnShare').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: 'image/png' })] }));
+      UI.toast(`Exported ${w} × ${h} PNG`);
+      return { name, w, h, size: blob.size };
+    } catch (err) { UI.toast(err.message); }
+  },
+};
+
+function okColor(c) { return c === 'auto' || /^#[0-9A-Fa-f]{6}$/.test(String(c || '')); }
+function sanitizeLayer(l) {
+  const base = { id: String(l.id || uid('l')), name: String(l.name || ''), x: +l.x || 0, y: +l.y || 0, visible: l.visible !== false };
+  if (typeof l.role === 'string') base.role = l.role;
+  const type = l.type == null ? 'image' : l.type;
+  if (type === 'image') {
+    const a = Assets.get(l.assetId); if (!a) return null;
+    const c = l.crop || {};
+    const crop = { l: clamp(+c.l || 0, 0, a.w), t: clamp(+c.t || 0, 0, a.h), r: clamp(+c.r || 0, 0, a.w), b: clamp(+c.b || 0, 0, a.h) };
+    if (crop.l + crop.r >= a.w) crop.l = crop.r = 0;
+    if (crop.t + crop.b >= a.h) crop.t = crop.b = 0;
+    const n = { ...base, type: 'image', assetId: l.assetId, name: base.name || a.name, scale: 1, crop };
+    if (l.cover) n.cover = true;
+    n.scale = Layer.clampScale(n, +l.scale);
+    return n;
+  }
+  if (type === 'text') {
+    return { ...base, type: 'text', name: base.name || 'Headline', text: String(l.text ?? ''),
+      fontSize: clamp(+l.fontSize || 90, TEXT.MIN_FONT, TEXT.MAX_FONT), tracking: clamp(+l.tracking || 0, -0.05, 0.4),
+      lineHeight: clamp(+l.lineHeight || 1.05, 0.8, 1.6), underline: !!l.underline, caps: l.caps !== false,
+      ...(okColor(l.color) ? { color: l.color } : {}), ...(l.font === 'condensed' ? { font: 'condensed' } : {}),
+      ...(Number.isFinite(+l.fit) && l.fit ? { fit: clamp(+l.fit, 0.3, 1) } : {}) };
+  }
+  if (type === 'arrow') {
+    const n = { ...base, type: 'arrow', name: base.name || 'Arrow', scale: 1,
+      ...(okColor(l.color) ? { color: l.color } : {}), ...(Number.isFinite(+l.shaft) && l.shaft ? { shaft: clamp(+l.shaft, 0.1, 0.8) } : {}) };
+    n.scale = Layer.clampScale(n, +l.scale);
+    return n;
+  }
+  if (type === 'shade') {
+    return { ...base, x: 0, y: 0, type: 'shade', name: base.name || 'Contrast overlay', edge: l.edge === 'bottom' ? 'bottom' : 'top',
+      size: clamp(+l.size || 0.3, 0.05, 1), opacity: clamp(+l.opacity || 0, 0, 0.95) };
+  }
+  return null;                           // unknown element types are skipped, never guessed
+}
+
+function makeThumb(src, w, h) {
+  const c = document.createElement('canvas'), S = 112, s = Math.min(S / w, S / h);
+  c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+function thumbHTML(a) { return a ? `<canvas data-thumb="${a.id}" width="88" height="88"></canvas>` : ''; }
+function paintThumbs(root = document) {
+  root.querySelectorAll('canvas[data-thumb]').forEach(c => {
+    const a = Assets.get(c.dataset.thumb); const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+    if (!a) return;
+    const s = Math.min(c.width / a.thumb.width, c.height / a.thumb.height), w = a.thumb.width * s, h = a.thumb.height * s;
+    x.drawImage(a.thumb, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  });
+}
+const Env = {                                   // where is the app running?
+  ua: navigator.userAgent || '',
+  get iOS() { return /iP(hone|ad|od)/.test(this.ua) || (/Macintosh/.test(this.ua) && navigator.maxTouchPoints > 1); },
+  get embedded() {                              // iOS app web views lack Safari's "Safari/" token
+    let framed = false; try { framed = window.top !== window.self; } catch { framed = true; }
+    return framed || (this.iOS && !/Safari\//.test(this.ua)) || /FBAN|FBAV|Instagram|Line\/|; wv\)/.test(this.ua);
+  },
+  get name() {
+    if (this.iOS) return this.embedded ? 'iPhone/iPad in-app viewer' : (/CriOS/.test(this.ua) ? 'Chrome on iOS' : /FxiOS/.test(this.ua) ? 'Firefox on iOS' : 'Safari on iPhone/iPad');
+    return (this.embedded ? 'Embedded viewer · ' : '') + (/Edg\//.test(this.ua) ? 'Edge' : /Chrome\//.test(this.ua) ? 'Chrome' : /Firefox\//.test(this.ua) ? 'Firefox' : /Safari\//.test(this.ua) ? 'Safari' : 'Browser');
+  },
+};
+Object.defineProperty(Env, 'standalone', { get() { return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); } });
+let lastExport = null;
+const canShareFiles = (name = 'x.png', type = 'image/png') => {
+  try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], name, { type })] })); } catch { return false; }
+};
+/* ---------------------------------------------------------------------
+   EXPORT SHEET — iPhone-friendly saving. The PNG is rendered BEFORE the
+   buttons are shown, so tapping a button is a fresh user gesture (iOS
+   only opens the share sheet from a direct tap). Nothing is reported as
+   "saved" unless iOS confirms the share-sheet action completed.
+   --------------------------------------------------------------------- */
+const Sheet = {
+  cur: null, url: null,
+  async displayURL(blob) {                       // a URL the <img> may use here, or null if images are blocked
+    const caps = ImageLoader.caps || {};
+    if (caps.blob !== false) return URL.createObjectURL(blob);
+    if (caps.data !== false) { try { return await ImageLoader.dataURL(blob); } catch { return null; } }
+    return null;
+  },
+  async paint(target, blob) {
+    target.innerHTML = '';
+    const url = await this.displayURL(blob);
+    if (url) { this.urls.push(url); const img = new Image(); img.alt = 'Exported graphic'; img.src = url; target.appendChild(img); return 'img'; }
+    try { const bm = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); target.appendChild(c); return 'canvas'; }
+    catch { target.textContent = 'Preview not available here.'; return 'none'; }
+  },
+  urls: [],
+  status(msg, warn) { const s = $('#exStatus'); s.textContent = msg; s.classList.toggle('warn', !!warn); },
+  async open(item) {                              // item: { blob, name, type, kind: 'image'|'project', w, h, onDone }
+    this.cur = item;
+    const img = item.kind === 'image';
+    $('#exTitle').textContent = img ? 'Your graphic is ready' : 'Save your project';
+    $('#exSave').hidden = !img; $('#exOpen').hidden = !img; $('#exPreview').hidden = !img;
+    $('#exShare').textContent = img ? 'Share to an app…' : 'Save to Files / Share…';
+    $('#exFile').textContent = img ? 'Save PNG file' : 'Download project file';
+    $('#exMeta').textContent = img ? `${item.name} · ${item.w} × ${item.h} px · ${(item.blob.size / 1024).toFixed(0)} KB · full resolution` : `${item.name} · ${(item.blob.size / 1048576).toFixed(1)} MB · includes your original images`;
+    const share = canShareFiles(item.name, item.type);
+    $('#exSave').disabled = !share; $('#exShare').disabled = !share;
+    this.status(share ? (img ? 'Tap “Save to Photos”, then choose “Save Image” in the iOS share sheet.' : 'Tap “Save to Files / Share…”, then choose “Save to Files”.')
+      : 'This viewer cannot open the iOS share sheet. Use “Open full-resolution” and press-and-hold the image, or install the Home Screen app (More › setup guide).', !share);
+    $('#exportSheet').hidden = false;
+    if (img) await this.paint($('#exPreview'), item.blob);
+  },
+  close() { $('#exportSheet').hidden = true; $('#fullView').hidden = true; for (const u of this.urls) if (u.startsWith('blob:')) URL.revokeObjectURL(u); this.urls = []; $('#exPreview').innerHTML = ''; $('#fvBody').innerHTML = ''; },
+  async share(purpose) {
+    const it = this.cur; if (!it) return;
+    const f = new File([it.blob], it.name, { type: it.type });
+    try {
+      await navigator.share({ files: [f] });
+      this.status(purpose === 'photos' ? 'iOS completed the share-sheet action. If you chose “Save Image”, the graphic is now in your Photos library.' :
+        it.kind === 'project' ? 'iOS completed the share-sheet action. If you chose “Save to Files”, the project is saved there.' : 'Shared — iOS completed the share-sheet action.');
+      if (it.onDone) it.onDone();
+      return true;
+    } catch (e) {
+      if (e && e.name === 'AbortError') this.status('Cancelled — nothing was saved or shared.', true);
+      else this.status('The share sheet could not be opened here: ' + (e && e.message || e), true);
+      return false;
+    }
+  },
+  file() {
+    const it = this.cur; if (!it) return;
+    downloadBlob(it.blob, it.name);
+    this.status(Env.iOS ? 'Download requested. On iPhone, downloads go to Files › Downloads (not Photos). In in-app viewers downloads may be blocked.' : 'Download started.');
+    if (it.onDone) it.onDone();
+  },
+  async openFull() {
+    const it = this.cur; if (!it) return;
+    $('#fullView').hidden = false;
+    const how = await this.paint($('#fvBody'), it.blob);
+    $('#fvHint').textContent = how === 'img' ? 'Press and hold the image, then tap “Save to Photos” (or “Share”).' : 'This viewer blocks images — press-and-hold saving is not available here.';
+  },
+};
+/* ---------------------------------------------------------------------
+   AUTOSAVE — keeps the current design (with its original images) on the
+   device, so closing the Home Screen app never loses work.
+   --------------------------------------------------------------------- */
+const AutoSave = {
+  db: null, t: null, restoring: false, lastSavedAt: 0,
+  async init() {
+    try {
+      if (!window.indexedDB) return false;
+      this.db = await new Promise((res, rej) => {
+        setTimeout(() => rej(new Error('storage did not respond')), 3000);   // some sandboxed viewers never answer
+        const r = indexedDB.open('aaspl-studio', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+      return true;
+    } catch { this.db = null; return false; }
+  },
+  req(mode, fn) { return new Promise((res, rej) => { const tx = this.db.transaction('kv', mode); const r = fn(tx.objectStore('kv')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); },
+  schedule() { if (!this.db || this.restoring) return; clearTimeout(this.t); this.t = setTimeout(() => this.save(), 1200); },
+  async save() {
+    if (!this.db) return false;
+    const used = new Set([...state.layers.map(l => l.assetId).filter(Boolean), ...Transfer.slotIds()]);
+    const rec = { v: 1, savedAt: Date.now(), preset: state.preset, footer: state.footer, module: state.module, exportScale: state.exportScale,
+      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)),
+      assets: Assets.all().filter(a => used.has(a.id)).map(a => ({ id: a.id, name: a.name, type: a.type, lastModified: a.file.lastModified, blob: a.file })) };
+    try { await this.req('readwrite', st => st.put(rec, 'current')); this.lastSavedAt = rec.savedAt; return true; }
+    catch (e) { console.warn('[autosave]', e && e.message); return false; }
+  },
+  async restore() {
+    if (!this.db) return false;
+    let rec; try { rec = await this.req('readonly', st => st.get('current')); } catch { return false; }
+    if (!rec || (!(rec.layers || []).length && !rec.assets?.length)) return false;
+    if (state.layers.length || Assets.all().length) return false;     // user already started something
+    this.restoring = true;
+    try {
+      for (const a of rec.assets || []) {
+        try { await Assets.add(new File([a.blob], a.name, { type: a.type, lastModified: a.lastModified }), a.id); } catch (e) { console.warn('[autosave] asset', e.message); }
+      }
+      state.preset = PRESETS[rec.preset] ? rec.preset : DEFAULT_PRESET;
+      state.footer = rec.footer === 'integrated' ? 'integrated' : 'band';
+      state.exportScale = rec.exportScale === 2 ? 2 : 1; $('#exportScale').value = String(state.exportScale);
+      if (MODULES.some(m => m.id === rec.module && m.implemented)) state.module = rec.module;
+      state.layers = (rec.layers || []).map(sanitizeLayer).filter(Boolean);
+      const t = rec.transfer || {}, okId = id => (id && Assets.get(id)) ? id : null;
+      state.transfer = { ...defaultTransfer(), ...t, player: okId(t.player), clubA: okId(t.clubA), clubB: okId(t.clubB) };
+      TextLayout.cache.clear(); Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
+      UI.toast('Your last design was restored.');
+      return true;
+    } finally { this.restoring = false; }
+  },
+};
+const PWA = {
+  init() {
+    const web = /^https?:$/.test(location.protocol);
+    if (!web) return;                              // single-file mode (opened from Files / a viewer): nothing to install
+    for (const [rel, href, extra] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'apple-touch-icon.png'], ['icon', 'icon-192.png', { type: 'image/png' }]]) {
+      const l = document.createElement('link'); l.rel = rel; l.href = href; if (extra) Object.assign(l, extra); document.head.appendChild(l);
+    }
+    try {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('sw.js').catch(e => console.warn('[offline]', e.message));
+      }
+    } catch (e) { console.warn('[offline]', e.message); }
+  },
+};
+async function shareFile(blob, name, type) {
+  const f = new File([blob], name, { type });
+  if (!navigator.canShare || !navigator.canShare({ files: [f] })) { UI.toast('Sharing files isn\'t available in this browser — use the download instead.'); return false; }
+  try { await navigator.share({ files: [f], title: name }); return true; }
+  catch (e) { if (e.name !== 'AbortError') UI.toast('Share failed: ' + e.message); return false; }
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function stamp() {
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+}
+function blobToBase64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).slice(String(r.result).indexOf(',') + 1));
+    r.onerror = () => rej(r.error); r.readAsDataURL(blob);
+  });
+}
+function base64ToBytes(b64) {
+  const bin = atob(String(b64 || '')), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function hasSubtle() { return !!(window.crypto && crypto.subtle); }
+async function sha256(blob) {
+  if (!hasSubtle()) return null;
+  const h = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function fmtBytes(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* =====================================================================
+   MODULE: TRANSFER NEWS — automatic composition built from shared layers.
+   Pure geometry: no detection of faces/content is claimed or attempted.
+   ===================================================================== */
+const HEADLINE_PRESETS = ['INTEREST', 'INITIAL TALKS', 'OFFICIAL BID', 'IMPROVED BID', 'ADVANCED TALKS',
+                          'AGREEMENT REACHED', 'MEDICAL SCHEDULED', 'OFFICIAL'];
+const ROLE = Object.freeze({ headline: 'tn-headline', player: 'tn-player', clubA: 'tn-clubA', clubB: 'tn-clubB', arrow: 'tn-arrow',
+                             shadeTop: 'tn-shadeTop', shadeBottom: 'tn-shadeBottom' });
+const SLOT_LABEL = { player: 'Player photograph', clubA: 'Club A logo', clubB: 'Club B logo' };
+const Transfer = {
+  layer(role) { return state.layers.find(l => l.role === role) || null; },
+  roleLayers() { return state.layers.filter(l => typeof l.role === 'string' && l.role.startsWith('tn-')); },
+  hasDesign() { return this.roleLayers().length > 0; },
+  slotIds() { const t = state.transfer; return [t.player, t.clubA, t.clubB].filter(Boolean); },
+  presetFor(text) { return HEADLINE_PRESETS.includes(text) ? text : 'CUSTOM'; },
+  // Equal-area sizing gives logos of different proportions a similar visual weight.
+  logoScale(a, S) {
+    let s = S / Math.sqrt(a.w * a.h);
+    if (a.w * s > 1.6 * S) s = 1.6 * S / a.w;
+    if (a.h * s > 1.25 * S) s = 1.25 * S / a.h;
+    return s;
+  },
+  // Logos of different shapes get a similar visual weight (equal area), within a box.
+  logoScaleBox(a, S, maxW, maxH) {
+    let s = S / Math.sqrt(a.w * a.h);
+    if (a.w * s > maxW) s = maxW / a.w;
+    if (a.h * s > maxH) s = maxH / a.h;
+    return s;
+  },
+  OVERLAY: { off: [0, 0], subtle: [0.5, 0.72], strong: [0.7, 0.88] },   // [top, bottom] strength
+  /* v0.4 composition (after reference Picture 2):
+     photo edge-to-edge behind everything · huge condensed headline over the top ·
+     two large logos + arrow in the lower part of the photo · footer printed over the photo. */
+  plan(W, H, t, headlineStyle = {}) {
+    const m = safeMargin(W, H), f = Renderer.footerLayout(MCTX, W, H);
+    const out = {};
+    const pa = t.player && Assets.get(t.player);
+    if (pa) {
+      const l = Layer.create(pa, { role: ROLE.player, name: 'Player photo — ' + pa.name, cover: true });
+      l.scale = Layer.clampScale(l, Math.max(W / pa.w, H / pa.h));
+      // faces in press photos sit high: keep more of the top (focus 25 % from the top), centre horizontally
+      l.x = (W - pa.w * l.scale) / 2; l.y = -(pa.h * l.scale - H) * 0.25;
+      out.player = l;
+    }
+    const [ot, ob] = this.OVERLAY[t.overlay] || this.OVERLAY.subtle;
+    out.shadeTop = Layer.createShade({ role: ROLE.shadeTop, name: 'Contrast overlay · top', edge: 'top', size: 0.32, opacity: ot, visible: ot > 0 });
+    out.shadeBottom = Layer.createShade({ role: ROLE.shadeBottom, name: 'Contrast overlay · bottom', edge: 'bottom', size: 0.46, opacity: ob, visible: ob > 0 });
+    const headline = Layer.createText({ role: ROLE.headline, name: 'Headline', text: t.headline, font: 'condensed',
+      fontSize: Math.round(Math.min(W, H) * 0.2), tracking: 0.01, lineHeight: 0.98, fit: 0.42,
+      underline: !!t.underline, caps: t.caps !== false, color: t.headColor || 'auto', ...headlineStyle });
+    const L = TextLayout.get(headline, W, H);
+    headline.x = Math.round((W - L.w) / 2); headline.y = m;
+    out.headline = headline;
+    // club pathway in the lower photo
+    const S = Math.round(Math.min(W, H) * (W === H ? 0.18 : 0.2));
+    const maxW = 1.35 * S, maxH = 1.2 * S;
+    const arrowW = 1.3 * S, gap = 0.14 * S;
+    const rowCy = f.bandTop - Math.round(m * 0.55) - maxH / 2;
+    const off = arrowW / 2 + gap + maxW / 2;
+    const arrow = Layer.createArrow({ role: ROLE.arrow, name: 'Arrow', color: t.arrowColor || '#D28149', shaft: 0.42 });
+    arrow.scale = arrowW / ARROW.W; arrow.x = W / 2 - arrowW / 2; arrow.y = rowCy - ARROW.H * arrow.scale / 2;
+    out.arrow = arrow;
+    for (const [k, cx] of [['clubA', W / 2 - off], ['clubB', W / 2 + off]]) {
+      const a = t[k] && Assets.get(t[k]); if (!a) continue;
+      const l = Layer.create(a, { role: ROLE[k], name: `${k === 'clubA' ? 'Club A' : 'Club B'} logo — ${a.name}` });
+      l.scale = Layer.clampScale(l, this.logoScaleBox(a, S, maxW, maxH));
+      l.x = cx - a.w * l.scale / 2; l.y = rowCy - a.h * l.scale / 2;
+      out[k] = l;
+    }
+    Object.assign(out, { S, rowCy, maxW, maxH });
+    return out;
+  },
+  compose({ keepHeadlineStyle = false } = {}) {
+    const p = preset(), t = state.transfer, old = {};
+    for (const [k, r] of Object.entries(ROLE)) old[k] = this.layer(r);
+    const style = keepHeadlineStyle && old.headline
+      ? { tracking: old.headline.tracking, lineHeight: old.headline.lineHeight, underline: old.headline.underline, caps: old.headline.caps,
+          ...(old.headline.color ? { color: old.headline.color } : {}) } : {};
+    const plan = this.plan(p.w, p.h, t, style);
+    const keep = state.layers.filter(l => !(typeof l.role === 'string' && l.role.startsWith('tn-')));
+    const add = [];
+    for (const k of ['player', 'shadeTop', 'shadeBottom', 'arrow', 'clubA', 'clubB', 'headline']) {
+      const l = plan[k]; if (!l) continue;
+      if (k === 'headline' && !String(t.headline).trim()) continue;
+      if (old[k]) l.id = old[k].id;                 // stable ids across re-layouts
+      add.push(l);
+    }
+    state.layers = [...keep, ...add];
+    state.footer = 'integrated';
+    TextLayout.cache.clear();
+    return plan;
+  },
+  missing() {
+    const t = state.transfer, miss = [];
+    for (const k of ['player', 'clubA', 'clubB']) if (!t[k] || !Assets.get(t[k])) miss.push(SLOT_LABEL[k]);
+    if (!String(t.headline).trim()) miss.push('headline');
+    return miss;
+  },
+  generate() {
+    const miss = this.missing();
+    if (miss.length === 4) { UI.toast('Add a player photo, both club logos and a headline first.'); return false; }
+    this.compose(); state.selectedId = null; History.commit();
+    UI.toast(miss.length ? `Design generated — still missing: ${miss.join(', ')}.` : 'Transfer design generated — every element stays editable.');
+    return true;
+  },
+  resetLayout() {
+    if (!this.hasDesign()) { UI.toast('Generate a design first.'); return; }
+    this.compose(); state.selectedId = null; History.commit();
+    UI.toast('Automatic layout restored — your images and headline were kept.');
+  },
+  swap() {
+    const t = state.transfer;
+    if (!t.clubA && !t.clubB) { UI.toast('Add the club logos first.'); return; }
+    [t.clubA, t.clubB] = [t.clubB, t.clubA];
+    const A = this.layer(ROLE.clubA), B = this.layer(ROLE.clubB);
+    const boxes = { clubA: A && Layer.rect(A), clubB: B && Layer.rect(B) };
+    for (const [k, l] of [['clubA', A], ['clubB', B]]) {   // each position keeps its size + centre
+      if (!l) continue;
+      const a = Assets.get(t[k]);
+      if (!a) { state.layers = state.layers.filter(x => x !== l); continue; }
+      this.placeInBox(l, a, boxes[k], 'logo', k);
+    }
+    // a logo that had no layer yet gets the automatic spot
+    for (const k of ['clubA', 'clubB']) if (t[k] && !this.layer(ROLE[k]) && this.hasDesign()) {
+      const plan = this.plan(preset().w, preset().h, t); if (plan[k]) { state.layers.splice(state.layers.length - 1, 0, plan[k]); }
+    }
+    History.commit();
+    UI.toast('Clubs swapped.');
+  },
+  placeInBox(l, a, box, mode, k) {
+    l.assetId = a.id; l.crop = { l: 0, t: 0, r: 0, b: 0 };
+    l.name = mode === 'logo' ? `${k === 'clubA' ? 'Club A' : 'Club B'} logo — ${a.name}` : 'Player photo — ' + a.name;
+    const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+    if (mode !== 'logo' && l.cover) {             // full-bleed photo: re-cover the canvas
+      const p = preset(); l.scale = Layer.clampScale(l, Math.max(p.w / a.w, p.h / a.h));
+      l.x = (p.w - a.w * l.scale) / 2; l.y = -(a.h * l.scale - p.h) * 0.25; return;
+    }
+    const S0 = Math.sqrt(box.w * box.h), big = Math.max(box.w, box.h);
+    l.scale = Layer.clampScale(l, mode === 'logo' ? this.logoScaleBox(a, S0, Math.max(big, 1.35 * S0), Math.max(big, 1.2 * S0)) : Math.min(box.w / a.w, box.h / a.h));
+    l.x = cx - a.w * l.scale / 2; l.y = cy - a.h * l.scale / 2;
+  },
+  setSlot(k, assetId) {
+    const a = Assets.get(assetId); if (!a) return;
+    state.transfer[k] = assetId;
+    const l = this.layer(ROLE[k]);
+    if (l) this.placeInBox(l, a, Layer.rect(l), k === 'player' ? 'photo' : 'logo', k);
+    else if (this.hasDesign()) {                  // design exists but this element was never placed
+      const plan = this.plan(preset().w, preset().h, state.transfer);
+      const head = this.layer(ROLE.headline), i = head ? state.layers.indexOf(head) : state.layers.length;
+      state.layers.splice(k === 'player' ? Math.max(0, state.layers.indexOf(this.roleLayers()[0])) : i, 0, plan[k]);
+    }
+    History.commit();
+  },
+  async upload(k, file) {
+    try { const a = await Assets.add(file); this.setSlot(k, a.id); UI.toast(`${SLOT_LABEL[k]} added — original preserved.`); return a; }
+    catch (err) { UI.toast(err.message); console.warn('[image]', err.kind || 'error', err.message); return null; }
+  },
+  setHeadline(text, commit) {
+    state.transfer.headline = text; state.transfer.preset = this.presetFor(text);
+    const l = this.layer(ROLE.headline);
+    if (l) Actions.setText(l, { text }, commit);
+    else if (commit) History.commit();
+  },
+  setOption(key, v) {
+    state.transfer[key] = v;
+    if (key === 'headColor') { const l = this.layer(ROLE.headline); if (l) l.color = v; }
+    if (key === 'arrowColor') { const l = this.layer(ROLE.arrow); if (l) l.color = v; }
+    if (key === 'overlay') {
+      const [ot, ob] = this.OVERLAY[v] || this.OVERLAY.subtle;
+      for (const [r, o] of [[ROLE.shadeTop, ot], [ROLE.shadeBottom, ob]]) { const l = this.layer(r); if (l) { l.opacity = o; l.visible = o > 0; } }
+    }
+    History.commit();
+  },
+  setHeadlineFlag(key, v) {
+    state.transfer[key] = v;
+    const l = this.layer(ROLE.headline);
+    if (l) Actions.setText(l, { [key]: v }, true); else History.commit();
+  },
+};
+
+/* =====================================================================
+   UI — panels bound to state
+   ===================================================================== */
+const UI = {
+  init() {
+    // Modules
+    $('#modules').innerHTML = MODULES.map(m => `
+      <button class="module ${m.implemented ? '' : 'locked'}" data-module="${m.id}" ${m.implemented ? '' : 'aria-disabled="true"'}>
+        <span>${esc(m.name)}</span>
+        <span class="tag ${m.implemented ? 'live' : 'todo'}">${m.implemented ? m.tag : 'NOT YET IMPLEMENTED'}</span>
+      </button>`).join('');
+    $('#modules').addEventListener('click', e => {
+      const b = e.target.closest('.module'); if (!b) return;
+      const m = MODULES.find(x => x.id === b.dataset.module);
+      if (!m.implemented) { UI.toast(`${m.name} — not yet implemented. Planned for a later phase.`); return; }
+      state.module = m.id; UI.refresh();
+    });
+
+    // Transfer News panel
+    $('#tnPreset').innerHTML = [...HEADLINE_PRESETS, 'CUSTOM'].map(v => `<option value="${v}">${v === 'CUSTOM' ? 'CUSTOM HEADLINE' : v}</option>`).join('');
+    $('#tnPreset').addEventListener('change', e => {
+      const v = e.target.value;
+      if (v === 'CUSTOM') { state.transfer.preset = 'CUSTOM'; $('#tnHeadline').focus(); $('#tnHeadline').select(); return; }
+      $('#tnHeadline').value = v; Transfer.setHeadline(v, true);
+    });
+    let tnT;
+    $('#tnHeadline').addEventListener('input', e => {
+      Transfer.setHeadline(e.target.value, false); $('#tnPreset').value = state.transfer.preset;
+      clearTimeout(tnT); tnT = setTimeout(() => History.commit(), 700);
+    });
+    $('#tnHeadline').addEventListener('change', () => { clearTimeout(tnT); History.commit(); });
+    $('#tnUnderline').addEventListener('change', e => Transfer.setHeadlineFlag('underline', e.target.checked));
+    $('#tnCaps').addEventListener('change', e => Transfer.setHeadlineFlag('caps', e.target.checked));
+    const colorOpts = list => list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    $('#tnHeadColor').innerHTML = colorOpts(COLOR_CHOICES);
+    $('#tnArrowColor').innerHTML = colorOpts([['#D28149', 'Gold'], ['#FFFFFF', 'White'], ['#101049', 'Navy'], ['auto', 'Auto (by photo)']]);
+    $('#tnHeadColor').onchange = e => Transfer.setOption('headColor', e.target.value);
+    $('#tnArrowColor').onchange = e => Transfer.setOption('arrowColor', e.target.value);
+    $('#tnOverlay').onchange = e => Transfer.setOption('overlay', e.target.value);
+    $('#btnGenerate').onclick = async () => { await Fonts.ready; Transfer.generate(); };
+    $('#btnSwap').onclick = () => Transfer.swap();
+    $('#btnResetLayout').onclick = () => Transfer.resetLayout();
+    document.querySelectorAll('.slot').forEach(el => {
+      const k = el.dataset.slot, input = el.querySelector('input[type=file]');
+      el.querySelector('[data-pick]').onclick = () => input.click();
+      input.addEventListener('change', async () => { if (input.files[0]) await Transfer.upload(k, input.files[0]); input.value = ''; });
+      el.querySelector('[data-lib]').addEventListener('change', e => { if (e.target.value) Transfer.setSlot(k, e.target.value); });
+      el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('over'); });
+      el.addEventListener('dragleave', () => el.classList.remove('over'));
+      el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) Transfer.upload(k, f); });
+    });
+    // Presets
+    $('#presetSeg').innerHTML = Object.entries(PRESETS).map(([k, p]) =>
+      `<button data-preset="${k}">${p.label}<small>${p.w} × ${p.h}</small></button>`).join('');
+    $('#presetSeg').addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (b) Actions.setPreset(b.dataset.preset); });
+
+    // Upload
+    const fi = $('#fileInput'), drop = $('#drop');
+    drop.addEventListener('click', () => fi.click());
+    drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+    fi.addEventListener('change', async () => { await Actions.upload(fi.files); fi.value = ''; });
+    const dz = (el) => {
+      el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+      el.addEventListener('dragleave', () => el.classList.remove('over'));
+      el.addEventListener('drop', e => {
+        e.preventDefault(); el.classList.remove('over');
+        const fs = [...e.dataTransfer.files], proj = fs.find(f => /\.aasproj$/i.test(f.name));
+        if (proj) Actions.openProject(proj); else Actions.upload(fs);
+      });
+    };
+    dz(drop); dz(Stage.el);
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => e.preventDefault());
+
+    $('#assets').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const a = Assets.get(b.dataset.id); if (!a) return;
+      if (b.dataset.act === 'add') Actions.addToCanvas(a);
+      if (b.dataset.act === 'orig') downloadBlob(a.file, a.name);
+    });
+
+    // Project + memory
+    const pi = $('#projectInput');
+    $('#btnSave').onclick = () => Actions.saveProject();
+    $('#btnOpen').onclick = () => pi.click();
+    pi.addEventListener('change', async () => { if (pi.files[0]) await Actions.openProject(pi.files[0]); pi.value = ''; });
+    $('#btnPurge').onclick = () => Actions.purgeUnused();
+    $('#btnClearHistory').onclick = () => Actions.clearHistory();
+    $('#btnFitSafeAll').onclick = () => Actions.fitSafeAll();
+    window.addEventListener('beforeunload', e => {
+      if (!Saved.dirty()) return;
+      e.preventDefault(); e.returnValue = 'You have unsaved changes.';   // browser shows its own "Leave site?" prompt
+      return '';
+    });
+
+    // iPhone navigation
+    const setTab = t => { document.body.dataset.tab = t; document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.go === t)); if (t === 'edit') $('#tabbar [data-go=edit]').classList.remove('attn'); };
+    UI.setTab = setTab;
+    $('#tabbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { setTab(b.dataset.go); window.scrollTo({ top: 0 }); } });
+    setTab('create');
+    const hdr = () => document.documentElement.style.setProperty('--hdr', $('header.app').offsetHeight + 'px');
+    hdr(); window.addEventListener('resize', hdr);
+    $('#mOpen').onclick = () => $('#projectInput').click();
+    $('#mSave').onclick = () => Actions.saveProject();
+    $('#mReset').onclick = () => Actions.reset();
+    $('#mHelp').onclick = () => { $('#helpSheet').hidden = false; };
+    $('#helpClose').onclick = () => { $('#helpSheet').hidden = true; };
+    $('#exClose').onclick = () => Sheet.close();
+    $('#exSave').onclick = () => Sheet.share('photos');
+    $('#exShare').onclick = () => Sheet.share('app');
+    $('#exFile').onclick = () => Sheet.file();
+    $('#exOpen').onclick = () => Sheet.openFull();
+    $('#fvClose').onclick = () => { $('#fullView').hidden = true; $('#fvBody').innerHTML = ''; };
+
+    // Device compatibility
+    $('#btnDiag').onclick = () => UI.runDiag();
+    $('#btnDiagReport').onclick = () => { const t = $('#diagReport'); t.hidden = !t.hidden; if (!t.hidden) t.select(); };
+    $('#btnShare').onclick = () => lastExport && shareFile(lastExport.blob, lastExport.name, 'image/png');
+    $('#btnEnvHelp').onclick = () => { $('#helpSheet').hidden = false; };
+
+    // Toolbar
+    $('#btnUndo').onclick = () => History.undo();
+    $('#btnRedo').onclick = () => History.redo();
+    $('#btnReset').onclick = () => Actions.reset();
+    $('#btnExport').onclick = $('#btnExportTop').onclick = () => Actions.exportPNG();
+    $('#exportScale').onchange = e => { state.exportScale = +e.target.value; };
+
+    // Properties
+    const withSel = fn => () => { const l = sel(); if (l) fn(l); };
+    $('#btnFit').onclick = withSel(l => Actions.fit(l));
+    $('#btnFill').onclick = withSel(l => Actions.fill(l));
+    $('#btnCenter').onclick = withSel(l => Actions.center(l));
+    $('#btnCenterH').onclick = withSel(l => Actions.centerH(l));
+    let txT;
+    $('#inText').addEventListener('input', e => { const l = sel(); if (!l || l.type !== 'text') return;
+      Actions.setText(l, { text: e.target.value }, false); UI.syncTransfer(); clearTimeout(txT); txT = setTimeout(() => History.commit(), 700); });
+    $('#inText').addEventListener('change', () => { clearTimeout(txT); History.commit(); });
+    const tslider = (id, key, f) => {
+      $(id).addEventListener('input', e => { const l = sel(); if (!l || l.type !== 'text') return; Actions.setText(l, { [key]: f(+e.target.value) }, false); UI.syncProps(true); });
+      $(id).addEventListener('change', () => History.commit());
+    };
+    tslider('#inFont', 'fontSize', v => v); tslider('#inTrack', 'tracking', v => v / 100); tslider('#inLead', 'lineHeight', v => v / 100);
+    $('#inUnderline').addEventListener('change', e => { const l = sel(); if (l && l.type === 'text') Actions.setText(l, { underline: e.target.checked }, true); });
+    $('#inCaps').addEventListener('change', e => { const l = sel(); if (l && l.type === 'text') Actions.setText(l, { caps: e.target.checked }, true); });
+    $('#inColor').innerHTML = COLOR_CHOICES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    $('#inColor').addEventListener('change', e => { const l = sel(); if (!l) return; l.color = e.target.value;
+      if (l.role === 'tn-headline') state.transfer.headColor = l.color; if (l.role === 'tn-arrow') state.transfer.arrowColor = l.color; History.commit(); });
+    $('#inCover').addEventListener('change', e => { const l = sel(); if (!l || !Layer.isImage(l)) return; if (e.target.checked) l.cover = true; else delete l.cover; History.commit(); });
+    for (const [id, key, f] of [['#inShadeOp', 'opacity', v => v / 100], ['#inShadeSize', 'size', v => v / 100]]) {
+      $(id).addEventListener('input', e => { const l = sel(); if (!l || l.type !== 'shade') return; l[key] = f(+e.target.value); Stage.draw(); UI.syncProps(true); });
+      $(id).addEventListener('change', () => History.commit());
+    }
+    $('#btnActual').onclick = withSel(l => Actions.actual(l));
+    $('#btnFitSafe').onclick = withSel(l => Actions.fitSafe(l));
+    $('#btnCropReset').onclick = withSel(l => Actions.resetCrop(l));
+    $('#btnFront').onclick = withSel(l => Actions.reorder(l, 'front'));
+    $('#btnFwd').onclick = withSel(l => Actions.reorder(l, 'up'));
+    $('#btnBack').onclick = withSel(l => Actions.reorder(l, 'down'));
+    $('#btnBottom').onclick = withSel(l => Actions.reorder(l, 'back'));
+    $('#btnDelete').onclick = withSel(l => Actions.remove(l));
+    $('#btnDuplicate').onclick = withSel(l => Actions.duplicate(l));
+    const num = (id, key) => $(id).addEventListener('change', e => {
+      const l = sel(); if (!l || !Number.isFinite(+e.target.value)) return;
+      l[key] = Math.round(+e.target.value); Stage.draw(); History.commit();
+    });
+    num('#inX', 'x'); num('#inY', 'y');
+    const sc = $('#inScale');
+    sc.addEventListener('input', () => { const l = sel(); if (!l) return; Layer.setScaleAroundCenter(l, +sc.value / 100); Stage.draw(); UI.syncProps(true); });
+    sc.addEventListener('change', () => History.commit());
+    for (const s of ['l', 'r', 't', 'b']) {
+      const el = $('#crop' + s.toUpperCase());
+      el.addEventListener('input', () => { const l = sel(); if (!l) return; Actions.setCrop(l, s, +el.value); Stage.draw(); UI.syncProps(true); });
+      el.addEventListener('change', () => History.commit());
+    }
+
+    // Layers
+    $('#layers').addEventListener('click', e => {
+      const row = e.target.closest('[data-layer]'); if (!row) return;
+      const l = state.layers.find(x => x.id === row.dataset.layer); if (!l) return;
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'vis') { l.visible = !l.visible; History.commit(); return; }
+      if (act === 'up') { Actions.reorder(l, 'up'); return; }
+      if (act === 'down') { Actions.reorder(l, 'down'); return; }
+      state.selectedId = l.id; UI.refresh();
+    });
+
+    // Keyboard
+    window.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); Actions.saveProject(); return; }
+      if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); $('#projectInput').click(); return; }
+      if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? History.redo() : History.undo(); return; }
+      if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); History.redo(); return; }
+      const l = sel(); if (!l) return;
+      const step = e.shiftKey ? 10 : 1;
+      const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (mv) { e.preventDefault(); l.x += mv[0]; l.y += mv[1]; History.commit(); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); Actions.remove(l); }
+      else if (e.key === 'Escape') { state.selectedId = null; UI.refresh(); }
+    });
+  },
+  refresh() {
+    Stage.draw();
+    this.syncPresets(); this.syncAssets(); this.syncLayers(); this.syncProps(false);
+    $('#btnUndo').disabled = !History.canUndo();
+    $('#btnRedo').disabled = !History.canRedo();
+    $('#emptyHint').style.display = state.layers.length ? 'none' : 'flex';
+    $('#emptyHint').textContent = state.module === 'transfer' ? 'ADD THE PLAYER PHOTO + BOTH CLUB LOGOS, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
+    document.querySelectorAll('.module').forEach(b => b.classList.toggle('active', b.dataset.module === state.module));
+    $('#transferPanel').hidden = state.module !== 'transfer';
+    this.syncTransfer();
+    this.syncFooterWarn();
+    const dirty = Saved.dirty();
+    $('#btnSave').textContent = dirty ? 'Save •' : 'Save';
+    $('#btnSave').classList.toggle('dirty', dirty);
+    document.title = (dirty ? '• ' : '') + 'ALL ABOUT SPL STUDIO · v' + APP.version;
+  },
+  syncTransfer() {
+    const t = state.transfer, all = Assets.all();
+    document.querySelectorAll('.slot').forEach(el => {
+      const k = el.dataset.slot, a = t[k] && Assets.get(t[k]);
+      el.classList.toggle('filled', !!a);
+      const th = el.querySelector('.slot-thumb');
+      const want = a ? a.id : '';
+      if (th.dataset.asset !== want) { th.dataset.asset = want; th.innerHTML = a ? thumbHTML(a) : ({ player: '1', clubA: 'A', clubB: 'B' })[k]; paintThumbs(th); }
+      el.querySelector('.slot-name').textContent = a ? `${a.name} · ${a.w} × ${a.h}` : 'Not chosen';
+      const sel = el.querySelector('[data-lib]');
+      const opts = `<option value="">or use uploaded…</option>` + all.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+      if (sel._o !== opts) { sel.innerHTML = opts; sel._o = opts; }
+      sel.value = '';
+      sel.disabled = !all.length;
+    });
+    const ta = $('#tnHeadline');
+    if (document.activeElement !== ta && ta.value !== t.headline) ta.value = t.headline;
+    $('#tnPreset').value = HEADLINE_PRESETS.includes(t.preset) ? t.preset : 'CUSTOM';
+    $('#tnUnderline').checked = !!t.underline; $('#tnCaps').checked = t.caps !== false;
+    $('#tnHeadColor').value = t.headColor || 'auto'; $('#tnArrowColor').value = t.arrowColor || '#D28149'; $('#tnOverlay').value = t.overlay || 'subtle';
+    $('#btnSwap').disabled = !t.clubA && !t.clubB;
+    $('#btnResetLayout').disabled = !Transfer.hasDesign();
+    $('#btnGenerate').textContent = Transfer.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
+  },
+  syncFooterWarn() {
+    const over = Actions.footerOverlaps();
+    $('#footerWarn').hidden = !over.length;
+    if (over.length) {
+      const names = over.map(l => `“${esc(l.name)}”`).join(', ');
+      const noun = over.every(Layer.isImage) ? 'image' : 'element';
+      $('#footerWarnText').innerHTML = `⚠ ${over.length === 1 ? `An ${noun} extends` : `${over.length} ${noun}s extend`} under the footer: ${names}. The footer will cover that part in the export.`;
+    }
+    const l = sel();
+    if (l) $('#btnFitSafe').disabled = !over.includes(l);
+  },
+  syncPresets() {
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === state.preset));
+  },
+  syncAssets() {
+    const hist = History.referencedAssetIds();
+    const slots = Transfer.slotIds();
+    const usage = a => (state.layers.some(l => l.assetId === a.id) || slots.includes(a.id)) ? 'design' : hist.has(a.id) ? 'history' : 'unused';
+    const badge = { design: '<span class="badge use">IN DESIGN</span>', history: '<span class="badge hist">IN UNDO HISTORY</span>', unused: '<span class="badge free">UNUSED</span>' };
+    const all = Assets.all(), unused = all.filter(a => usage(a) === 'unused');
+    $('#btnPurge').disabled = !unused.length;
+    $('#btnClearHistory').disabled = !History.canUndo() && !History.canRedo();
+    const mb = all.reduce((s, a) => s + a.bytes, 0);
+    $('#memInfo').textContent = all.length ? `${all.length} original${all.length > 1 ? 's' : ''} · ${fmtBytes(mb)} in memory${unused.length ? ` · ${unused.length} unused` : ''}` : '';
+    const html = all.map(a => `
+      <div class="asset">
+        ${thumbHTML(a)}
+        <div class="meta">
+          <div class="name" title="${esc(a.name)}">${esc(a.name)}</div>
+          <div class="muted">${a.w} × ${a.h} · ${fmtBytes(a.bytes)}${badge[usage(a)]}</div>
+          <div class="row"><button class="sm" data-act="add" data-id="${a.id}">Add to canvas</button><button class="sm" data-act="orig" data-id="${a.id}" title="Download the untouched original file">Original ↓</button></div>
+        </div>
+      </div>`).join('');
+    if (this._assetsHtml !== html) { $('#assets').innerHTML = html; this._assetsHtml = html; paintThumbs($('#assets')); }
+  },
+  syncLayers() {
+    const rows = [...state.layers].reverse().map((l, ri) => {
+      const a = Layer.isImage(l) && Assets.get(l.assetId), i = state.layers.length - 1 - ri;
+      const tile = t => `<div style="width:34px;height:34px;border-radius:5px;background:#F1F2F6;display:flex;align-items:center;justify-content:center;color:${BRAND.navy};font-weight:900;font-size:15px">${t}</div>`;
+      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : tile('?');
+      return `<div class="layer ${l.id === state.selectedId ? 'sel' : ''} ${l.visible ? '' : 'hidden'}" data-layer="${l.id}">
+        ${thumb}
+        <div class="lname" title="${esc(l.name)}">${esc(l.name)}</div>
+        <div class="row" style="gap:3px;flex-wrap:nowrap">
+          <button class="sm" data-act="up" ${i === state.layers.length - 1 ? 'disabled' : ''} title="Bring forward">▲</button>
+          <button class="sm" data-act="down" ${i === 0 ? 'disabled' : ''} title="Send backward">▼</button>
+          <button class="sm" data-act="vis" title="Show / hide">${l.visible ? 'Hide' : 'Show'}</button>
+        </div></div>`;
+    });
+    rows.push(`<div class="layer footer-layer"><div style="width:34px;height:34px;border-radius:5px;background:${BRAND.navy};display:flex;align-items:center;justify-content:center;color:${BRAND.gold};font-weight:900;font-size:11px">FT</div><div class="lname">Brand footer</div><span class="lock">LOCKED · TOP</span></div>`);
+    rows.push(`<div class="layer footer-layer"><div style="width:34px;height:34px;border-radius:5px;background:#fff;border:1px solid var(--line)"></div><div class="lname">Background #FFFFFF</div><span class="lock">LOCKED</span></div>`);
+    $('#layers').innerHTML = rows.join('');
+    paintThumbs($('#layers'));
+  },
+  syncProps(live) {
+    const l = sel();
+    $('#props').hidden = !l; $('#propsEmpty').hidden = !!l;
+    if (!l) return;
+    const kind = Layer.type(l), r = Layer.rect(l);
+    document.querySelectorAll('#props [data-kinds]').forEach(el => { el.hidden = !el.dataset.kinds.split(' ').includes(kind); });
+    if (!live) $('#propName').textContent = l.name;
+    const setIf = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v; };
+    setIf('#inX', Math.round(l.x)); setIf('#inY', Math.round(l.y));
+    const info = $('#propInfo');
+    if (kind === 'text' || kind === 'arrow') setIf('#inColor', l.color || BRAND.navy);
+    if (kind === 'image') $('#inCover').checked = !!l.cover;
+    if (kind === 'shade') {
+      setIf('#inShadeOp', Math.round(l.opacity * 100)); setIf('#inShadeSize', Math.round(l.size * 100));
+      $('#outShadeOp').textContent = Math.round(l.opacity * 100) + '%'; $('#outShadeSize').textContent = Math.round(l.size * 100) + '%';
+      info.classList.remove('warn'); info.innerHTML = 'A soft dark fade drawn over the photo for text contrast. The photo itself is not changed.'; return;
+    }
+    if (kind === 'text') {
+      const p = preset(), L = TextLayout.get(l, p.w, p.h);
+      setIf('#inText', l.text); setIf('#inFont', Math.round(l.fontSize)); setIf('#inTrack', Math.round(l.tracking * 100)); setIf('#inLead', Math.round(l.lineHeight * 100));
+      $('#outFont').textContent = Math.round(l.fontSize) + 'px';
+      $('#outTrack').textContent = (l.tracking * 100).toFixed(0);
+      $('#outLead').textContent = l.lineHeight.toFixed(2);
+      $('#inUnderline').checked = !!l.underline; $('#inCaps').checked = l.caps !== false;
+      info.classList.toggle('warn', L.shrunk);
+      info.innerHTML = `Text is stored exactly as typed.<br>Drawn at ${L.fs.toFixed(0)} px on ${L.lines.length} line${L.lines.length > 1 ? 's' : ''}` +
+        (L.shrunk ? `<br><b>Reduced from ${Math.round(l.fontSize)} px to stay inside the safe margins.</b>` : '');
+      return;
+    }
+    const sc = $('#inScale');
+    sc.min = (Math.ceil(Layer.minScale(l) * 1000) / 10).toFixed(1);
+    sc.max = String(Layer.maxScale(l) * 100);
+    setIf('#inScale', (l.scale * 100).toFixed(1));
+    const pct = l.scale * 100;
+    $('#outScale').textContent = (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + '%';
+    if (kind === 'arrow') {
+      info.classList.toggle('warn', Actions.footerOverlaps().includes(l));
+      info.innerHTML = `Vector arrow · ${Math.round(r.w)} × ${Math.round(r.h)} px · navy #101049` + (Actions.footerOverlaps().includes(l) ? `<br><b>Part of this element sits under the footer.</b>` : '');
+      return;
+    }
+    const a = Assets.get(l.assetId);
+    for (const s of ['l', 'r', 't', 'b']) {
+      const dim = s === 'l' || s === 'r' ? a.w : a.h;
+      const pct = l.crop[s] / dim * 100;
+      setIf('#crop' + s.toUpperCase(), pct.toFixed(1));
+      $('#outCrop' + s.toUpperCase()).textContent = pct.toFixed(0) + '%';
+    }
+    const cropped = l.crop.l || l.crop.r || l.crop.t || l.crop.b;
+    info.classList.toggle('warn', l.scale > 1.001);
+    info.innerHTML = `Original: ${a.w} × ${a.h} px (unchanged)<br>On canvas: ${Math.round(r.w)} × ${Math.round(r.h)} px at ${Math.round(l.scale * 100)}%` +
+      (cropped ? `<br>Showing ${Layer.srcW(l)} × ${Layer.srcH(l)} px region (crop is reversible)` : '') +
+      (l.scale > 1.001 ? `<br><b>Enlarged beyond original resolution — may look soft.</b>` : '') +
+      (Actions.footerOverlaps().includes(l) ? `<br><b>Part of this image sits under the footer.</b>` : '');
+    if (Actions.footerOverlaps().includes(l)) info.classList.add('warn');
+  },
+  status() {
+    const p = preset();
+    $('#statusbar').innerHTML = `<span>Canvas <b>${p.w} × ${p.h}</b></span><span>Preview <b>${Math.round((Stage.displayScale || 1) * 100)}%</b></span><span>Layers <b>${state.layers.length}</b></span><span>Module <b>${esc(MODULES.find(m => m.id === state.module)?.name || '')}</b></span><span>Background <b>#FFFFFF</b></span><span>Offline <b>✓</b></span>`;
+  },
+  toast(msg, ms) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(this._t); this._t = setTimeout(() => t.classList.remove('show'), ms || Math.max(2600, Math.min(9000, msg.length * 55)));
+  },
+  useSheet() { return Env.iOS || Env.standalone || Env.embedded; },
+  async runDiag() {
+    $('#diagList').innerHTML = '<li>Running…</li>';
+    const caps = await ImageLoader.probe();
+    const yes = v => v ? '<span class="ok">✓ works</span>' : '<span class="bad">✗ blocked</span>';
+    const canShare = canShareFiles();
+    const dlAttr = 'download' in document.createElement('a');
+    const imgOk = caps.blob || caps.data || caps.bitmap;
+    const rows = [
+      ['App version', APP.version],
+      ['Running in', esc(Env.name)],
+      ['Home Screen app', Env.standalone ? '<span class="ok">✓ yes</span>' : '<span class="mid">no</span>'],
+      ['Works offline', (() => { try { return !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch { return false; } })() ? '<span class="ok">✓ cached</span>' : '<span class="mid">not installed</span>'],
+      ['Autosave on this device', AutoSave.db ? '<span class="ok">✓ on</span>' : '<span class="mid">unavailable here</span>'],
+      ['Image method 1 · blob URL', yes(caps.blob)],
+      ['Image method 2 · data URL', yes(caps.data)],
+      ['Image method 3 · ImageBitmap', yes(caps.bitmap)],
+      ['Image uploads overall', imgOk ? '<span class="ok">✓ will work</span>' : '<span class="bad">✗ blocked here</span>'],
+      ['Last image loaded via', `<span id="diagLast">${ImageLoader.lastMethod ? esc(ImageLoader.lastMethod) : '—'}</span>`],
+      ['File downloads', dlAttr ? (Env.embedded ? '<span class="mid">may be blocked here</span>' : '<span class="ok">✓ supported</span>') : '<span class="bad">✗ not supported</span>'],
+      ['Share sheet (Save to Photos/Files)', canShare ? '<span class="ok">✓ available</span>' : '<span class="mid">not available</span>'],
+      ['Security-policy blocks seen', String(ImageLoader.violations.length)],
+    ];
+    $('#diagList').innerHTML = rows.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('');
+    $('#diagReport').value = [`ALL ABOUT SPL STUDIO ${APP.version} — device check ${new Date().toISOString()}`,
+      `UA: ${navigator.userAgent}`, `Env: ${Env.name} · embedded=${Env.embedded}`,
+      `blob=${caps.blob} data=${caps.data} bitmap=${caps.bitmap} lastMethod=${ImageLoader.lastMethod}`,
+      `download=${dlAttr} share=${canShare}`, `violations=${JSON.stringify(ImageLoader.violations.slice(-5))}`].join('\n');
+    const bar = $('#envbar');
+    if (!imgOk) { bar.hidden = false; $('#envText').textContent = '⚠ This viewer blocks images. Install SPL Studio on your Home Screen to use it.'; }
+    else if (Env.standalone) bar.hidden = true;
+    else if (Env.embedded) { bar.hidden = false; $('#envText').textContent = canShare
+      ? `In-app viewer: Share works here, but for reliable saving to Photos install SPL Studio on your Home Screen (free, one time).`
+      : `In-app viewer: this viewer can't open the iOS share sheet, so saving to Photos is limited here. Install SPL Studio on your Home Screen (free, one time).`; }
+    else if (Env.iOS) { bar.hidden = false; $('#envText').textContent = 'Tip: tap Share › Add to Home Screen once — then SPL Studio opens like an app, without Safari.'; }
+    else bar.hidden = true;
+    return caps;
+  },
+};
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+ImageLoader.init();
+Fonts.load().then(ok => { if (ok) { TextLayout.cache.clear(); UI.refresh(); } });
+PWA.init();
+UI.init();
+Stage.init();
+History.commit();     // initial (empty) state
+Saved.mark();         // empty start counts as "saved"
+UI.refresh();
+UI.runDiag();         // self-test image loading on this device
+AutoSave.init().then(ok => ok && AutoSave.restore()).catch(() => {}).then(() => UI.runDiag());
+
+// Read-only hook for automated QC tests and future module development.
+window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
+})();
+</script>
+</body>
+</html>
