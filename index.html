@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.5.3</title>
+<title>ALL ABOUT SPL STUDIO · v0.6</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.5.3</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.6</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -350,6 +350,35 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
       </details>
     </section>
 
+    <section class="panel" id="heatPanel" data-tab="create" hidden>
+      <h2>Rating &amp; Heat Map</h2>
+      <div class="rslot" data-hslot="player">
+        <div class="slot-thumb">1</div>
+        <div class="slot-meta"><b>Picture 1 · Player photograph</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>      <div class="rslot" data-hslot="ratingShot">
+        <div class="slot-thumb">2</div>
+        <div class="slot-meta"><b>Picture 2 · Rating screenshot</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>      <div class="rslot" data-hslot="heatShot">
+        <div class="slot-thumb">3</div>
+        <div class="slot-meta"><b>Picture 3 · Heat map</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <div class="info" id="hmStatus" style="margin-top:4px">Upload the three pictures, then tap Generate Design. Nothing needs typing.</div>
+      <button class="primary btn-gen" id="btnHmGenerate">Generate Design</button>
+      <button class="sm" id="btnHmReset" style="width:100%">Reset Layout</button>
+      <details style="margin-top:10px"><summary style="font-weight:700;color:var(--navy);cursor:pointer">Optional adjustments</summary>
+      <label class="field" style="margin-top:6px">Panel side
+        <select id="hmSide"><option value="auto">Auto (opposite the player)</option><option value="right">Right (player on the left)</option><option value="left">Left (player on the right)</option></select>
+      </label>
+      <p class="tn-note">Select the circle in Edit for size and content options. The heat map is used exactly as uploaded (only plain outer margins are trimmed).</p>
+      </details>
+    </section>
+
     <section class="panel" data-tab="create">
       <h2>Upload images</h2>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload images">
@@ -416,7 +445,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
           </div>
         </div>
         <label class="field" data-kinds="text arrow" style="margin-top:8px">Colour<select id="inColor"></select></label>
-        <div data-kinds="medal">
+        <div data-kinds="medal hmedal">
           <div class="sub">Rating circle (Picture 2)</div>
           <div class="slider"><span>Size</span><input type="range" id="inMdSize" min="120" max="1100" step="1"><output id="outMdSize"></output></div>
           <div class="slider"><span>Content</span><input type="range" id="inMdZoom" min="60" max="130" step="1"><output id="outMdZoom"></output></div>
@@ -425,7 +454,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
           <div class="sub">Statistics panel (Picture 3)</div>
           <div class="slider"><span>Width</span><input type="range" id="inCdSize" min="200" max="1900" step="1"><output id="outCdSize"></output></div>
         </div>
-        <div data-kinds="medal card">
+        <div data-kinds="medal card hmedal">
           <label class="check" style="margin-top:4px"><input type="checkbox" id="inShotBg"> Blend screenshot background into the panel</label>
           <div class="slider"><span>Tolerance</span><input type="range" id="inShotTol" min="6" max="120" step="1"><output id="outShotTol"></output></div>
         </div>
@@ -592,7 +621,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.5.3' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.6' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -611,7 +640,7 @@ const MODULES = [
   { id: 'transfer',    name: 'Transfer News',           implemented: true, tag: 'PHASE 2' },
   { id: 'rating-info', name: 'Rating & Player Info',    implemented: true, tag: 'PHASE 3' },
   { id: 'three-match', name: 'Three-Match Performance', implemented: false },
-  { id: 'rating-heat', name: 'Rating & Heat Map',       implemented: false },
+  { id: 'rating-heat', name: 'Rating & Heat Map',       implemented: true, tag: 'PHASE 4' },
   { id: 'acl-elite',   name: 'ACL Elite Standings',     implemented: false },
 ];
 // Scale limits — the ONLY definition. Slider, handles, pinch, Fit/Fill,
@@ -801,6 +830,7 @@ const Assets = {
    ===================================================================== */
 const defaultTransfer = () => ({ player: null, clubA: null, clubB: null, preset: 'OFFICIAL', headline: 'OFFICIAL', underline: false, caps: true,
                                  headColor: 'auto', arrowColor: '#D28149', overlay: 'subtle', logoBg: true, headSpace: 'auto' });
+const defaultHeat = () => ({ player: null, ratingShot: null, heatShot: null, side: 'auto' });
 const defaultRating = () => ({ player: null, ratingShot: null, statsShot: null, statsData: null, value: '', color: null, label: 'RATING', name: '', info: '',
                                statsMode: 'typed', rows: [{ label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }], side: 'auto' });
 const state = {
@@ -812,6 +842,7 @@ const state = {
   footer: 'band',     // 'band' = white footer strip · 'integrated' = footer printed over the photo
   transfer: defaultTransfer(),   // Transfer News inputs (part of undo history + project)
   rating: defaultRating(),       // Rating & Player Info inputs
+  heat: defaultHeat(),           // Rating & Heat Map inputs
 };
 
 /* ---------------------------------------------------------------------
@@ -1248,7 +1279,58 @@ const Extract = {
       cx += (far[0] - cx) / (it + 1); cy += (far[1] - cy) / (it + 1);
     }
     let r = 1; for (const p of pts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cy));
-    e.circle = { cx, cy, r }; return e.circle;
+    e.circle = { cx, cy, r, pts: pts.filter((_, i) => i % 3 === 0) }; return e.circle;
+  },
+};
+/* Rating & Heat Map circle: rating screenshot content (as in Rating & Player Info) above the original heat map. */
+Kinds.hmedal = {
+  label: 'Rating & heat map circle',
+  cache: new Map(),
+  rect(l) { const D = 100 * l.scale; return { x: l.x, y: l.y, w: D, h: D }; },
+  get(l) { return l.scale; }, set(l, s2) { l.scale = s2; }, min() { return 1.2; }, max() { return 11; },
+  ok(l) { return !!Assets.get(l.assetId); },
+  geo(l) {
+    const a = Assets.get(l.assetId), h = l.heatId && Assets.get(l.heatId); if (!a) return null;
+    const opt = { on: l.bgOn !== false, tol: l.tol }, e = Extract.get(a, opt), fit = e && Extract.circle(a, opt); if (!fit) return null;
+    const eh = h ? Extract.get(h, { on: false }) : null, key = [a.id, h && h.id, opt.on, opt.tol, l.zoom].join('|');
+    let g = this.cache.get(key);
+    if (!g) {                                    // layout in a unit circle (D = 1); cached per inputs
+      const R = 0.465, pts = fit.pts.length ? fit.pts : [[fit.cx, fit.cy]], minY = Math.min(...pts.map(p => p[1])), maxY = Math.max(...pts.map(p => p[1]));
+      const hb = eh && eh.bbox, hw0 = h ? h.w - hb.l - hb.r : 0, hh0 = h ? h.h - hb.t - hb.b : 0, asp = h ? hh0 / hw0 : 0;
+      const fits = (k, top, bottom) => pts.every(p => Math.hypot((p[0] - fit.cx) * k, bottom - (maxY - p[1]) * k - 0.5) <= R * 0.99) && bottom - (maxY - minY) * k >= top;
+      const ratingK = bottom => { let lo = 0, hi = 1.2 / fit.r; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (fits(m, 0.5 - R, bottom)) lo = m; else hi = m; } return lo; };
+      if (!h) { const k = 0.9 / (2 * fit.r); g = { k, ox: 0.5 - fit.cx * k, oy: 0.5 - fit.cy * k }; }
+      else {
+        let best = null;
+        for (let f = 0.68; f >= 0.4; f -= 0.02) {        // heat map sits under the name and may overlap the lower ring (reference)
+          const w = f, ht = w * asp, yt = 0.985 - ht; if (yt < 0.42) continue;
+          const bottom = yt - 0.025, k = ratingK(bottom), score = Math.min(f / 0.6, (k * (maxY - minY)) / 0.5);
+          if (!best || score > best.score) best = { score, f, w, ht, yt, k, bottom };
+        }
+        if (!best) return null;
+        const k = best.k * clamp(+l.zoom || 1, 0.4, 1);
+        g = { k, ox: 0.5 - fit.cx * k, oy: best.bottom - maxY * k, hx: (1 - best.w) / 2, hy: best.yt, hw: best.w, hh: best.ht, src: [hb.l, hb.t, hw0, hh0] };
+      }
+      if (this.cache.size > 40) this.cache.clear(); this.cache.set(key, g);
+    }
+    return { a, e, h, eh, g };
+  },
+  draw(ctx, l) {
+    const G = Kinds.hmedal.geo(l), D = 100 * l.scale, x = l.x, y = l.y, cx = x + D / 2, cy = y + D / 2; if (!G) return;
+    const { a, e, h, eh, g } = G;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, D / 2, 0, Math.PI * 2); ctx.fillStyle = e && !e.removed ? e.fill : PANEL_FILL; ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, D / 2 - D * 0.012, 0, Math.PI * 2); ctx.clip(); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(e.canvas, x + g.ox * D, y + g.oy * D, a.w * g.k * D, a.h * g.k * D);
+    ctx.restore();
+    ctx.lineWidth = Math.max(2.5, D * 0.0075); ctx.strokeStyle = BRAND.gold;
+    ctx.beginPath(); ctx.arc(cx, cy, D / 2 - ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
+    if (h && g.src) {                            // original heat map pixels, uniform scale, on top of the ring
+      const hx = x + g.hx * D, hy = y + g.hy * D, hw = g.hw * D, hh = g.hh * D;
+      ctx.save(); roundRectPath(ctx, hx, hy, hw, hh, Math.min(hw, hh) * 0.03); ctx.clip(); ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(eh.canvas, g.src[0], g.src[1], g.src[2], g.src[3], hx, hy, hw, hh); ctx.restore();
+    }
+    ctx.restore();
   },
 };
 function roundRectPath(ctx, x, y, w, h, rad) { ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath(); }
@@ -1686,7 +1768,7 @@ const Saved = {
 };
 const History = {
   stack: [], index: -1,
-  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer, rating: state.rating }); },
+  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer, rating: state.rating, heat: state.heat }); },
   commit() {
     state.layers.forEach(Layer.constrain);   // text can never be committed outside the safe margins
     const snap = this.snapshot();
@@ -1702,7 +1784,7 @@ const History = {
     this.index = i;
     const s = JSON.parse(this.stack[i]);
     state.preset = s.preset; state.layers = s.layers; state.transfer = { ...defaultTransfer(), ...(s.transfer || {}) }; state.footer = s.footer || 'band';
-    state.rating = { ...defaultRating(), ...(s.rating || {}) };
+    state.rating = { ...defaultRating(), ...(s.rating || {}) }; state.heat = { ...defaultHeat(), ...(s.heat || {}) };
     if (!sel()) state.selectedId = null;
     Stage.fit(); UI.refresh();
     AutoSave.schedule();
@@ -2024,14 +2106,14 @@ const Actions = {
   },
   /* ---- Memory management ---- */
   assetUsage(id) {
-    if (state.layers.some(l => l.assetId === id) || [...Transfer.slotIds(), ...Rating.slotIds()].includes(id)) return 'design';
+    if (state.layers.some(l => l.assetId === id || l.heatId === id) || [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds()].includes(id)) return 'design';
     if (History.referencedAssetIds().has(id)) return 'history';
     return 'unused';
   },
   purgeUnused() {
     const keep = History.referencedAssetIds();
     state.layers.forEach(l => l.assetId && keep.add(l.assetId));
-    [...Transfer.slotIds(), ...Rating.slotIds()].forEach(id => keep.add(id));
+    [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds()].forEach(id => keep.add(id));
     let n = 0;
     for (const a of Assets.all()) if (!keep.has(a.id) && Assets.release(a.id)) n++;
     UI.refresh();
@@ -2058,7 +2140,7 @@ const Actions = {
         savedAt: new Date().toISOString(),
         canvas: { preset: state.preset, width: p.w, height: p.h }, exportScale: state.exportScale,
         layers: JSON.parse(JSON.stringify(state.layers)), assets,
-        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)) },
+        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)) },
         footer: state.footer,
       };
       const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
@@ -2111,7 +2193,7 @@ const Actions = {
         logoBg: t.logoBg !== false, headSpace: (t.headSpace === 'auto' || t.headSpace == null) ? 'auto' : clamp(+t.headSpace || 0, 0, 0.6) };
       state.footer = proj.footer === 'integrated' ? 'integrated' : 'band';
       if (!proj.modules) { state.transfer.preset = 'OFFICIAL'; state.transfer.headline = 'OFFICIAL'; }
-      state.rating = Rating.sanitize(proj.modules?.rating, okId);
+      state.rating = Rating.sanitize(proj.modules?.rating, okId); state.heat = HeatMap.sanitize(proj.modules?.heat, okId);
       if (MODULES.some(m => m.id === proj.modules?.active && m.implemented)) state.module = proj.modules.active;
       state.selectedId = null; TextLayout.cache.clear();
       Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
@@ -2276,6 +2358,12 @@ function sanitizeLayer(l) {
     n.scale = Layer.clampScale(n, +l.scale);
     return n;
   }
+  if (type === 'hmedal') {
+    if (!Assets.get(l.assetId)) return null;
+    const n = { ...base, type, assetId: l.assetId, heatId: Assets.get(l.heatId) ? l.heatId : null, name: base.name || 'Rating & heat map circle',
+      bgOn: l.bgOn !== false, tol: clamp(+l.tol || 40, 4, 160), zoom: clamp(+l.zoom || 1, 0.4, 1.6), scale: 1 };
+    n.scale = Layer.clampScale(n, +l.scale); return n;
+  }
   if (type === 'medal' || type === 'card') {
     if (!Assets.get(l.assetId)) return null;
     const n = { ...base, type, assetId: l.assetId, name: base.name || (type === 'medal' ? 'Rating circle' : 'Statistics panel'),
@@ -2421,9 +2509,9 @@ const AutoSave = {
   schedule() { if (!this.db || this.restoring) return; clearTimeout(this.t); this.t = setTimeout(() => this.save(), 1200); },
   async save() {
     if (!this.db) return false;
-    const used = new Set([...state.layers.map(l => l.assetId).filter(Boolean), ...Transfer.slotIds(), ...Rating.slotIds()]);
+    const used = new Set([...state.layers.flatMap(l => [l.assetId, l.heatId]).filter(Boolean), ...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds()]);
     const rec = { v: 1, savedAt: Date.now(), preset: state.preset, footer: state.footer, module: state.module, exportScale: state.exportScale,
-      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)),
+      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)),
       assets: Assets.all().filter(a => used.has(a.id)).map(a => ({ id: a.id, name: a.name, type: a.type, lastModified: a.file.lastModified, blob: a.file })) };
     try { await this.req('readwrite', st => st.put(rec, 'current')); this.lastSavedAt = rec.savedAt; return true; }
     catch (e) { console.warn('[autosave]', e && e.message); return false; }
@@ -2445,7 +2533,7 @@ const AutoSave = {
       state.layers = (rec.layers || []).map(sanitizeLayer).filter(Boolean);
       const t = rec.transfer || {}, okId = id => (id && Assets.get(id)) ? id : null;
       state.transfer = { ...defaultTransfer(), ...t, player: okId(t.player), clubA: okId(t.clubA), clubB: okId(t.clubB) };
-      state.rating = Rating.sanitize(rec.rating, okId);
+      state.rating = Rating.sanitize(rec.rating, okId); state.heat = HeatMap.sanitize(rec.heat, okId);
       TextLayout.cache.clear(); Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
       UI.toast('Your last design was restored.');
       return true;
@@ -2616,7 +2704,7 @@ const Transfer = {
       ? { tracking: old.headline.tracking, lineHeight: old.headline.lineHeight, underline: old.headline.underline, caps: old.headline.caps,
           ...(old.headline.color ? { color: old.headline.color } : {}) } : {};
     const plan = this.plan(p.w, p.h, t, style);
-    const keep = state.layers.filter(l => !/^(tn|rt)-/.test(typeof l.role === 'string' ? l.role : ''));
+    const keep = state.layers.filter(l => !/^(tn|rt|hm)-/.test(typeof l.role === 'string' ? l.role : ''));
     const add = [];
     for (const k of ['player', 'shadeLeft', 'shadeTop', 'shadeBottom', 'arrow', 'clubA', 'clubB', 'headline']) {
       const l = plan[k]; if (!l) continue;
@@ -2751,6 +2839,55 @@ const Transfer = {
    name, info line and statistics beneath it · footer printed over the photo.
    Every number comes from the user's typing; screenshots are references.
    ===================================================================== */
+const HROLE = Object.freeze({ player: 'hm-player', shadeSide: 'hm-shadeSide', shadeBottom: 'hm-shadeBottom', medal: 'hm-medal' });
+const HSLOT_LABEL = { player: 'Player photograph', ratingShot: 'Rating screenshot', heatShot: 'Heat map' };
+const HeatMap = {
+  layer(role) { return state.layers.find(l => l.role === role) || null; },
+  hasDesign() { return state.layers.some(l => typeof l.role === 'string' && l.role.startsWith('hm-')); },
+  slotIds() { const h = state.heat || {}; return [h.player, h.ratingShot, h.heatShot].filter(Boolean); },
+  sanitize(h, okId) { h = h || {}; return { player: okId(h.player), ratingShot: okId(h.ratingShot), heatShot: okId(h.heatShot), side: ['left', 'right'].includes(h.side) ? h.side : 'auto' }; },
+  plan(W, H) {                                   // same composition engine as Rating & Player Info (circle only)
+    const h = state.heat, saved = state.rating; let p;
+    state.rating = { ...defaultRating(), player: h.player, ratingShot: h.ratingShot, side: h.side };
+    try { p = Rating.plan(W, H); } finally { state.rating = saved; }
+    const out = { side: p.side, clear: p.clear };
+    for (const k of ['player', 'shadeSide', 'shadeBottom']) if (p[k]) out[k] = { ...p[k], role: HROLE[k] };
+    if (p.medal) {
+      const md = { ...p.medal, type: 'hmedal', role: HROLE.medal, heatId: h.heatShot || null, name: 'Rating & heat map circle' };
+      md.scale = Layer.clampScale(md, md.scale); out.medal = md;
+    }
+    return out;
+  },
+  compose() {
+    const p = preset(), old = {}; for (const [k, role] of Object.entries(HROLE)) old[k] = this.layer(role);
+    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
+    for (const k of ['player', 'shadeSide', 'shadeBottom', 'medal']) { const l = plan[k]; if (!l) continue;
+      if (old[k]) { l.id = old[k].id; if (k === 'medal' && old[k].type === 'hmedal') { l.bgOn = old[k].bgOn; l.tol = old[k].tol; l.zoom = old[k].zoom; } }
+      add.push(l); }
+    state.layers = [...keep, ...add]; state.footer = 'integrated'; TextLayout.cache.clear(); return plan;
+  },
+  report() {
+    const h = state.heat, out = [], a = h.ratingShot && Assets.get(h.ratingShot), m = h.heatShot && Assets.get(h.heatShot);
+    if (!a) out.push('Picture 2: not added'); else { const e = Extract.get(a, { on: true, tol: 40 }); out.push(!e ? 'Picture 2: too large to process' : e.removed ? 'Picture 2: background blended into the circle ✓' : e.light ? 'Picture 2: light screenshot — its own background is kept' : 'Picture 2: busy background — kept as is'); }
+    out.push(m ? 'Picture 3: heat map used exactly as uploaded ✓' : 'Picture 3: not added');
+    return out;
+  },
+  generate() {
+    const h = state.heat;
+    if (!h.player) { UI.toast('Add the player photograph (Picture 1) first.'); return false; }
+    const plan = this.compose(); state.selectedId = null; History.commit();
+    const notes = []; if (!h.ratingShot) notes.push('Picture 2 missing'); if (!h.heatShot) notes.push('Picture 3 missing');
+    if (plan.clear === false) notes.push('little room beside the player — check the face is clear');
+    UI.toast(notes.length ? 'Design generated — ' + notes.join('; ') + '.' : 'Design generated — ready to Save to Photos.', 6000);
+    return true;
+  },
+  resetLayout() { if (!this.hasDesign()) { UI.toast('Generate a design first.'); return; } this.compose(); state.selectedId = null; History.commit(); UI.toast('Automatic layout restored.'); },
+  setSlot(k, id) { if (!Assets.get(id)) return; state.heat[k] = id; if (this.hasDesign()) this.compose(); History.commit(); },
+  async upload(k, file) {
+    try { const a = await Assets.add(file); this.setSlot(k, a.id); UI.toast(`${HSLOT_LABEL[k]} added — original preserved.`); return a; }
+    catch (err) { UI.toast(err.message); return null; }
+  },
+};
 const RROLE = Object.freeze({ player: 'rt-player', shadeSide: 'rt-shadeSide', shadeBottom: 'rt-shadeBottom', medal: 'rt-medal', card: 'rt-card',
                               rating: 'rt-rating', name: 'rt-name', info: 'rt-info', stats: 'rt-stats', shot: 'rt-statsShot' });
 const RSLOT_LABEL = { player: 'Player photograph', ratingShot: 'Rating screenshot', statsShot: 'Info & stats screenshot' };
@@ -2849,7 +2986,7 @@ const Rating = {
     const p = preset(), old = {};
     for (const [k, role] of Object.entries(RROLE)) old[k] = this.layer(role);
     const plan = this.plan(p.w, p.h);
-    const keep = state.layers.filter(l => !/^(tn|rt)-/.test(typeof l.role === 'string' ? l.role : ''));
+    const keep = state.layers.filter(l => !/^(tn|rt|hm)-/.test(typeof l.role === 'string' ? l.role : ''));
     const add = [];
     for (const k of ['player', 'shadeSide', 'shadeBottom', 'card', 'medal']) {
       const l = plan[k]; if (!l) continue;
@@ -2960,8 +3097,21 @@ const UI = {
     });
 
     // Transfer News panel
+    // Rating & Heat Map panel
+    document.querySelectorAll('[data-hslot]').forEach(el => {
+      const k = el.dataset.hslot, input = el.querySelector('input[type=file]');
+      el.querySelector('[data-pick]').onclick = () => input.click();
+      input.addEventListener('change', async () => { if (input.files[0]) await HeatMap.upload(k, input.files[0]); input.value = ''; });
+      el.querySelector('[data-lib]').addEventListener('change', e => { if (e.target.value) HeatMap.setSlot(k, e.target.value); });
+      el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('over'); });
+      el.addEventListener('dragleave', () => el.classList.remove('over'));
+      el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) HeatMap.upload(k, f); });
+    });
+    $('#hmSide').onchange = e => { state.heat.side = e.target.value; if (HeatMap.hasDesign()) HeatMap.compose(); History.commit(); };
+    $('#btnHmGenerate').onclick = async () => { await Fonts.ready; HeatMap.generate(); };
+    $('#btnHmReset').onclick = () => HeatMap.resetLayout();
     // Rating & Player Info panel (three pictures → Generate; no typing)
-    document.querySelectorAll('.rslot').forEach(el => {
+    document.querySelectorAll('[data-rslot]').forEach(el => {
       const k = el.dataset.rslot, input = el.querySelector('input[type=file]');
       el.querySelector('[data-pick]').onclick = () => input.click();
       input.addEventListener('change', async () => { if (input.files[0]) await Rating.upload(k, input.files[0]); input.value = ''; });
@@ -2978,13 +3128,13 @@ const UI = {
       $(id).addEventListener('change', () => History.commit());
     }
     // circle / stats panel controls (Edit tab)
-    const shot = (id, fn) => { $(id).addEventListener('input', e => { const l = sel(); if (!l || !['medal', 'card'].includes(l.type)) return; fn(l, +e.target.value); Stage.draw(); UI.syncProps(true); });
+    const shot = (id, fn) => { $(id).addEventListener('input', e => { const l = sel(); if (!l || !['medal', 'card', 'hmedal'].includes(l.type)) return; fn(l, +e.target.value); Stage.draw(); UI.syncProps(true); });
                                $(id).addEventListener('change', () => History.commit()); };
-    shot('#inMdSize', (l, v) => { if (l.type === 'medal') Layer.setScaleAroundCenter(l, v / 100); });
-    shot('#inMdZoom', (l, v) => { if (l.type === 'medal') l.zoom = v / 100; });
+    shot('#inMdSize', (l, v) => { if (l.type === 'medal' || l.type === 'hmedal') Layer.setScaleAroundCenter(l, v / 100); });
+    shot('#inMdZoom', (l, v) => { if (l.type === 'medal' || l.type === 'hmedal') l.zoom = v / 100; });
     shot('#inCdSize', (l, v) => { if (l.type === 'card') { const cx = l.x + Layer.rect(l).w / 2; l.scale = Layer.clampScale(l, v / 100); l.x = cx - Layer.rect(l).w / 2; } });
     shot('#inShotTol', (l, v) => { l.tol = v; });
-    $('#inShotBg').onchange = e => { const l = sel(); if (l && ['medal', 'card'].includes(l.type)) { l.bgOn = e.target.checked; History.commit(); } };
+    $('#inShotBg').onchange = e => { const l = sel(); if (l && ['medal', 'card', 'hmedal'].includes(l.type)) { l.bgOn = e.target.checked; History.commit(); } };
     // rating / stats element controls (Edit tab)
     const rsl = (id, key, f, kind) => {
       $(id).addEventListener('input', e => { const l = sel(); if (!l || l.type !== kind) return;
@@ -3204,11 +3354,12 @@ const UI = {
     $('#btnRedo').disabled = !History.canRedo();
     $('#emptyHint').style.display = state.layers.length ? 'none' : 'flex';
     $('#emptyHint').textContent = state.module === 'transfer' ? 'ADD THE PLAYER PHOTO + BOTH CLUB LOGOS, THEN TAP GENERATE DESIGN'
-      : state.module === 'rating-info' ? 'ADD THE THREE PICTURES, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
+      : state.module === 'rating-info' || state.module === 'rating-heat' ? 'ADD THE THREE PICTURES, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
     document.querySelectorAll('.module').forEach(b => b.classList.toggle('active', b.dataset.module === state.module));
     $('#transferPanel').hidden = state.module !== 'transfer';
     $('#ratingPanel').hidden = state.module !== 'rating-info';
-    this.syncRating();
+    $('#heatPanel').hidden = state.module !== 'rating-heat';
+    this.syncRating(); this.syncHeat();
     this.syncTransfer();
     this.syncFooterWarn();
     const dirty = Saved.dirty();
@@ -3242,9 +3393,25 @@ const UI = {
     $('#btnResetLayout').disabled = !Transfer.hasDesign();
     $('#btnGenerate').textContent = Transfer.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
   },
+  syncHeat() {
+    const h = state.heat, all = Assets.all();
+    document.querySelectorAll('[data-hslot]').forEach(el => {
+      const k = el.dataset.hslot, a = h[k] && Assets.get(h[k]);
+      el.classList.toggle('filled', !!a);
+      const th = el.querySelector('.slot-thumb'), want = a ? a.id : '';
+      if (th.dataset.asset !== want) { th.dataset.asset = want; th.innerHTML = a ? thumbHTML(a) : ({ player: '1', ratingShot: '2', heatShot: '3' })[k]; paintThumbs(th); }
+      el.querySelector('.slot-name').textContent = a ? `${a.name} · ${a.w} × ${a.h}` : 'Not chosen';
+      const sl = el.querySelector('[data-lib]'), opts = `<option value="">or use uploaded…</option>` + all.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+      if (sl._o !== opts) { sl.innerHTML = opts; sl._o = opts; } sl.value = ''; sl.disabled = !all.length;
+    });
+    $('#hmSide').value = h.side; $('#btnHmReset').disabled = !HeatMap.hasDesign();
+    $('#btnHmGenerate').textContent = HeatMap.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
+    const st = (h.ratingShot || h.heatShot) ? HeatMap.report().join(' · ') : 'Upload the three pictures, then tap Generate Design. Nothing needs typing.';
+    if ($('#hmStatus').textContent !== st) $('#hmStatus').textContent = st;
+  },
   syncRating() {
     const r = state.rating, all = Assets.all();
-    document.querySelectorAll('.rslot').forEach(el => {
+    document.querySelectorAll('[data-rslot]').forEach(el => {
       const k = el.dataset.rslot, a = r[k] && Assets.get(r[k]);
       el.classList.toggle('filled', !!a);
       const th = el.querySelector('.slot-thumb'), want = a ? a.id : '';
@@ -3290,7 +3457,7 @@ const UI = {
   },
   syncAssets() {
     const hist = History.referencedAssetIds();
-    const slots = [...Transfer.slotIds(), ...Rating.slotIds()];
+    const slots = [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds()];
     const usage = a => (state.layers.some(l => l.assetId === a.id) || slots.includes(a.id)) ? 'design' : hist.has(a.id) ? 'history' : 'unused';
     const badge = { design: '<span class="badge use">IN DESIGN</span>', history: '<span class="badge hist">IN UNDO HISTORY</span>', unused: '<span class="badge free">UNUSED</span>' };
     const all = Assets.all(), unused = all.filter(a => usage(a) === 'unused');
@@ -3313,7 +3480,7 @@ const UI = {
     const rows = [...state.layers].reverse().map((l, ri) => {
       const a = Layer.isImage(l) && Assets.get(l.assetId), i = state.layers.length - 1 - ri;
       const tile = t => `<div style="width:34px;height:34px;border-radius:5px;background:#F1F2F6;display:flex;align-items:center;justify-content:center;color:${BRAND.navy};font-weight:900;font-size:15px">${t}</div>`;
-      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : (l.type === 'medal' || l.type === 'card') && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : tile('?');
+      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : (l.type === 'medal' || l.type === 'card' || l.type === 'hmedal') && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : tile('?');
       return `<div class="layer ${l.id === state.selectedId ? 'sel' : ''} ${l.visible ? '' : 'hidden'}" data-layer="${l.id}">
         ${thumb}
         <div class="lname" title="${esc(l.name)}">${esc(l.name)}</div>
@@ -3345,8 +3512,8 @@ const UI = {
       setIf('#inBgTol', (l.bg && l.bg.tol) || BgRemove.DEFAULT.tol); setIf('#inBgSoft', (l.bg && l.bg.soft != null) ? l.bg.soft : BgRemove.DEFAULT.soft);
       $('#outBgTol').textContent = String((l.bg && l.bg.tol) || BgRemove.DEFAULT.tol); $('#outBgSoft').textContent = String((l.bg && l.bg.soft != null) ? l.bg.soft : BgRemove.DEFAULT.soft);
     }
-    if (kind === 'medal' || kind === 'card') {
-      if (kind === 'medal') { setIf('#inMdSize', Math.round(l.scale * 100)); $('#outMdSize').textContent = Math.round(l.scale * 100) + ' px';
+    if (kind === 'medal' || kind === 'card' || kind === 'hmedal') {
+      if (kind === 'medal' || kind === 'hmedal') { setIf('#inMdSize', Math.round(l.scale * 100)); $('#outMdSize').textContent = Math.round(l.scale * 100) + ' px';
         setIf('#inMdZoom', Math.round((l.zoom || 1) * 100)); $('#outMdZoom').textContent = Math.round((l.zoom || 1) * 100) + '%'; }
       if (kind === 'card') { setIf('#inCdSize', Math.round(l.scale * 100)); $('#outCdSize').textContent = Math.round(l.scale * 100) + ' px'; }
       $('#inShotBg').checked = l.bgOn !== false; setIf('#inShotTol', l.tol || 40); $('#outShotTol').textContent = String(l.tol || 40);
@@ -3475,7 +3642,7 @@ UI.runDiag();         // self-test image loading on this device
 AutoSave.init().then(ok => ok && AutoSave.restore()).catch(() => {}).then(() => UI.runDiag());
 
 // Read-only hook for automated QC tests and future module development.
-window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, StatsOCR, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
+window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, StatsOCR, HeatMap, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
 })();
 </script>
 </body>
