@@ -1,7 +1,8 @@
 /* ALL ABOUT SPL STUDIO — offline cache. Only caches the app's own files.
    It never sends or receives any image data: photos stay on the iPhone. */
-const VERSION = 'aaspl-studio-v0.5.2';
-const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const VERSION = 'aaspl-studio-v0.5.3';
+const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
+  './ocr/tesseract.min.js', './ocr/worker.min.js', './ocr/tesseract-core-lstm.wasm.js', './ocr/tesseract-core-simd-lstm.wasm.js', './ocr/eng.traineddata.gz'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
