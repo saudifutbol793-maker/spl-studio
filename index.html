@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.5.1</title>
+<title>ALL ABOUT SPL STUDIO · v0.5.2</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.5.1</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.5.2</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -592,7 +592,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.5.1' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.5.2' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -1172,7 +1172,7 @@ const Extract = {
   cache: new Map(),
   hex(c) { return '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase(); },
   get(a, opt = {}) {
-    const on = opt.on !== false, tol = clamp(+opt.tol || 40, 4, 160), key = `${a.id}|${on}|${tol}`;
+    const on = opt.on !== false, inner = opt.inner !== false, tol = clamp(+opt.tol || 40, 4, 160), key = `${a.id}|${on}|${tol}|${inner}`;
     if (this.cache.has(key)) return this.cache.get(key);
     if (a.w * a.h > 16e6) return null;
     const { c, x, id } = BgRemove.pixels(a), d = id.data, w = a.w, h = a.h, N = w * h;
@@ -1215,7 +1215,7 @@ const Extract = {
         if (X - x0 < band || x1 - X < band || Y - y0 < band || y1 - Y < band) ring.push(i);
       }
       const bg2 = med(ring);
-      if (uni(ring, bg2, 24) > 0.7 && lum(bg2) <= 0.6) { flood(bg2, true); bgLast = bg2; }
+      if (uni(ring, bg2, 24) > 0.7 && lum(bg2) <= 0.6) { if (inner) { flood(bg2, true); bgLast = bg2; } else res.inner = this.hex(bg2); }
     }
     for (let i = 0; i < N; i++) if (gone[i]) d[i * 4 + 3] = 0;
     for (let i = 0; i < N; i++) {             // soft rim: fade + remove the background tint
@@ -1227,7 +1227,7 @@ const Extract = {
       d[o + 3] = Math.round(d[o + 3] * f);
     }
     x.putImageData(id, 0, 0);
-    Object.assign(res, { bbox: BgRemove.bbox(d, w, h), removed: true, fill: this.hex(bgLast) });
+    Object.assign(res, { bbox: BgRemove.bbox(d, w, h), removed: true, fill: res.inner || this.hex(bgLast) });
     if (this.cache.size > 24) this.cache.clear();
     this.cache.set(key, res); return res;
   },
@@ -1278,9 +1278,9 @@ Kinds.card = {                                  // rounded statistics panel buil
   label: 'Statistics panel',
   geo(l) {
     const a = Assets.get(l.assetId); if (!a) return null;
-    const e = Extract.get(a, { on: l.bgOn !== false, tol: l.tol }); if (!e) return null;
+    const e = Extract.get(a, { on: l.bgOn !== false, tol: l.tol, inner: false }); if (!e) return null;
     const b = e.bbox, cw = a.w - b.l - b.r, ch = a.h - b.t - b.b, W = 100 * l.scale;
-    const pad = W * 0.045, padV = W * 0.035, k = (W - 2 * pad) / cw;
+    const pad = W * 0.012, padV = W * 0.012, k = (W - 2 * pad) / cw;
     return { e, a, b, cw, ch, W, pad, padV, k, H: ch * k + 2 * padV };
   },
   rect(l) { const g = Kinds.card.geo(l); return { x: l.x, y: l.y, w: g ? g.W : 100 * l.scale, h: g ? g.H : 10 }; },
@@ -1291,8 +1291,8 @@ Kinds.card = {                                  // rounded statistics panel buil
     const { x, y } = l, w = g.W, h = g.H, rad = Math.min(w * 0.045, h * 0.25);
     const path = () => { ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath(); };
     ctx.save();
-    path(); ctx.fillStyle = g.e.removed ? PANEL_FILL : g.e.fill; ctx.fill();
-    ctx.save(); path(); ctx.clip(); ctx.imageSmoothingQuality = 'high';
+    path(); ctx.fillStyle = g.e.removed && !g.e.inner ? PANEL_FILL : g.e.fill; ctx.fill();
+    ctx.save(); path(); ctx.clip(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(g.e.canvas, g.b.l, g.b.t, g.cw, g.ch, x + g.pad, y + g.padV, g.cw * g.k, g.ch * g.k);
     ctx.restore();
     ctx.lineWidth = Math.max(2, w * 0.004); ctx.strokeStyle = BRAND.gold; path(); ctx.stroke();
@@ -2563,15 +2563,15 @@ const Rating = {
       out.sidePanel = (W - pw) / W;
     } else {
       let chosen = null;
-      for (const frac of land ? [0.4, 0.36] : [0.56, 0.5]) {
+      for (const frac of land ? [0.4, 0.37] : [0.56, 0.52]) {
         const d0 = sizeFor(Math.round(W * frac)), cX = side === 'left' ? edge : W - edge - d0.colW;
         let photo = null;
         if (pa) {
           const fx = est ? est.x : 0.5, half = est ? est.half : 0.18, base = Math.max(W / pa.w, H / pa.h), target = side === 'left' ? 0.74 : 0.26;
-          for (const z of [1, 1.08, 1.16, 1.25]) {
+          for (const z of [1, 1.08, 1.16, 1.25, 1.33]) {
             const sc = base * z, w = pa.w * sc, x = clamp(target * W - fx * w, W - w, 0);
-            const faceEdge = side === 'left' ? x + (fx - half * 0.8) * w : x + (fx + half * 0.8) * w;
-            const clear = side === 'left' ? faceEdge >= cX + d0.colW + m * 0.2 : faceEdge <= cX - m * 0.2;
+            const faceEdge = side === 'left' ? x + (fx - half * 1.1) * w : x + (fx + half * 1.1) * w;
+            const clear = side === 'left' ? faceEdge >= cX + d0.colW + m * 0.3 : faceEdge <= cX - m * 0.3;
             photo = { sc, x, clear }; if (clear) break;
           }
         }
@@ -2579,8 +2579,8 @@ const Rating = {
       }
       if (pa && !chosen.photo.clear) {          // no room: slide the photo away from the panels; the gap becomes solid panel colour
         const est2 = est || { x: 0.5, half: 0.18 }, ph = chosen.photo, w = pa.w * ph.sc, d0 = chosen.d0, cX = chosen.cX;
-        const need = side === 'left' ? cX + d0.colW + m * 0.2 - (ph.x + (est2.x - est2.half * 0.8) * w)
-                                     : (ph.x + (est2.x + est2.half * 0.8) * w) - (cX - m * 0.2);
+        const need = side === 'left' ? cX + d0.colW + m * 0.3 - (ph.x + (est2.x - est2.half * 1.1) * w)
+                                     : (ph.x + (est2.x + est2.half * 1.1) * w) - (cX - m * 0.3);
         const shift = Math.min(Math.max(0, need), W * 0.4);
         ph.x += side === 'left' ? shift : -shift;
         ph.gap = side === 'left' ? Math.max(0, ph.x) : Math.max(0, W - (ph.x + w));
@@ -2596,8 +2596,8 @@ const Rating = {
     }
     out.shadeSide = out.sidePanel
       ? Layer.createShade({ role: RROLE.shadeSide, name: 'Panel background', edge: side, solid: out.sidePanel, size: Math.min(1, out.sidePanel + (out.gapFade ? 0.22 : 0.08)), opacity: 1 })
-      : Layer.createShade({ role: RROLE.shadeSide, name: 'Contrast overlay · panel side', edge: side, size: Math.min(1, (dims.colW + 2 * edge) / W + 0.1), opacity: 0.45 });
-    out.shadeBottom = Layer.createShade({ role: RROLE.shadeBottom, name: 'Contrast overlay · bottom', edge: 'bottom', size: 0.26, opacity: 0.7 });
+      : Layer.createShade({ role: RROLE.shadeSide, name: 'Contrast overlay · panel side', edge: side, size: Math.min(1, (dims.colW + 2 * edge) / W + 0.04), opacity: 0.22 });
+    out.shadeBottom = Layer.createShade({ role: RROLE.shadeBottom, name: 'Contrast overlay · bottom', edge: 'bottom', size: 0.16, opacity: 0.5 });
     let y = Math.max(m, Math.round(m * 0.9 + (avail - dims.total) / 2));
     if (ra) {
       const md = Layer.createMedal(ra, { role: RROLE.medal, name: 'Rating circle — ' + ra.name });
