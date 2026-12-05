@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v1.0</title>
+<title>ALL ABOUT SPL STUDIO · v1.1</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 1.0</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 1.1</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -716,7 +716,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '1.0' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '1.1' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -1039,13 +1039,14 @@ const Kinds = {
     max() { return SCALE.MAX; },
     ok(l) { return !!Assets.get(l.assetId); },
     coverTop(l) { const p = preset(); return clamp(+l.coverTop || 0, 0, Math.round(p.h * 0.6)); },
-    coverScale(l) { const p = preset(); return Math.max(p.w / Layer.srcW(l), (p.h - Kinds.image.coverTop(l)) / Layer.srcH(l)); },
+    coverBottom(l) { return clamp(+l.coverBottom || 0, 0, 0.3); },
+    coverScale(l) { const p = preset(); return Math.max(p.w / Layer.srcW(l), (p.h * (1 - Kinds.image.coverBottom(l)) - Kinds.image.coverTop(l)) / Layer.srcH(l)); },
     constrain(l) {                       // photo covers full width + everything below the headline space: no white gaps
       if (!l.cover || !Assets.get(l.assetId)) return;
       const p = preset(), top = Kinds.image.coverTop(l);
       if (l.scale < Kinds.image.coverScale(l) - 1e-9) Layer.setScaleAroundCenter(l, Kinds.image.coverScale(l));
       const r = Layer.rect(l);
-      l.x = clamp(l.x, p.w - r.w, 0); l.y = clamp(l.y, p.h - r.h, top);
+      l.x = clamp(l.x, p.w - r.w, 0); l.y = clamp(l.y, Math.min(top, p.h * (1 - Kinds.image.coverBottom(l)) - r.h), top);
     },
     draw(ctx, l) {
       const a = Assets.get(l.assetId); if (!a) return;
@@ -1421,8 +1422,11 @@ Kinds.ftpanel = {
     const a = Assets.get(l.assetId), D = FullTime.data(); if (!a || !D) return;
     const g = Kinds.ftpanel.layout(ctx, W, H, D), U = g.U, cx = W / 2, fw = g.fx1 - g.fx0;
     ctx.save();
-    const gr = ctx.createLinearGradient(0, g.top - H * 0.14, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.3, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0.86)');
-    ctx.fillStyle = gr; ctx.fillRect(0, g.top - H * 0.14, W, H - g.top + H * 0.14);
+    const g0 = g.top - H * 0.14, gr = ctx.createLinearGradient(0, g0, 0, H), at = v => clamp((v - g0) / (H - g0), 0, 1);
+    for (const [o, al] of [[-0.14, 0], [-0.06, 0.3], [0, 0.5], [0.09, 0.75], [0.18, 0.87], [0.24, 0.95], [0.31, 0.985]]) gr.addColorStop(at(g.top + H * o), `rgba(0,0,0,${al})`);
+    gr.addColorStop(1, 'rgba(0,0,0,0.99)'); ctx.fillStyle = gr; ctx.fillRect(0, g0, W, H - g0);
+    const ph = FullTime.layer(FROLE.photo), pr = ph && ph.visible !== false && Assets.get(ph.assetId) ? Layer.rect(ph) : null, pb = pr ? pr.y + pr.h : 0;
+    if (pb < H - 0.5) { const f0 = Math.max(g0, pb - H * 0.08), g2 = ctx.createLinearGradient(0, f0, 0, pb + 1); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, '#000'); ctx.fillStyle = g2; ctx.fillRect(0, f0, W, pb + 1 - f0); ctx.fillStyle = '#000'; ctx.fillRect(0, pb, W, H - pb); }
     ctx.lineWidth = Math.max(2, U * 0.0024); ctx.strokeStyle = 'rgba(255,255,255,0.92)'; roundRectPath(ctx, g.fx0, g.top, fw, g.bottom - g.top, U * 0.035); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(g.fx0 + fw * 0.045, g.divY, fw * 0.91, Math.max(2, U * 0.0024));
     ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFFFFF';
@@ -2231,11 +2235,13 @@ const Photo = {
   },
   build(l, a, src, sw, sh, outW, outH) {
     const st = this.analyze(a), up = outW / sw;
+    this.trace = { source: [a.w, a.h], crop: [Math.round(sw), Math.round(sh)], steps: [], output: [outW, outH], scale: +up.toFixed(3), path: up > 1.05 ? 'enlarge' : 'reduce' };
+    if (up > 1.05) { const E = this.enlarge(l, src, sw, sh, outW, outH, st); if (E) return E; this.trace.path = 'enlarge-browser'; }
     let cur = src, cx0 = l.crop.l, cy0 = l.crop.t, cw = sw, ch = sh;
     while (cw > outW * 2 && ch > outH * 2) {      // halving steps keep fine detail without aliasing
       const c = document.createElement('canvas'); c.width = Math.round(cw / 2); c.height = Math.round(ch / 2);
       const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(cur, cx0, cy0, cw, ch, 0, 0, c.width, c.height);
-      if (cur !== src) cur.width = cur.height = 0; cur = c; cx0 = 0; cy0 = 0; cw = c.width; ch = c.height;
+      if (cur !== src) cur.width = cur.height = 0; cur = c; cx0 = 0; cy0 = 0; cw = c.width; ch = c.height; this.trace.steps.push([cw, ch]);
     }
     const out = document.createElement('canvas'); out.width = outW; out.height = outH;
     const x = out.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(cur, cx0, cy0, cw, ch, 0, 0, outW, outH);
@@ -2253,6 +2259,55 @@ const Photo = {
           d[i + k] = tone ? lut[clamp(Math.round(v), 0, 255)] : v; } }
       x.putImageData(new ImageData(d.subarray((y0 - yA) * outW * 4, (Math.min(outH, y0 + BAND) - yA) * outW * 4).slice(), outW, Math.min(outH, y0 + BAND) - y0), 0, y0);
     }
+    return out;
+  },
+  /* Enlarged photos (source smaller than the export): every correction is made once on the ORIGINAL pixels
+     (no intermediate resizing), then a single sharp-edged cubic (Catmull-Rom) resample goes straight to the final size.
+     JPEG block edges in small, compressed photos are smoothed only where both sides are flat (edges/detail untouched). */
+  enlarge(l, src, sw, sh, outW, outH, st) {
+    const w = Math.round(sw), h = Math.round(sh); if (w < 8 || h < 8 || w * h > 16e6) return null;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(src, l.crop.l, l.crop.t, w, h, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; c.width = c.height = 0;
+    const n = w * h, R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n), P = [R, G, B];
+    for (let i = 0; i < n; i++) { if (d[i * 4 + 3] < 250) return null; R[i] = d[i * 4]; G[i] = d[i * 4 + 1]; B[i] = d[i * 4 + 2]; }
+    const Y = i => 0.299 * R[i] + 0.587 * G[i] + 0.114 * B[i];
+    // 1. JPEG block grid (8 px): measured, not assumed
+    const grid = (dx, dy, len, other) => { const e = new Float64Array(8), k = new Float64Array(8);
+      for (let o = 2; o < other - 2; o += 2) for (let t = 1; t < len; t++) { const i = dx ? o * w + t : t * w + o, j = dx ? i - 1 : i - w; e[t % 8] += Math.abs(Y(i) - Y(j)); k[t % 8]++; }
+      const m = [...e].map((v, q) => v / Math.max(1, k[q])), best = m.indexOf(Math.max(...m)), rest = (m.reduce((p2, q2) => p2 + q2, 0) - m[best]) / 7; return { off: best, ratio: m[best] / Math.max(0.01, rest) }; };
+    const gx = grid(1, 0, w, h), gy = grid(0, 1, h, w), blocky = Math.max(gx.ratio, gy.ratio);
+    if (blocky > 1.12) { const tc = blocky > 1.5 ? 9 : blocky > 1.3 ? 7 : 5, al = tc * 2.2, be = tc * 0.8;
+      const edge = (i1, i0, j0, j1) => { if (Math.abs(Y(i0) - Y(j0)) >= al || Math.abs(Y(i1) - Y(i0)) >= be || Math.abs(Y(j1) - Y(j0)) >= be) return;
+        for (const C of P) { const dl = clamp(((C[j0] - C[i0]) * 4 + (C[i1] - C[j1])) / 8, -tc, tc); C[i0] += dl; C[j0] -= dl; C[i1] += dl * 0.45; C[j1] -= dl * 0.45; } };
+      for (let X = (gx.off || 8); X < w - 1; X += 8) if (X >= 2) for (let y = 0; y < h; y++) { const i = y * w + X; edge(i - 2, i - 1, i, i + 1); }
+      for (let y = (gy.off || 8); y < h - 1; y += 8) if (y >= 2) for (let X = 0; X < w; X++) { const i = y * w + X; edge(i - 2 * w, i - w, i, i + w); } }
+    // 2. sharpening at source scale (fine detail) + gentle local contrast; strength follows the photo's own softness
+    const blur = (S, rad) => { const T = new Float32Array(n), O = new Float32Array(n);
+      for (let y = 0; y < h; y++) { let acc = 0; const r0 = y * w; for (let X = -rad; X <= rad; X++) acc += S[r0 + clamp(X, 0, w - 1)];
+        for (let X = 0; X < w; X++) { T[r0 + X] = acc / (2 * rad + 1); acc += S[r0 + Math.min(w - 1, X + rad + 1)] - S[r0 + Math.max(0, X - rad)]; } }
+      for (let X = 0; X < w; X++) { let acc = 0; for (let y = -rad; y <= rad; y++) acc += T[clamp(y, 0, h - 1) * w + X];
+        for (let y = 0; y < h; y++) { O[y * w + X] = acc / (2 * rad + 1); acc += T[Math.min(h - 1, y + rad + 1) * w + X] - T[Math.max(0, y - rad) * w + X]; } } return O; };
+    const Lm = new Float32Array(n); for (let i = 0; i < n; i++) Lm[i] = Y(i);
+    const fine = blur(Lm, 1), wide = blur(blur(Lm, Math.max(3, Math.round(Math.max(w, h) / 160))), Math.max(3, Math.round(Math.max(w, h) / 160)));
+    const amt = clamp(0.6 - st.sharp * 5, 0.25, 0.42), clar = 0.12;
+    const lut = new Float32Array(256); for (let i = 0; i < 256; i++) lut[i] = 255 * Math.pow(clamp((i / 255 - st.lo) / (st.hi - st.lo), 0, 1), st.gamma);
+    const D8 = new Uint8ClampedArray(n * 3);
+    for (let i = 0; i < n; i++) { let df = Lm[i] - fine[i]; df = Math.abs(df) < 2.5 ? 0 : df; const add = clamp(df * amt, -12, 12) + clamp((Lm[i] - wide[i]) * clar, -8, 8);   // limited: no halos, no artificial texture
+      for (let k = 0; k < 3; k++) { const v = clamp(P[k][i] + add, 0, 255), f = v - (v | 0); D8[i * 3 + k] = lut[v | 0] + (lut[Math.min(255, (v | 0) + 1)] - lut[v | 0]) * f; } }
+    // 3. one Catmull-Rom resample, original → final export size (separable, processed in bands for iPhone memory)
+    const wts = (N, M) => { const idx = new Int32Array(M * 4), wt = new Float32Array(M * 4);
+      for (let o = 0; o < M; o++) { const sx = (o + 0.5) * N / M - 0.5, i0 = Math.floor(sx), t = sx - i0, t2 = t * t, t3 = t2 * t;
+        const ww = [(-t3 + 2 * t2 - t) / 2, (3 * t3 - 5 * t2 + 2) / 2, (-3 * t3 + 4 * t2 + t) / 2, (t3 - t2) / 2];
+        for (let q = 0; q < 4; q++) { idx[o * 4 + q] = clamp(i0 - 1 + q, 0, N - 1); wt[o * 4 + q] = ww[q]; } } return { idx, wt }; };
+    const HX = wts(w, outW), VY = wts(h, outH), Hp = new Uint8ClampedArray(outW * h * 3);
+    for (let y = 0; y < h; y++) { const r0 = y * w; for (let X = 0; X < outW; X++) { const o4 = X * 4, o3 = (y * outW + X) * 3;
+      for (let k = 0; k < 3; k++) { let v = 0; for (let q = 0; q < 4; q++) v += D8[(r0 + HX.idx[o4 + q]) * 3 + k] * HX.wt[o4 + q]; Hp[o3 + k] = v; } } }
+    const out = document.createElement('canvas'); out.width = outW; out.height = outH; const ox = out.getContext('2d'), BAND = 256;
+    for (let y0 = 0; y0 < outH; y0 += BAND) { const bh = Math.min(BAND, outH - y0), id = ox.createImageData(outW, bh), o = id.data;
+      for (let y = 0; y < bh; y++) { const v4 = (y0 + y) * 4; for (let X = 0; X < outW; X++) { const p4 = (y * outW + X) * 4;
+        for (let k = 0; k < 3; k++) { let v = 0; for (let q = 0; q < 4; q++) v += Hp[(VY.idx[v4 + q] * outW + X) * 3 + k] * VY.wt[v4 + q]; o[p4 + k] = v; } o[p4 + 3] = 255; } }
+      ox.putImageData(id, 0, y0); }
+    Object.assign(this.trace, { steps: [[w, h, 'original pixels, corrected once'], [outW, outH, 'single cubic resample']], deblock: +blocky.toFixed(2), sharpen: +amt.toFixed(2) });
     return out;
   },
   /* Returns the processed photo for this layer at its output pixel size, or null (draw the original) */
@@ -2273,7 +2328,7 @@ const Photo = {
   note() {                                       // honest export note when the photo had to be enlarged
     const l = state.layers.find(q => this.isMain(q) && q.visible !== false); if (!l) return '';
     const a = Assets.get(l.assetId); if (!a) return ''; const r = Layer.rect(l), up = (r.w * state.exportScale) / Layer.srcW(l);
-    return up > 1.05 ? `Photo source ${a.w} × ${a.h} px — enlarged ${up.toFixed(1)}× for this size; detail is limited to the original.` : `Photo used at full original detail (${a.w} × ${a.h} px source).`;
+    return up > 1.05 ? `Photo source ${a.w} × ${a.h} px — enlarged ${up.toFixed(1)}× for this size; detail is limited to the original${up > 2.5 ? ' (a larger original photo will look much sharper)' : ''}.` : `Photo used at full original detail (${a.w} × ${a.h} px source).`;
   },
 };
 const Renderer = {
@@ -2821,6 +2876,7 @@ function sanitizeLayer(l) {
     if (l.enhance) n.enhance = true;
     if (l.backdrop) n.backdrop = true;
     if (+l.coverTop > 0) n.coverTop = Math.round(+l.coverTop);
+    if (+l.coverBottom > 0) n.coverBottom = clamp(+l.coverBottom, 0, 0.3);
     if (l.bg && typeof l.bg === 'object') n.bg = { on: !!l.bg.on, tol: clamp(+l.bg.tol || BgRemove.DEFAULT.tol, 1, 200), soft: clamp(+l.bg.soft || 0, 0, 120) };
     n.scale = Layer.clampScale(n, +l.scale);
     return n;
@@ -3340,7 +3396,9 @@ const Transfer = {
    ===================================================================== */
 const FROLE = Object.freeze({ photo: 'ft-photo', panel: 'ft-panel' });
 const SCORER_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.\- ]*\s\d{1,3}'(?:\+\d{1,2}')?(?:\s\((?:Pen|P|OG)\))?(?:,\s\d{1,3}'(?:\+\d{1,2}')?(?:\s\((?:Pen|P|OG)\))?)*$/;
-const STATUS_RE = /^(full ?time|full-time|ft|half ?time|ht|after extra time|aet|after penalties|ap|final|finished)$/i;
+const STATUS_RE = /^(full ?time|full-time|ft|half ?time|half-time|ht|after extra time|aet|after penalties|ap|final|finished|ended|match ended)$/i;
+const statusLabel = t => { const k = String(t || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+  return /^(full ?time|fulltime|ft|final|finished|ended|match ended)$/.test(k) ? 'Full time' : /^(half ?time|halftime|ht)$/.test(k) ? 'Half time' : /^(after extra time|aet)$/.test(k) ? 'After extra time' : /^(after penalties|ap)$/.test(k) ? 'After penalties' : null; };
 const FullTime = {
   logoCache: new Map(),
   layer(role) { return state.layers.find(l => l.role === role) || null; },
@@ -3487,8 +3545,12 @@ const FullTime = {
       } else res.issues.push('score not read reliably');
       const scoreY = sl ? sl.y0 : H * 0.3, scoreB = sl ? sl.y1 : H * 0.4;
       // status heading: centred line above the score with a known wording
-      const st = A.filter(ln => mid(ln) > W * 0.3 && mid(ln) < W * 0.7 && STATUS_RE.test(ln.t)).sort((p2, q2) => Math.abs(p2.y0 - scoreY) - Math.abs(q2.y0 - scoreY))[0];   // above or below the score
-      if (st && ok(st)) res.status = st.t;
+      const st = [...A, ...B.filter(q => !A.some(ln => STATUS_RE.test(ln.t)))].filter(ln => mid(ln) > W * 0.3 && mid(ln) < W * 0.7 && STATUS_RE.test(ln.t)).sort((p2, q2) => Math.abs(p2.y0 - scoreY) - Math.abs(q2.y0 - scoreY))[0];   // above or below the score
+      // accepted when two independent readings give the same status meaning (exact wording may differ, e.g. "FT"/"Full time")
+      if (st) { const sb = B.filter(q => STATUS_RE.test(q.t) && Math.abs((q.y0 + q.y1) / 2 - (st.y0 + st.y1) / 2) < (st.y1 - st.y0) + 6 && Math.abs(mid(q) - mid(st)) < W * 0.08);
+        let lab = A.includes(st) && st.c >= 60 && sb.some(q => statusLabel(q.t) === statusLabel(st.t)) ? statusLabel(st.t) : null;
+        if (!lab) { const rr = await reread(st); if (rr && STATUS_RE.test(rr)) lab = statusLabel(rr); }
+        if (lab) res.status = lab; }
       // names (first text line under each logo) and scorers (following lines on that side)
       for (const side of ['home', 'away']) {
         const lg = L && L[side], inSide = ln => side === 'home' ? mid(ln) < W * 0.5 : mid(ln) > W * 0.5;
@@ -3520,10 +3582,10 @@ const FullTime = {
   },
   plan(W, H) {
     const F = state.fulltime, pa = F.photo && Assets.get(F.photo), sa = F.shot && Assets.get(F.shot), out = {};
-    if (pa) { const sc = Math.max(W / pa.w, H / pa.h), est = Subject.find(pa), w = pa.w * sc, ph = pa.h * sc;
-      const l = Layer.create(pa, { role: FROLE.photo, name: 'Photo — ' + pa.name, cover: true, enhance: true });
+    if (pa) { const CB = W / H > 1.3 ? 0 : 0.16, sc = Math.max(W / pa.w, H * (1 - CB) / pa.h), est = Subject.find(pa), w = pa.w * sc, ph = pa.h * sc;   // full width; may end under the dark fade
+      const l = Layer.create(pa, { role: FROLE.photo, name: 'Photo — ' + pa.name, cover: true, enhance: true, coverBottom: CB });
       l.scale = Layer.clampScale(l, sc); l.x = clamp(W / 2 - (est ? est.x : 0.5) * w, W - w, 0); l.y = 0;
-      if (ph > H + 2) { const top = this.subjectTop(pa, est); if (top != null) l.y = Math.round(clamp(-(top * ph - H * 0.06), H - ph, 0)); }
+      if (ph > H + 2) { const top = this.subjectTop(pa, est); if (top != null) l.y = Math.round(clamp(-(top * ph - H * 0.06), Math.min(0, H * (1 - CB) - ph), 0)); }
       out.photo = l; }
     if (sa) out.panel = { id: uid('l'), type: 'ftpanel', role: FROLE.panel, assetId: sa.id, name: 'Match result panel', x: 0, y: 0, visible: true };
     return out;
