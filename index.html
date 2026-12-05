@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.8.1</title>
+<title>ALL ABOUT SPL STUDIO · v0.8.2</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.8.1</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.8.2</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -681,7 +681,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.8.1' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.8.2' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -1393,10 +1393,13 @@ Kinds.table = {
     const colInk = new Uint8Array(w), by0 = rows.length > 1 ? rows[1].y0 : 0;
     for (let y = Math.round(by0); y < h; y++) for (let x = 0; x < w; x++) { const q = (y * w + x) * 4; if (d[q + 3] > 160 && (d[q] + d[q + 1] + d[q + 2]) / 3 > 150) colInk[x] = 1; }
     const segs = []; for (let x = 0; x < w; x++) if (colInk[x]) { const S2 = segs[segs.length - 1]; if (S2 && x - S2[1] <= mh * 0.6) S2[1] = x; else segs.push([x, x]); }
-    const out = { e: { canvas: c, removed: !light, fill: light ? Extract.hex(C) : null }, x0: 0, y0: 0, w, h, rows: rr, light, rank: segs[0] || null, pts: segs.length > 1 ? segs[segs.length - 1] : null };
+    const P2 = mh * 0.62, lay = []; let ny = 0;          // each row keeps its content band; only empty padding is shortened
+    rows.forEach((R, i) => { const sy = Math.max(rr[i].y0, R.y0 - P2), ey = Math.min(rr[i].y1, R.y1 + P2), sh = ey - sy; lay.push({ sy, sh, ny }); ny += sh; });
+    const name = segs.slice(0, 4).reduce((b2, g2) => !b2 || g2[1] - g2[0] > b2[1] - b2[0] ? g2 : b2, null);
+    const out = { e: { canvas: c, removed: !light, fill: light ? Extract.hex(C) : null }, x0: 0, y0: 0, w, h, rows: rr, lay, layH: ny || h, light, rank: segs[0] || null, pts: segs.length > 1 ? segs[segs.length - 1] : null, name, mh };
     if (this.cache.size > 20) this.cache.clear(); this.cache.set(a.id, out); return out;
   },
-  geo(l) { const a = Assets.get(l.assetId), I = a && this.info(a); if (!I) return null; const W = 100 * l.scale, pad = W * 0.03, k = (W - 2 * pad) / I.w; return { a, I, W, pad, k, H: I.h * k + 2 * pad }; },
+  geo(l) { const a = Assets.get(l.assetId), I = a && this.info(a); if (!I) return null; const W = 100 * l.scale, pad = W * 0.03, k = (W - 2 * pad) / I.w; return { a, I, W, pad, k, H: I.layH * k + 2 * pad }; },
   rect(l) { const g = Kinds.table.geo(l); return { x: l.x, y: l.y, w: g ? g.W : 100 * l.scale, h: g ? g.H : 10 }; },
   get(l) { return l.scale; }, set(l, s2) { l.scale = s2; }, min() { return 2; }, max() { return 19; },
   ok(l) { return !!Assets.get(l.assetId); },
@@ -1404,24 +1407,23 @@ Kinds.table = {
     const g = Kinds.table.geo(l); if (!g) return; const { I, W, H, pad, k } = g, x = l.x, y = l.y, rad = Math.min(W * 0.03, 28);
     const S = state.standings && state.standings.table === l.assetId ? state.standings : { hl: [], nx: {} }, hl = S.hl || [];
     ctx.save();
-    roundRectPath(ctx, x, y, W, H, rad); ctx.fillStyle = I.light ? I.e.fill : 'rgba(14,18,52,0.84)'; ctx.fill();
+    roundRectPath(ctx, x, y, W, H, rad); ctx.fillStyle = I.light ? I.e.fill : 'rgba(13,17,48,0.93)'; ctx.fill();
     ctx.save(); roundRectPath(ctx, x, y, W, H, rad); ctx.clip();
-    const RY = R => [y + pad + R.y0 * k, (R.y1 - R.y0) * k];
-    ctx.fillStyle = 'rgba(255,255,255,0.08)'; I.rows.forEach((R, i) => { if (i) ctx.fillRect(x + pad, RY(R)[0], W - 2 * pad, Math.max(1, W * 0.0012)); });
-    for (const i of hl) { const R = I.rows[i]; if (!R) continue; const [ry, rh] = RY(R);
-      const gr = ctx.createLinearGradient(x, 0, x + W, 0); gr.addColorStop(0, 'rgba(46,70,160,0.55)'); gr.addColorStop(1, 'rgba(30,44,110,0.25)');
-      ctx.fillStyle = gr; roundRectPath(ctx, x + pad * 0.4, ry + rh * 0.04, W - pad * 0.8, rh * 0.92, Math.min(10, rh * 0.15)); ctx.fill();
-      ctx.fillStyle = BRAND.gold; roundRectPath(ctx, x + pad * 0.4, ry + rh * 0.1, Math.max(4, W * 0.007), rh * 0.8, 2); ctx.fill(); }
+    const RY = i => [y + pad + I.lay[i].ny * k, I.lay[i].sh * k];
+    ctx.fillStyle = 'rgba(255,255,255,0.08)'; I.lay.forEach((L, i) => { if (i) ctx.fillRect(x + pad, RY(i)[0], W - 2 * pad, Math.max(1, W * 0.0012)); });
+    for (const i of hl) { if (!I.lay[i]) continue; const [ry, rh] = RY(i);
+      const gr = ctx.createLinearGradient(x, 0, x + W, 0); gr.addColorStop(0, 'rgba(46,70,160,0.6)'); gr.addColorStop(1, 'rgba(30,44,110,0.3)');
+      ctx.fillStyle = gr; roundRectPath(ctx, x + pad * 0.4, ry + rh * 0.05, W - pad * 0.8, rh * 0.9, Math.min(10, rh * 0.15)); ctx.fill();
+      ctx.fillStyle = BRAND.gold; roundRectPath(ctx, x + pad * 0.4, ry + rh * 0.12, Math.max(4, W * 0.007), rh * 0.76, 2); ctx.fill(); }
     ctx.imageSmoothingQuality = 'high';
     const src = k > 1.05 ? (I.sharp || (I.sharp = Kinds.pcircle.sharpen(I.e.canvas))) : I.e.canvas, ss = src.width / I.w;
-    const part = (sx0, sy0, sw, sh, dx2) => ctx.drawImage(src, sx0 * ss, sy0 * ss, sw * ss, sh * ss, x + pad + sx0 * k + dx2, y + pad + sy0 * k, sw * k, sh * k);
-    part(0, 0, I.w, I.h, 0);
+    const part = (i, sx0, sw, dx2) => { const L = I.lay[i]; ctx.drawImage(src, sx0 * ss, L.sy * ss, sw * ss, L.sh * ss, x + pad + sx0 * k + dx2, y + pad + L.ny * k, sw * k, L.sh * k); };
+    I.lay.forEach((L, i) => part(i, 0, I.w, 0));
     if (!I.light) {                               // bolder headings, ranks, points and Saudi club names (same pixels, drawn twice)
-      const b = Math.max(0.6, W * 0.0009);
-      if (I.rows[0]) part(0, I.rows[0].y0, I.w, I.rows[0].y1 - I.rows[0].y0, b);
-      const c0 = I.rows[1] ? I.rows[1].y0 : 0;
-      for (const sg of [I.rank, I.pts]) if (sg) part(Math.max(0, sg[0] - 2), c0, sg[1] - sg[0] + 4, I.h - c0, b);
-      for (const i of hl) { const R = I.rows[i], nx = (S.nx || {})[i]; if (R && nx) part(Math.max(0, nx[0] - 2), R.y0, nx[1] - nx[0] + 4, R.y1 - R.y0, b); }
+      const b = Math.max(0.7, W * 0.001);
+      if (I.lay[0]) part(0, 0, I.w, b);
+      I.lay.forEach((L, i) => { if (!i) return; for (const sg of [I.rank, I.pts]) if (sg) part(i, Math.max(0, sg[0] - 2), sg[1] - sg[0] + 4, b); });
+      for (const i of hl) { if (!I.lay[i]) continue; const nx = (S.nx || {})[i] || I.name; if (nx) { part(i, Math.max(0, nx[0] - 2), nx[1] - nx[0] + 4, b); part(i, Math.max(0, nx[0] - 2), nx[1] - nx[0] + 4, b * 0.5); } }
     }
     ctx.restore();
     ctx.lineWidth = Math.max(1.5, W * 0.0016); ctx.strokeStyle = 'rgba(255,255,255,0.16)'; roundRectPath(ctx, x, y, W, H, rad); ctx.stroke();
@@ -3132,7 +3134,7 @@ const Transfer = {
    Every number comes from the user's typing; screenshots are references.
    ===================================================================== */
 const SROLE = Object.freeze({ backdrop: 'st-backdrop', photo: 'st-photo', shade: 'st-shadeBottom', table: 'st-table' });
-const SAUDI_CLUBS = ['al hilal', 'al nassr', 'al ittihad', 'al ahli', 'al qadsiah', 'al qadisiyah', 'al shabab', 'al ettifaq', 'al taawoun', 'al fateh', 'al fayha', 'al feiha', 'al khaleej',
+const SAUDI_CLUBS = ['hilal', 'nassr', 'nasr', 'al nasr', 'ittihad', 'ittihad jeddah', 'al ittihad jeddah', 'ahli', 'ahli jeddah', 'al ahli jeddah', 'qadsiah', 'qadisiyah', 'al qadisiya', 'al qadsia', 'al qadisiyah fc', 'shabab', 'ettifaq', 'taawoun', 'al taawon', 'al hilal', 'al nassr', 'al ittihad', 'al ahli', 'al qadsiah', 'al qadisiyah', 'al shabab', 'al ettifaq', 'al taawoun', 'al fateh', 'al fayha', 'al feiha', 'al khaleej',
   'al riyadh', 'al okhdood', 'al akhdoud', 'al kholood', 'al hazem', 'al najma', 'neom', 'damac', 'al raed', 'al orobah', 'al wehda', 'al ahli saudi', 'al hilal saudi', 'al nassr saudi', 'al ittihad saudi'];
 const Standings = {
   layer(role) { return state.layers.find(l => l.role === role) || null; },
@@ -3141,23 +3143,20 @@ const Standings = {
   sanitize(x, okId) { x = x || {}; return { photo: okId(x.photo), table: okId(x.table), hl: Array.isArray(x.hl) ? x.hl.filter(i => Number.isInteger(i) && i >= 0 && i < 60).slice(0, 60) : [], auto: x.auto === true ? true : null, nx: Object.fromEntries(Object.entries(x.nx || {}).filter(([k, v]) => /^\d+$/.test(k) && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite))) }; },
   plan(W, H) {
     const S = state.standings, pa = S.photo && Assets.get(S.photo), ta = S.table && Assets.get(S.table), m = safeMargin(W, H), f = Renderer.footerLayout(MCTX, W, H), out = {};
-    if (pa) {                                    // whole width visible (little zoom); a soft-focus copy fills any space below
-      const sc = Math.max(W / pa.w, Math.min(H / pa.h, (H * 0.5) / pa.h)), est = Subject.find(pa), w = pa.w * sc;
-      const l = Layer.create(pa, { role: SROLE.photo, name: 'Background photo — ' + pa.name, enhance: true });
+    if (pa) {                                    // one continuous photograph (smallest scale that fills the canvas), top kept
+      const sc = Math.max(W / pa.w, H / pa.h), est = Subject.find(pa), w = pa.w * sc;
+      const l = Layer.create(pa, { role: SROLE.photo, name: 'Background photo — ' + pa.name, cover: true, enhance: true });
       l.scale = Layer.clampScale(l, sc); l.x = clamp(W / 2 - (est ? est.x : 0.5) * w, W - w, 0); l.y = 0; out.photo = l;
-      out.photoBottom = pa.h * l.scale;
-      if (out.photoBottom < H - 1) { const b = Layer.create(pa, { role: SROLE.backdrop, name: 'Background fill (soft focus) — ' + pa.name, cover: true, enhance: true, backdrop: true });
-        const s2 = Math.max(W / pa.w, H / pa.h); b.scale = Layer.clampScale(b, s2); b.x = (W - pa.w * s2) / 2; b.y = (H - pa.h * s2) / 2; out.backdrop = b; }
     }
     if (ta) {
       const I = Kinds.table.info(ta), bottom = f.bandTop - Math.round(m * 0.5), land = W / H > 1.3;
-      let Wp = W - 2 * Math.round(m * 0.8); if (land) Wp = Math.min(Wp, W * 0.55);
+      let Wp = Math.min(W - 2 * Math.round(m * 0.8), W * 0.86); if (land) Wp = Math.min(Wp, W * 0.55);
       const tl = { id: uid('l'), type: 'table', role: SROLE.table, assetId: ta.id, name: 'Standings panel — ' + ta.name, x: 0, y: 0, scale: Wp / 100, visible: true };
-      const maxH = (bottom - m * 0.6) * (land ? 0.98 : 0.86); let r = Kinds.table.rect(tl);
+      const maxH = (bottom - m * 0.6) * (land ? 0.98 : 0.7); let r = Kinds.table.rect(tl);
       if (r.h > maxH) { tl.scale *= maxH / r.h; r = Kinds.table.rect(tl); }
       tl.scale = Layer.clampScale(tl, tl.scale); r = Kinds.table.rect(tl);
       tl.x = Math.round(land ? W - m * 0.8 - r.w : (W - r.w) / 2); tl.y = Math.round(bottom - r.h); out.table = tl;
-      out.shade = Layer.createShade({ role: SROLE.shade, name: 'Contrast overlay · bottom', edge: 'bottom', size: Math.min(1, Math.max((H - tl.y) / H + 0.1, out.photoBottom ? (H - out.photoBottom) / H + 0.16 : 0)), opacity: 0.45 });
+      out.shade = Layer.createShade({ role: SROLE.shade, name: 'Contrast overlay · bottom', edge: 'bottom', size: Math.min(1, (H - tl.y) / H + 0.1), opacity: 0.4 });
     }
     return out;
   },
@@ -3187,30 +3186,32 @@ const Standings = {
   /* Saudi clubs highlighted automatically only when a row's club name is read twice identically and matches a known
      Saudi club name exactly; otherwise nothing is highlighted (tap rows to choose). Styling only — no data changes. */
   async autoSaudi(a) {
-    const I = Kinds.table.info(a); if (!I || !StatsOCR.usable()) return;
+    const I = Kinds.table.info(a); if (!I || I.light || !I.name || !StatsOCR.usable()) return;
     let wk; try { wk = await StatsOCR.worker(); } catch (_) { return; }
     try {
-      const read = async (S, hard) => { const c = document.createElement('canvas'); c.width = Math.round(I.w * S); c.height = Math.round(I.h * S);
-        const t = document.createElement('canvas'); t.width = I.w; t.height = I.h; const tx = t.getContext('2d'), src = I.e.canvas.getContext('2d', { willReadFrequently: true }).getImageData(I.x0, I.y0, I.w, I.h).data, id = tx.createImageData(I.w, I.h);
-        for (let i = 0; i < I.w * I.h; i++) { const o = i * 4, al = src[o + 3] / 255, lum = al * (src[o] + src[o + 1] + src[o + 2]) / 3; let v = 255 - clamp((lum - 60) * 1.6, 0, 255); if (hard) v = v < 150 ? 0 : 255; id.data[o] = id.data[o + 1] = id.data[o + 2] = v; id.data[o + 3] = 255; }
-        tx.putImageData(id, 0, 0); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0, c.width, c.height);
-        const r = await wk.recognize(c), words = [];
-        for (const b of r.data.blocks || []) for (const p of b.paragraphs) for (const ln of p.lines) for (const w of ln.words) words.push({ t: w.text, c: w.confidence, cy: (w.bbox.y0 + w.bbox.y1) / 2 / S, x0: w.bbox.x0 / S, x1: w.bbox.x1 / S });
-        if (!hard) this._words = words;
-        return I.rows.map(R => words.filter(w => w.cy >= R.y0 && w.cy < R.y1 && w.c >= 80).map(w => w.t).join(' ')); };
-      const s1 = clamp(1500 / I.w, 1, 3), A = await read(s1, false), B = await read(s1 * 1.4, true);
-      const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-‐]/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\b(fc|sfc|club|saudi club)\b/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(w => w.length > 2 || w === 'al').join(' ');
-      if (state.standings.table !== a.id) return;
-      // a row counts when both readings agree, or one reading is exactly a known Saudi club and the other is empty / the same words
-      const names = A.map((t, i) => { const p1 = norm(t), p2 = norm(B[i]); if (p1 === p2) return p1;
-        const sa = SAUDI_CLUBS.includes(p1) ? p1 : SAUDI_CLUBS.includes(p2) ? p2 : null, other = sa === p1 ? p2 : p1;
-        return sa && (!other || other.split(' ').every(w => sa.split(' ').includes(w))) ? sa : null; });
+      await wk.setParameters({ tessedit_pageseg_mode: '7' });
+      const src = I.e.canvas.getContext('2d', { willReadFrequently: true });
+      const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-‐]/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\b(fc|sfc|club|saudi club|saudi)\b/g, ' ')
+        .replace(/\s+/g, ' ').trim().split(' ').filter(w => w.length > 2 || w === 'al').join(' ');
+      const crop = (R, S, hard) => { const x0 = Math.max(0, I.name[0] - 4), w = Math.min(I.w, I.name[1] + 6) - x0, y0 = Math.max(0, Math.floor(R.y0)), h = Math.max(4, Math.ceil(R.y1) - y0);
+        const d = src.getImageData(x0, y0, w, h).data, t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d'), id = tx.createImageData(w, h);
+        for (let i = 0; i < w * h; i++) { const o = i * 4, lum = (d[o + 3] / 255) * (d[o] + d[o + 1] + d[o + 2]) / 3; let v = 255 - clamp((lum - 50) * 1.7, 0, 255); if (hard) v = v < 150 ? 0 : 255; id.data[o] = id.data[o + 1] = id.data[o + 2] = v; id.data[o + 3] = 255; }
+        tx.putImageData(id, 0, 0); const c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S); const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.imageSmoothingQuality = 'high'; cx.drawImage(t, 0, 0, c.width, c.height); return c; };
+      const names = [];
+      for (let i = 0; i < I.rows.length; i++) {
+        if (!i) { names.push(null); continue; }
+        const R = I.rows[i], S1 = clamp(70 / I.mh, 1, 5), r1 = await wk.recognize(crop(R, S1, false)), r2 = await wk.recognize(crop(R, S1 * 1.5, true));
+        const p1 = r1.data.confidence >= 60 ? norm(r1.data.text || '') : '', p2 = r2.data.confidence >= 60 ? norm(r2.data.text || '') : '';
+        const sa = [p1, p2].find(p => SAUDI_CLUBS.includes(p)) || null, other = sa === p1 ? p2 : p1;
+        names.push(p1 === p2 ? p1 : sa && (!other || SAUDI_CLUBS.includes(other) || other.split(' ').every(w => sa.split(' ').includes(w))) ? sa : (p1 || p2 || null));
+        if (state.standings.table !== a.id) return;
+      }
       this.rowNames = names;
-      const hl = names.map((n, i) => n && SAUDI_CLUBS.includes(n) ? i : -1).filter(i => i >= 0);
+      const isSaudi = n => !!n && SAUDI_CLUBS.includes(n);
+      const hl = names.map((n, i) => isSaudi(n) ? i : -1).filter(i => i >= 0), seen = names.filter(n => n && n.length >= 4);
+      const sau = seen.filter(isSaudi).length, domestic = sau >= 0.6 * (I.rows.length - 1) || (seen.length >= 5 && sau / seen.length >= 0.6);
       console.info('[standings] rows', JSON.stringify(names));
-      const seen = names.filter(n => n && n.length >= 4), sau = seen.filter(n => SAUDI_CLUBS.includes(n)).length, domestic = sau >= 0.6 * I.rows.length || (seen.length >= 5 && sau / seen.length >= 0.6);
-      const nx = {}; for (const i of hl) { const R = I.rows[i], ws = (this._words || []).filter(w => w.cy >= R.y0 && w.cy < R.y1 && /[A-Za-z]{2,}/.test(w.t)); if (ws.length) nx[i] = [Math.min(...ws.map(w => w.x0)), Math.max(...ws.map(w => w.x1))]; }
-      state.standings.nx = nx;
+      state.standings.nx = {};
       if (hl.length && !domestic && state.standings.auto !== false && !state.standings.hl.length) { state.standings.hl = hl; state.standings.auto = true; History.commit(); }
       UI.syncStandings(); Stage.draw();
     } catch (_) { } finally { try { await wk.terminate(); } catch (_) {} }
