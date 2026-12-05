@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.7</title>
+<title>ALL ABOUT SPL STUDIO · v0.7.1</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.7</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.7.1</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -658,7 +658,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.7' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.7.1' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -867,7 +867,7 @@ const Assets = {
    ===================================================================== */
 const defaultTransfer = () => ({ player: null, clubA: null, clubB: null, preset: 'OFFICIAL', headline: 'OFFICIAL', underline: false, caps: true,
                                  headColor: 'auto', arrowColor: '#D28149', overlay: 'subtle', logoBg: true, headSpace: 'auto' });
-const defaultProfile = () => ({ player: null, shot1: null, shot2: null, shot3: null, side: 'auto' });
+const defaultProfile = () => ({ player: null, shot1: null, shot2: null, shot3: null, side: 'auto', names: {} });
 const defaultHeat = () => ({ player: null, ratingShot: null, heatShot: null, side: 'auto' });
 const defaultRating = () => ({ player: null, ratingShot: null, statsShot: null, statsData: null, value: '', color: null, label: 'RATING', name: '', info: '',
                                statsMode: 'typed', rows: [{ label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }], side: 'auto' });
@@ -1334,24 +1334,38 @@ Kinds.pcircle = {
   compact(a, e, bg) {
     const b = e.bbox, X0 = b.l, Y0 = b.t, W = a.w - b.l - b.r, H = a.h - b.t - b.b;
     const d = e.canvas.getContext('2d', { willReadFrequently: true }).getImageData(X0, Y0, W, H).data, ink = new Uint8Array(W * H);
-    for (let i = 0; i < W * H; i++) { const o = i * 4, x = i % W, y = (i / W) | 0; ink[i] = x > 3 && y > 3 && x < W - 4 && y < H - 4 && d[o + 3] > 200 && Math.hypot(d[o] - bg[0], d[o + 1] - bg[1], d[o + 2] - bg[2]) > 40 ? 1 : 0; }
+    for (let i = 0; i < W * H; i++) { const o = i * 4, x = i % W, y = (i / W) | 0; ink[i] = (!e.inner || (x > 3 && y > 3 && x < W - 4 && y < H - 4)) && d[o + 3] > 200 && Math.hypot(d[o] - bg[0], d[o + 1] - bg[1], d[o + 2] - bg[2]) > 40 ? 1 : 0; }
     const rowHas = y => { for (let x = 0; x < W; x++) if (ink[y * W + x]) return true; return false; };
     let rows = []; for (let y = 0; y < H; y++) if (rowHas(y)) { const r = rows[rows.length - 1]; if (r && y - r.y1 <= 3) r.y1 = y; else rows.push({ y0: y, y1: y }); }
     rows = rows.filter(r => r.y1 - r.y0 >= 2); if (!rows.length) return null;
     const hs = rows.map(r => r.y1 - r.y0 + 1).sort((p, q) => p - q), mh = hs[hs.length >> 1];
     const blocks = []; for (const r of rows) { const B = blocks[blocks.length - 1], h = r.y1 - r.y0 + 1;
       if (B && r.y0 - B.y1 < 1.2 * Math.min(h, B.lastH)) { B.y1 = r.y1; B.lastH = h; } else blocks.push({ y0: r.y0, y1: r.y1, lastH: h }); }
-    const G = Math.max(6, mh * 0.9), Gv = Math.max(5, mh * 0.7), pieces = []; let outW = 0, y = 0;
+    const G = Math.max(6, mh * 0.9), Gv = Math.max(5, mh * 0.7), pieces = [], M = 2; let outW = 0, y = 0;
     for (const B of blocks) {
+      B.dy = y;
       const colHas = x => { for (let yy = B.y0; yy <= B.y1; yy++) if (ink[yy * W + x]) return true; return false; };
       const segs = []; for (let x = 0; x < W; x++) if (colHas(x)) { const sg = segs[segs.length - 1]; if (sg && x - sg.x1 <= G) sg.x1 = x; else segs.push({ x0: x, x1: x }); }
       let x = 0; const ps = segs.map((sg, i) => { const px = { sx: sg.x0, sy: B.y0, sw: sg.x1 - sg.x0 + 1, sh: B.y1 - B.y0 + 1, dx: x, dy: y }; x += px.sw + G; return px; });
-      const bw = x - G; ps.forEach(q => { q.bw = bw; }); pieces.push(...ps); outW = Math.max(outW, bw); y += B.y1 - B.y0 + 1 + Gv;
+      const bw = x - G; B.bw = bw; ps.forEach(q => { q.bw = bw; }); pieces.push(...ps); outW = Math.max(outW, bw); y += B.y1 - B.y0 + 1 + Gv;
     }
     const outH = y - Gv, pad = Math.round(mh * 0.3), c = document.createElement('canvas'); c.width = outW + 2 * pad; c.height = outH + 2 * pad;
     const x = c.getContext('2d'); x.fillStyle = '#' + bg.map(v => v.toString(16).padStart(2, '0')).join(''); x.fillRect(0, 0, c.width, c.height);
-    for (const q of pieces) x.drawImage(e.canvas, X0 + q.sx, Y0 + q.sy, q.sw, q.sh, pad + q.dx + (outW - q.bw) / 2, pad + q.dy, q.sw, q.sh);
+    for (const q of pieces) { const sx = Math.max(0, q.sx - M), sy = Math.max(0, q.sy - M), sw = Math.min(W, q.sx + q.sw + M) - sx, sh = Math.min(H, q.sy + q.sh + M) - sy;
+      x.drawImage(e.canvas, X0 + sx, Y0 + sy, sw, sh, pad + q.dx + (outW - q.bw) / 2 - (q.sx - sx), pad + q.dy - (q.sy - sy), sw, sh); }
+    const lr = rows[rows.length - 1], LB = blocks[blocks.length - 1];       // last text row (usually "number + name")
+    let lx0 = W, lx1 = -1; for (let yy = lr.y0; yy <= lr.y1; yy++) for (let xx = 0; xx < W; xx++) if (ink[yy * W + xx]) { lx0 = Math.min(lx0, xx); lx1 = Math.max(lx1, xx); }
+    if (rows.length > 1 && lx1 > lx0) c._last = { src: { x: X0 + lx0, y: Y0 + lr.y0, w: lx1 - lx0 + 1, h: lr.y1 - lr.y0 + 1 },
+      dst: { x: pad + (outW - LB.bw) / 2 - M, y: pad + LB.dy + (lr.y0 - LB.y0) - M, w: LB.bw + 2 * M, h: lr.y1 - lr.y0 + 1 + 2 * M } };
     return c;
+  },
+  sharpen(src) {                                 // 2× high-quality upscale + gentle unsharp mask (pixels only, nothing redrawn)
+    const c = document.createElement('canvas'); c.width = src.width * 2; c.height = src.height * 2; const x = c.getContext('2d', { willReadFrequently: true });
+    x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+    const id = x.getImageData(0, 0, c.width, c.height), s0 = new Uint8ClampedArray(id.data), d = id.data, w = c.width, H = c.height;
+    for (let y = 1; y < H - 1; y++) for (let X = 1; X < w - 1; X++) { const i = (y * w + X) * 4;
+      for (let ch = 0; ch < 3; ch++) { const v = s0[i + ch], bl = (s0[i - 4 + ch] + s0[i + 4 + ch] + s0[i - w * 4 + ch] + s0[i + w * 4 + ch]) / 4; d[i + ch] = v + (v - bl) * 0.6; } }
+    x.putImageData(id, 0, 0); return c;
   },
   fit(a) {                                       // compacted screenshot + smallest circle around all visible information ("ink")
     if (this.cache.has(a.id)) return this.cache.get(a.id);
@@ -1365,7 +1379,7 @@ Kinds.pcircle = {
     let cx = w / 2, cy = h / 2;
     for (let it = 1; it <= 300; it++) { let far = pts[0], fd = -1; for (const p of pts) { const dd = (p[0] - cx) ** 2 + (p[1] - cy) ** 2; if (dd > fd) { fd = dd; far = p; } } cx += (far[0] - cx) / (it + 1); cy += (far[1] - cy) / (it + 1); }
     let r = 1; for (const p of pts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cy));
-    const out = { src, w, h, fill: e.removed || e.inner ? (e.inner || '#1C1C1E') : e.fill, cx, cy, r };
+    const out = { src, w, h, fill: e.removed || e.inner ? (e.inner || '#1C1C1E') : e.fill, cx, cy, r, last: src._last || null, e };
     if (this.cache.size > 40) this.cache.clear(); this.cache.set(a.id, out); return out;
   },
   draw(ctx, l) {
@@ -1375,7 +1389,20 @@ Kinds.pcircle = {
     ctx.beginPath(); ctx.arc(cx, cy, D / 2, 0, Math.PI * 2); ctx.fillStyle = F.fill; ctx.fill();
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, D / 2 - ring, 0, Math.PI * 2); ctx.clip();
     const k = (D / 2 - ring) * 0.9 * clamp(+l.zoom || 1, 0.4, 1.6) / F.r; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(F.src, cx - F.cx * k, cy - F.cy * k, F.w * k, F.h * k);
+    if (k > 1.05 && !F.sharp) F.sharp = Kinds.pcircle.sharpen(F.src);
+    ctx.drawImage(k > 1.05 ? F.sharp : F.src, cx - F.cx * k, cy - F.cy * k, F.w * k, F.h * k);
+    const N = state.profile && state.profile.names && state.profile.names[a.id];
+    if (N && F.last) {                             // verified name row → crisp native text (same words, same colours)
+      const q = F.last.dst, ty = cy + (q.y + q.h / 2 - F.cy) * k, R = D / 2 - ring, dy = Math.abs(ty - cy) + q.h * k * 0.7;
+      ctx.fillStyle = F.fill; ctx.fillRect(cx + (q.x - F.cx) * k - 1, cy + (q.y - F.cy) * k - 1, q.w * k + 2, q.h * k + 2);
+      const maxW = 2 * Math.sqrt(Math.max(0, R * R - dy * dy)) * 0.92;
+      let fs = q.h * k * 1.18; const font = (w2, z) => `${w2} ${z}px ${FONT_UI}`;
+      const meas = z => { ctx.font = font(600, z); const a1 = N.num ? ctx.measureText(N.num + ' ').width : 0; ctx.font = font(700, z); return a1 + ctx.measureText(N.name).width; };
+      if (meas(fs) > maxW) fs *= maxW / meas(fs);
+      const tw = meas(fs); let tx = cx - tw / 2; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      if (N.num) { ctx.font = font(600, fs); ctx.fillStyle = N.cNum; ctx.fillText(N.num + ' ', tx, ty); tx += ctx.measureText(N.num + ' ').width; }
+      ctx.font = font(700, fs); ctx.fillStyle = N.cName; ctx.fillText(N.name, tx, ty);
+    }
     ctx.restore();
     ctx.lineWidth = ring; ctx.strokeStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx, cy, D / 2 - ring / 2, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
@@ -1394,8 +1421,8 @@ Kinds.accent = {                                 // subtle diagonal club-colour 
     const L = l.side === 'left';                   // panels' side: stronger accents there, lighter on the player's side
     const px = L ? W : 0, qx = L ? 0 : W;
     ctx.save(); if (L) { ctx.translate(W, 0); ctx.scale(-1, 1); }
-    band(u * 0.05, u * 0.05, u * 0.7, u * 0.05, 0.55); band(u * 0.14, u * 0.02, u * 0.6, u * 0.018, 0.4);
-    band(W - u * 0.04, H - u * 0.2, u * 0.75, u * 0.06, 0.5); band(W - u * 0.13, H - u * 0.12, u * 0.6, u * 0.02, 0.35);
+    band(u * 0.05, u * 0.05, u * 0.7, u * 0.04, 0.28); band(u * 0.14, u * 0.02, u * 0.6, u * 0.014, 0.2);
+    band(W - u * 0.04, H - u * 0.2, u * 0.75, u * 0.05, 0.25); band(W - u * 0.13, H - u * 0.12, u * 0.6, u * 0.016, 0.18);
     ctx.restore();
   },
 };
@@ -2998,7 +3025,50 @@ const Profile = {
   layer(role) { return state.layers.find(l => l.role === role) || null; },
   hasDesign() { return state.layers.some(l => typeof l.role === 'string' && l.role.startsWith('pf-')); },
   slotIds() { const p = state.profile || {}; return [p.player, p.shot1, p.shot2, p.shot3].filter(Boolean); },
-  sanitize(p, okId) { p = p || {}; return { player: okId(p.player), shot1: okId(p.shot1), shot2: okId(p.shot2), shot3: okId(p.shot3), side: ['left', 'right'].includes(p.side) ? p.side : 'auto' }; },
+  sanitize(p, okId) { p = p || {}; const names = {}, hex = v => /^#[0-9A-F]{6}$/i.test(v);
+    for (const [id, n] of Object.entries(p.names || {})) if (okId(id) && n && typeof n.name === 'string' && n.name.length < 60 && (n.num === '' || /^\d{1,3}$/.test(n.num)) && hex(n.cName) && hex(n.cNum)) names[id] = { num: n.num, name: n.name, cNum: n.cNum, cName: n.cName };
+    return { player: okId(p.player), shot1: okId(p.shot1), shot2: okId(p.shot2), shot3: okId(p.shot3), side: ['left', 'right'].includes(p.side) ? p.side : 'auto', names }; },
+  /* Name row read on the device; kept only when two readings agree, confidence is high, the shirt number passes
+     the digit-shape check and the letter shapes count matches (e.g. a dropped accent is caught) — else pixels stay. */
+  async readName(a) {
+    const P = state.profile; P.names = P.names || {}; if (P.names[a.id] || !StatsOCR.usable()) return;
+    const F = Kinds.pcircle.fit(a); if (!F || !F.last) return; const q = F.last.src, bg = F.fill.match(/\w\w/g).map(h => parseInt(h, 16));
+    const sc = clamp(64 / q.h, 1, 6), sc2 = clamp(100 / q.h, 1, 8), pad = Math.round(q.h * 0.4), box = { x: q.x - pad, y: q.y - pad, w: q.w + 2 * pad, h: q.h + 2 * pad };
+    const src = F.e.canvas.getContext('2d', { willReadFrequently: true }).getImageData(box.x, box.y, box.w, box.h).data;
+    const prep = (hard, S = sc) => { const c = document.createElement('canvas'); c.width = Math.round(box.w * S); c.height = Math.round(box.h * S);
+      const t = document.createElement('canvas'); t.width = box.w; t.height = box.h; const tx = t.getContext('2d'), id = tx.createImageData(box.w, box.h);
+      for (let i = 0; i < box.w * box.h; i++) { const o = i * 4, al = src[o + 3] / 255, dd = al * Math.hypot(src[o] - bg[0], src[o + 1] - bg[1], src[o + 2] - bg[2]);
+        let v = 255 - clamp(dd * (hard ? 3 : 1.6), 0, 255); if (hard) v = v < 150 ? 0 : 255; id.data[o] = id.data[o + 1] = id.data[o + 2] = v; id.data[o + 3] = 255; }
+      tx.putImageData(id, 0, 0); const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.imageSmoothingQuality = 'high'; cx.drawImage(t, 0, 0, c.width, c.height); return c; };
+    let wk; try { wk = await StatsOCR.worker(); } catch (_) { return; }
+    try {
+      await wk.setParameters({ tessedit_pageseg_mode: '7' });
+      const soft = prep(false), hard = prep(true), A = await wk.recognize(soft), B = await wk.recognize(prep(false, sc2));
+      const ta = (A.data.text || '').trim().replace(/\s+/g, ' '), tb = (B.data.text || '').trim().replace(/\s+/g, ' ');
+      const m = ta.match(/^(\d{1,3} )?([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.\- ]{0,40})$/);
+      console.info('[profile] name row read', JSON.stringify([ta, tb, Math.round(A.data.confidence), Math.round(B.data.confidence)]));
+      if (!m || !m[1] || ta !== tb || Math.min(A.data.confidence, B.data.confidence) < 85) return;
+      const num = m[1] ? m[1].trim() : '', name = m[2].trim();
+      const w0 = (A.data.words || [])[0];
+      if (num && (!w0 || !StatsOCR.digitsOk(hard, sc, { x: box.x, y: box.y }, { t: num, x: box.x + w0.bbox.x0 / sc, y: box.y + w0.bbox.y0 / sc, w: (w0.bbox.x1 - w0.bbox.x0) / sc, h: (w0.bbox.y1 - w0.bbox.y0) / sc }))) return;
+      // letter-shape count: components in the screenshot row must equal those of the read text drawn in a sans font
+      const comps = (cv, thr) => { const x = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, H = cv.height, d = x.getImageData(0, 0, W, H).data, on = new Uint8Array(W * H), seen = new Uint8Array(W * H); let n = 0;
+        for (let i = 0; i < W * H; i++) on[i] = d[i * 4] < thr; for (let i = 0; i < W * H; i++) { if (!on[i] || seen[i]) continue; let sz = 0; const st = [i]; seen[i] = 1;
+          while (st.length) { const j = st.pop(), X = j % W, Y = (j / W) | 0; sz++; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k2 = (Y + dy) * W + X + dx; if (X + dx >= 0 && X + dx < W && Y + dy >= 0 && Y + dy < H && on[k2] && !seen[k2]) { seen[k2] = 1; st.push(k2); } } }
+          if (sz > 6) n++; } return n; };
+      const r = document.createElement('canvas'); r.width = Math.round(ta.length * 70 + 40); r.height = 140; const rx = r.getContext('2d'); rx.fillStyle = '#fff'; rx.fillRect(0, 0, r.width, r.height);
+      rx.fillStyle = '#000'; rx.font = `600 90px Arial, ${FONT_UI}`; rx.textBaseline = 'middle'; rx.fillText(ta, 20, 72);
+      console.info('[profile] shape count', comps(hard, 128), comps(r, 128));
+      if (comps(hard, 128) !== comps(r, 128)) return;
+      // colours of number and name, sampled from the screenshot pixels
+      const nx = w0 ? box.x + w0.bbox.x1 / sc : box.x, med = (x0, x1) => { const ch = [[], [], []]; for (let y = q.y; y < q.y + q.h; y++) for (let x = Math.max(q.x, Math.round(x0)); x < Math.min(q.x + q.w, Math.round(x1)); x++) {
+        const o = ((y - box.y) * box.w + (x - box.x)) * 4; if (src[o + 3] > 200 && Math.hypot(src[o] - bg[0], src[o + 1] - bg[1], src[o + 2] - bg[2]) > 90) for (let k2 = 0; k2 < 3; k2++) ch[k2].push(src[o + k2]); }
+        return ch[0].length ? Extract.hex(ch.map(v => v.sort((p2, q2) => p2 - q2)[v.length >> 1])) : '#FFFFFF'; };
+      if (state.profile !== P) return;
+      P.names[a.id] = { num, name, cNum: num ? med(q.x, nx) : '#FFFFFF', cName: med(num ? nx : q.x, q.x + q.w) };
+      History.commit(); Stage.draw(); UI.syncProfile();
+    } catch (_) { /* keep original pixels */ } finally { try { await wk.terminate(); } catch (_) {} }
+  },
   accentColor(a) {                               // club colour from the kit; neutral white when the kit has no strong colour
     const c = a && dominantColor(a); if (!c) return '#FFFFFF';
     const v = c.match(/\w\w/g).map(h => parseInt(h, 16)), mx = Math.max(...v), mn = Math.min(...v);
@@ -3012,13 +3082,13 @@ const Profile = {
     const out = { side: r.side, clear: r.clear, circles: [] }, m = safeMargin(W, H), f = Renderer.footerLayout(MCTX, W, H);
     for (const k of ['player', 'shadeSide', 'shadeBottom']) if (r[k]) out[k] = { ...r[k], role: PROLE[k] };
     if (out.player) out.player.enhance = true;
-    if (out.shadeSide && !r.sidePanel) { out.shadeSide.opacity = 0.3; }
+    if (out.shadeSide && !r.sidePanel) { out.shadeSide.opacity = 0.16; }
     if (out.shadeBottom) out.shadeBottom.opacity = 0.45;
     out.accent = { id: uid('l'), type: 'accent', role: PROLE.accent, name: 'Club colour accents', color: this.accentColor(P.player && Assets.get(P.player)), side: r.side, x: 0, y: 0, visible: true };
     const n = shots.length; if (!n) return out;
     const top = Math.round(m * 0.55), bottom = f.bandTop - Math.round(m * 0.35), avail = bottom - top, ov = 0.07;
     const colW = r.colW || W * 0.5, land = W / H > 1.3;
-    let D = Math.min(avail / (n - (n - 1) * ov), land ? W * 0.3 : W * 0.4, colW * 0.95);
+    let D = Math.min(avail / (n - (n - 1) * ov), land ? W * 0.27 : W * 0.36, colW * 0.88);
     const cx = r.side === 'left' ? Math.min(r.colX + colW / 2, W * 0.27) : Math.max(r.colX + colW / 2, W * 0.73);
     const used = n * D - (n - 1) * ov * D; let y = top + (avail - used) / 2;
     shots.forEach((id, i) => {
@@ -3037,7 +3107,7 @@ const Profile = {
   },
   report() {
     const P = state.profile, out = [];
-    ['shot1', 'shot2', 'shot3'].forEach((k, i) => { const a = P[k] && Assets.get(P[k]); out.push(`Picture ${i + 2}: ` + (!a ? 'not added' : 'placed whole from the original pixels ✓')); });
+    ['shot1', 'shot2', 'shot3'].forEach((k, i) => { const a = P[k] && Assets.get(P[k]); out.push(`Picture ${i + 2}: ` + (!a ? 'not added' : (P.names || {})[a.id] ? 'placed whole; name re-set as sharp text (verified) ✓' : 'placed whole from the original pixels ✓')); });
     return out;
   },
   generate() {
@@ -3049,7 +3119,7 @@ const Profile = {
     UI.toast(miss.length ? 'Design generated — ' + miss.join('; ') + '.' : 'Design generated — ready to Save to Photos.', 6000); return true;
   },
   resetLayout() { if (!this.hasDesign()) { UI.toast('Generate a design first.'); return; } this.compose(); state.selectedId = null; History.commit(); UI.toast('Automatic layout restored.'); },
-  setSlot(k, id) { if (!Assets.get(id)) return; state.profile[k] = id; if (this.hasDesign()) this.compose(); History.commit(); },
+  setSlot(k, id) { const a = Assets.get(id); if (!a) return; state.profile[k] = id; if (this.hasDesign()) this.compose(); History.commit(); if (k !== 'player') this.readName(a); },
   async upload(k, file) {
     try { const a = await Assets.add(file); this.setSlot(k, a.id); UI.toast(`${PSLOT_LABEL[k]} added — original preserved.`); return a; }
     catch (err) { UI.toast(err.message); return null; }
