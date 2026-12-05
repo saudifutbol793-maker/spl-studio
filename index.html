@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.7.1</title>
+<title>ALL ABOUT SPL STUDIO · v0.8</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.7.1</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.8</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -413,6 +413,29 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
         <select id="pfSide"><option value="auto">Auto (opposite the player)</option><option value="right">Right (player on the left)</option><option value="left">Left (player on the right)</option></select>
       </label>
       <p class="tn-note">Each screenshot is placed whole inside its circle from the original pixels (no retyping). Select a circle in Edit for size and content zoom.</p>
+      </details>
+    </section>
+
+    <section class="panel" id="standingsPanel" data-tab="create" hidden>
+      <h2>Competition Standings</h2>
+      <div class="rslot" data-sslot="photo">
+        <div class="slot-thumb">1</div>
+        <div class="slot-meta"><b>Picture 1 · Background photograph</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <div class="rslot" data-sslot="table">
+        <div class="slot-thumb">2</div>
+        <div class="slot-meta"><b>Picture 2 · Standings screenshot</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <div class="info" id="stStatus" style="margin-top:4px">Upload the two pictures, then tap Generate Design. Nothing needs typing.</div>
+      <button class="primary btn-gen" id="btnStGenerate">Generate Design</button>
+      <button class="sm" id="btnStReset" style="width:100%">Reset Layout</button>
+      <details style="margin-top:10px" id="stHlBox"><summary style="font-weight:700;color:var(--navy);cursor:pointer">Highlight clubs (optional)</summary>
+      <p class="tn-note">Tap a row to highlight it. Saudi clubs are highlighted automatically when their names can be read reliably.</p>
+      <div id="stRows" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       </details>
     </section>
 
@@ -658,7 +681,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.7.1' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.8' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -678,7 +701,7 @@ const MODULES = [
   { id: 'rating-info', name: 'Rating & Player Info',    implemented: true, tag: 'PHASE 3' },
   { id: 'three-panel', name: 'Three-Panel Player Profile', implemented: true, tag: 'PHASE 5' },
   { id: 'rating-heat', name: 'Rating & Heat Map',       implemented: true, tag: 'PHASE 4' },
-  { id: 'acl-elite',   name: 'ACL Elite Standings',     implemented: false },
+  { id: 'standings',   name: 'Competition Standings',   implemented: true, tag: 'PHASE 6' },
 ];
 // Scale limits — the ONLY definition. Slider, handles, pinch, Fit/Fill,
 // 100%, project loading and the renderer all go through Layer.clampScale().
@@ -867,6 +890,7 @@ const Assets = {
    ===================================================================== */
 const defaultTransfer = () => ({ player: null, clubA: null, clubB: null, preset: 'OFFICIAL', headline: 'OFFICIAL', underline: false, caps: true,
                                  headColor: 'auto', arrowColor: '#D28149', overlay: 'subtle', logoBg: true, headSpace: 'auto' });
+const defaultStandings = () => ({ photo: null, table: null, hl: [], auto: null });
 const defaultProfile = () => ({ player: null, shot1: null, shot2: null, shot3: null, side: 'auto', names: {} });
 const defaultHeat = () => ({ player: null, ratingShot: null, heatShot: null, side: 'auto' });
 const defaultRating = () => ({ player: null, ratingShot: null, statsShot: null, statsData: null, value: '', color: null, label: 'RATING', name: '', info: '',
@@ -882,6 +906,7 @@ const state = {
   rating: defaultRating(),       // Rating & Player Info inputs
   heat: defaultHeat(),           // Rating & Heat Map inputs
   profile: defaultProfile(),     // Three-Panel Player Profile inputs
+  standings: defaultStandings(), // Competition Standings inputs
 };
 
 /* ---------------------------------------------------------------------
@@ -1321,6 +1346,43 @@ const Extract = {
     }
     let r = 1; for (const p of pts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cy));
     e.circle = { cx, cy, r, pts: pts.filter((_, i) => i % 3 === 0) }; return e.circle;
+  },
+};
+/* Competition Standings: the table's own pixels (logos, names, numbers) on a dark semi-transparent panel;
+   the screenshot's plain card background is blended away; rows found automatically for optional highlighting. */
+Kinds.table = {
+  label: 'Standings panel', cache: new Map(),
+  info(a) {
+    if (this.cache.has(a.id)) return this.cache.get(a.id);
+    const e = Extract.get(a, { on: true, tol: 30 }); if (!e) return null;
+    const b = e.bbox, x0 = b.l, y0 = b.t, w = a.w - b.l - b.r, h = a.h - b.t - b.b;
+    const d = e.canvas.getContext('2d', { willReadFrequently: true }).getImageData(x0, y0, w, h).data, prof = new Float32Array(h);
+    for (let y = 0; y < h; y++) { let n = 0; for (let x = Math.round(w * 0.05); x < w * 0.95; x += 2) { const o = (y * w + x) * 4; if (d[o + 3] > 200 && (d[o] + d[o + 1] + d[o + 2]) / 3 > 150) n++; } prof[y] = n; }
+    let bands = []; const thr = Math.max(2, w * 0.006); for (let y = 0; y < h; y++) if (prof[y] > thr) { const B = bands[bands.length - 1]; if (B && y - B.y1 <= 2) B.y1 = y; else bands.push({ y0: y, y1: y }); }
+    bands = bands.filter(B => B.y1 - B.y0 >= 3);
+    const hs = bands.map(B => B.y1 - B.y0 + 1).sort((p, q) => p - q), mh = hs[hs.length >> 1] || 10;
+    const rows = []; for (const B of bands) { const R = rows[rows.length - 1]; if (R && B.y0 - R.y1 < mh * 0.45) R.y1 = B.y1; else rows.push({ y0: B.y0, y1: B.y1 }); }
+    const rr = rows.map((R, i) => ({ y0: i ? (rows[i - 1].y1 + R.y0) / 2 : Math.max(0, R.y0 - mh * 0.5), y1: i < rows.length - 1 ? (R.y1 + rows[i + 1].y0) / 2 : Math.min(h, R.y1 + mh * 0.5) }));
+    const out = { e, x0, y0, w, h, rows: rr };
+    if (this.cache.size > 20) this.cache.clear(); this.cache.set(a.id, out); return out;
+  },
+  geo(l) { const a = Assets.get(l.assetId), I = a && this.info(a); if (!I) return null; const W = 100 * l.scale, pad = W * 0.03, k = (W - 2 * pad) / I.w; return { a, I, W, pad, k, H: I.h * k + 2 * pad }; },
+  rect(l) { const g = Kinds.table.geo(l); return { x: l.x, y: l.y, w: g ? g.W : 100 * l.scale, h: g ? g.H : 10 }; },
+  get(l) { return l.scale; }, set(l, s2) { l.scale = s2; }, min() { return 2; }, max() { return 19; },
+  ok(l) { return !!Assets.get(l.assetId); },
+  draw(ctx, l) {
+    const g = Kinds.table.geo(l); if (!g) return; const { I, W, H, pad, k } = g, x = l.x, y = l.y, rad = Math.min(W * 0.03, 28);
+    ctx.save();
+    roundRectPath(ctx, x, y, W, H, rad); ctx.fillStyle = I.e.removed ? 'rgba(10,12,32,0.72)' : I.e.fill; ctx.fill();
+    const hl = (state.standings && state.standings.table === l.assetId ? state.standings.hl : []) || [];
+    for (const i of hl) { const R = I.rows[i]; if (!R) continue; const ry = y + pad + R.y0 * k, rh = (R.y1 - R.y0) * k;
+      ctx.fillStyle = 'rgba(210,129,73,0.16)'; ctx.fillRect(x + pad * 0.5, ry, W - pad, rh); ctx.fillStyle = BRAND.gold; ctx.fillRect(x + pad * 0.5, ry + rh * 0.12, Math.max(3, W * 0.006), rh * 0.76); }
+    ctx.imageSmoothingQuality = 'high';
+    if (k > 1.05) { if (!I.sharp) { const c = document.createElement('canvas'); c.width = I.w; c.height = I.h; c.getContext('2d').drawImage(I.e.canvas, I.x0, I.y0, I.w, I.h, 0, 0, I.w, I.h); I.sharp = Kinds.pcircle.sharpen(c); }
+      ctx.drawImage(I.sharp, x + pad, y + pad, I.w * k, I.h * k); }      // small screenshot: 2× upscale + gentle sharpening, pixels only
+    else ctx.drawImage(I.e.canvas, I.x0, I.y0, I.w, I.h, x + pad, y + pad, I.w * k, I.h * k);
+    ctx.lineWidth = Math.max(1.5, W * 0.0016); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; roundRectPath(ctx, x, y, W, H, rad); ctx.stroke();
+    ctx.restore();
   },
 };
 /* Three-Panel Player Profile: one screenshot per circle, its own pixels on its own card colour, white ring. */
@@ -1937,7 +1999,7 @@ const Saved = {
 };
 const History = {
   stack: [], index: -1,
-  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer, rating: state.rating, heat: state.heat, profile: state.profile }); },
+  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer, rating: state.rating, heat: state.heat, profile: state.profile, standings: state.standings }); },
   commit() {
     state.layers.forEach(Layer.constrain);   // text can never be committed outside the safe margins
     const snap = this.snapshot();
@@ -1953,7 +2015,7 @@ const History = {
     this.index = i;
     const s = JSON.parse(this.stack[i]);
     state.preset = s.preset; state.layers = s.layers; state.transfer = { ...defaultTransfer(), ...(s.transfer || {}) }; state.footer = s.footer || 'band';
-    state.rating = { ...defaultRating(), ...(s.rating || {}) }; state.heat = { ...defaultHeat(), ...(s.heat || {}) }; state.profile = { ...defaultProfile(), ...(s.profile || {}) };
+    state.rating = { ...defaultRating(), ...(s.rating || {}) }; state.heat = { ...defaultHeat(), ...(s.heat || {}) }; state.profile = { ...defaultProfile(), ...(s.profile || {}) }; state.standings = { ...defaultStandings(), ...(s.standings || {}) };
     if (!sel()) state.selectedId = null;
     Stage.fit(); UI.refresh();
     AutoSave.schedule();
@@ -2275,14 +2337,14 @@ const Actions = {
   },
   /* ---- Memory management ---- */
   assetUsage(id) {
-    if (state.layers.some(l => l.assetId === id || l.heatId === id) || [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds()].includes(id)) return 'design';
+    if (state.layers.some(l => l.assetId === id || l.heatId === id) || [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds()].includes(id)) return 'design';
     if (History.referencedAssetIds().has(id)) return 'history';
     return 'unused';
   },
   purgeUnused() {
     const keep = History.referencedAssetIds();
     state.layers.forEach(l => l.assetId && keep.add(l.assetId));
-    [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds()].forEach(id => keep.add(id));
+    [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds()].forEach(id => keep.add(id));
     let n = 0;
     for (const a of Assets.all()) if (!keep.has(a.id) && Assets.release(a.id)) n++;
     UI.refresh();
@@ -2309,7 +2371,7 @@ const Actions = {
         savedAt: new Date().toISOString(),
         canvas: { preset: state.preset, width: p.w, height: p.h }, exportScale: state.exportScale,
         layers: JSON.parse(JSON.stringify(state.layers)), assets,
-        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)) },
+        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)), standings: JSON.parse(JSON.stringify(state.standings)) },
         footer: state.footer,
       };
       const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
@@ -2362,7 +2424,7 @@ const Actions = {
         logoBg: t.logoBg !== false, headSpace: (t.headSpace === 'auto' || t.headSpace == null) ? 'auto' : clamp(+t.headSpace || 0, 0, 0.6) };
       state.footer = proj.footer === 'integrated' ? 'integrated' : 'band';
       if (!proj.modules) { state.transfer.preset = 'OFFICIAL'; state.transfer.headline = 'OFFICIAL'; }
-      state.rating = Rating.sanitize(proj.modules?.rating, okId); state.heat = HeatMap.sanitize(proj.modules?.heat, okId); state.profile = Profile.sanitize(proj.modules?.profile, okId);
+      state.rating = Rating.sanitize(proj.modules?.rating, okId); state.heat = HeatMap.sanitize(proj.modules?.heat, okId); state.profile = Profile.sanitize(proj.modules?.profile, okId); state.standings = Standings.sanitize(proj.modules?.standings, okId);
       if (MODULES.some(m => m.id === proj.modules?.active && m.implemented)) state.module = proj.modules.active;
       state.selectedId = null; TextLayout.cache.clear();
       Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
@@ -2418,6 +2480,7 @@ const Actions = {
     TextLayout.cache.clear();
     if (Transfer.hasDesign()) { Transfer.compose({ keepHeadlineStyle: true }); UI.toast(`Transfer layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     else if (Rating.hasDesign()) { Rating.compose(); UI.toast(`Rating layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
+    else if (Standings.hasDesign()) { Standings.compose(); UI.toast(`Standings layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     else if (Profile.hasDesign()) { Profile.compose(); UI.toast(`Profile layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     else if (HeatMap.hasDesign()) { HeatMap.compose(); UI.toast(`Heat map layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     Stage.fit(); History.commit();
@@ -2529,6 +2592,11 @@ function sanitizeLayer(l) {
       ...(okColor(l.color) ? { color: l.color } : {}), ...(Number.isFinite(+l.shaft) && l.shaft ? { shaft: clamp(+l.shaft, 0.1, 0.8) } : {}) };
     n.scale = Layer.clampScale(n, +l.scale);
     return n;
+  }
+  if (type === 'table') {
+    if (!Assets.get(l.assetId)) return null;
+    const n = { ...base, type, assetId: l.assetId, name: base.name || 'Standings panel', scale: 1 };
+    n.scale = Layer.clampScale(n, +l.scale); return n;
   }
   if (type === 'pcircle') {
     if (!Assets.get(l.assetId)) return null;
@@ -2689,9 +2757,9 @@ const AutoSave = {
   schedule() { if (!this.db || this.restoring) return; clearTimeout(this.t); this.t = setTimeout(() => this.save(), 1200); },
   async save() {
     if (!this.db) return false;
-    const used = new Set([...state.layers.flatMap(l => [l.assetId, l.heatId]).filter(Boolean), ...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds()]);
+    const used = new Set([...state.layers.flatMap(l => [l.assetId, l.heatId]).filter(Boolean), ...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds()]);
     const rec = { v: 1, savedAt: Date.now(), preset: state.preset, footer: state.footer, module: state.module, exportScale: state.exportScale,
-      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)),
+      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)), standings: JSON.parse(JSON.stringify(state.standings)),
       assets: Assets.all().filter(a => used.has(a.id)).map(a => ({ id: a.id, name: a.name, type: a.type, lastModified: a.file.lastModified, blob: a.file })) };
     try { await this.req('readwrite', st => st.put(rec, 'current')); this.lastSavedAt = rec.savedAt; return true; }
     catch (e) { console.warn('[autosave]', e && e.message); return false; }
@@ -2713,7 +2781,7 @@ const AutoSave = {
       state.layers = (rec.layers || []).map(sanitizeLayer).filter(Boolean);
       const t = rec.transfer || {}, okId = id => (id && Assets.get(id)) ? id : null;
       state.transfer = { ...defaultTransfer(), ...t, player: okId(t.player), clubA: okId(t.clubA), clubB: okId(t.clubB) };
-      state.rating = Rating.sanitize(rec.rating, okId); state.heat = HeatMap.sanitize(rec.heat, okId); state.profile = Profile.sanitize(rec.profile, okId);
+      state.rating = Rating.sanitize(rec.rating, okId); state.heat = HeatMap.sanitize(rec.heat, okId); state.profile = Profile.sanitize(rec.profile, okId); state.standings = Standings.sanitize(rec.standings, okId);
       TextLayout.cache.clear(); Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
       UI.toast('Your last design was restored.');
       return true;
@@ -2884,7 +2952,7 @@ const Transfer = {
       ? { tracking: old.headline.tracking, lineHeight: old.headline.lineHeight, underline: old.headline.underline, caps: old.headline.caps,
           ...(old.headline.color ? { color: old.headline.color } : {}) } : {};
     const plan = this.plan(p.w, p.h, t, style);
-    const keep = state.layers.filter(l => !/^(tn|rt|hm|pf)-/.test(typeof l.role === 'string' ? l.role : ''));
+    const keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : ''));
     const add = [];
     for (const k of ['player', 'shadeLeft', 'shadeTop', 'shadeBottom', 'arrow', 'clubA', 'clubB', 'headline']) {
       const l = plan[k]; if (!l) continue;
@@ -3019,6 +3087,81 @@ const Transfer = {
    name, info line and statistics beneath it · footer printed over the photo.
    Every number comes from the user's typing; screenshots are references.
    ===================================================================== */
+const SROLE = Object.freeze({ photo: 'st-photo', shade: 'st-shadeBottom', table: 'st-table' });
+const SAUDI_CLUBS = ['al hilal', 'al nassr', 'al ittihad', 'al ahli', 'al qadsiah', 'al qadisiyah', 'al shabab', 'al ettifaq', 'al taawoun', 'al fateh', 'al fayha', 'al feiha', 'al khaleej',
+  'al riyadh', 'al okhdood', 'al akhdoud', 'al kholood', 'al hazem', 'al najma', 'neom', 'damac', 'al raed', 'al orobah', 'al wehda', 'al ahli saudi', 'al hilal saudi', 'al nassr saudi', 'al ittihad saudi'];
+const Standings = {
+  layer(role) { return state.layers.find(l => l.role === role) || null; },
+  hasDesign() { return state.layers.some(l => typeof l.role === 'string' && l.role.startsWith('st-')); },
+  slotIds() { const s2 = state.standings || {}; return [s2.photo, s2.table].filter(Boolean); },
+  sanitize(x, okId) { x = x || {}; return { photo: okId(x.photo), table: okId(x.table), hl: Array.isArray(x.hl) ? x.hl.filter(i => Number.isInteger(i) && i >= 0 && i < 60).slice(0, 60) : [], auto: x.auto === true ? true : null }; },
+  plan(W, H) {
+    const S = state.standings, pa = S.photo && Assets.get(S.photo), ta = S.table && Assets.get(S.table), m = safeMargin(W, H), f = Renderer.footerLayout(MCTX, W, H), out = {};
+    if (pa) {                                    // full-canvas cover; subject kept in frame, top preserved
+      const l = Layer.create(pa, { role: SROLE.photo, name: 'Background photo — ' + pa.name, cover: true, enhance: true });
+      const sc = Math.max(W / pa.w, H / pa.h); l.scale = Layer.clampScale(l, sc); const est = Subject.find(pa), w = pa.w * sc;
+      l.x = clamp(W / 2 - (est ? est.x : 0.5) * w, W - w, 0); l.y = 0; out.photo = l;
+    }
+    if (ta) {
+      const I = Kinds.table.info(ta), bottom = f.bandTop - Math.round(m * 0.5), land = W / H > 1.3;
+      let Wp = W - 2 * Math.round(m * 0.8); if (land) Wp = Math.min(Wp, W * 0.55);
+      const tl = { id: uid('l'), type: 'table', role: SROLE.table, assetId: ta.id, name: 'Standings panel — ' + ta.name, x: 0, y: 0, scale: Wp / 100, visible: true };
+      const maxH = (bottom - m * 0.6) * (land ? 0.98 : 0.86); let r = Kinds.table.rect(tl);
+      if (r.h > maxH) { tl.scale *= maxH / r.h; r = Kinds.table.rect(tl); }
+      tl.scale = Layer.clampScale(tl, tl.scale); r = Kinds.table.rect(tl);
+      tl.x = Math.round(land ? W - m * 0.8 - r.w : (W - r.w) / 2); tl.y = Math.round(bottom - r.h); out.table = tl;
+      out.shade = Layer.createShade({ role: SROLE.shade, name: 'Contrast overlay · bottom', edge: 'bottom', size: Math.min(1, (H - tl.y) / H + 0.12), opacity: 0.55 });
+    }
+    return out;
+  },
+  compose() {
+    const p = preset(), old = {}; for (const [k, role] of Object.entries(SROLE)) old[k] = this.layer(role);
+    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
+    for (const k of ['photo', 'shade', 'table']) { const l = plan[k]; if (!l) continue; if (old[k]) l.id = old[k].id; add.push(l); }
+    state.layers = [...keep, ...add]; state.footer = 'integrated'; TextLayout.cache.clear(); return plan;
+  },
+  generate() {
+    const S = state.standings;
+    if (!S.table) { UI.toast('Add the standings screenshot (Picture 2) first.'); return false; }
+    this.compose(); state.selectedId = null; History.commit();
+    UI.toast(S.photo ? 'Design generated — ready to Save to Photos.' : 'Design generated — Picture 1 missing.', 5000); return true;
+  },
+  resetLayout() { if (!this.hasDesign()) { UI.toast('Generate a design first.'); return; } this.compose(); state.selectedId = null; History.commit(); UI.toast('Automatic layout restored.'); },
+  toggle(i) { const S = state.standings, h = new Set(S.hl); h.has(i) ? h.delete(i) : h.add(i); S.hl = [...h].sort((p, q) => p - q); S.auto = null; History.commit(); },
+  setSlot(k, id) {
+    const a = Assets.get(id); if (!a) return; state.standings[k] = id;
+    if (k === 'table') { state.standings.hl = []; state.standings.auto = null; this.rowNames = null; this.autoSaudi(a); }
+    if (this.hasDesign()) this.compose(); History.commit();
+  },
+  async upload(k, file) {
+    try { const a = await Assets.add(file); this.setSlot(k, a.id); UI.toast(`${k === 'photo' ? 'Background photograph' : 'Standings screenshot'} added — original preserved.`); return a; }
+    catch (err) { UI.toast(err.message); return null; }
+  },
+  /* Saudi clubs highlighted automatically only when a row's club name is read twice identically and matches a known
+     Saudi club name exactly; otherwise nothing is highlighted (tap rows to choose). Styling only — no data changes. */
+  async autoSaudi(a) {
+    const I = Kinds.table.info(a); if (!I || !StatsOCR.usable()) return;
+    let wk; try { wk = await StatsOCR.worker(); } catch (_) { return; }
+    try {
+      const read = async (S, hard) => { const c = document.createElement('canvas'); c.width = Math.round(I.w * S); c.height = Math.round(I.h * S);
+        const t = document.createElement('canvas'); t.width = I.w; t.height = I.h; const tx = t.getContext('2d'), src = I.e.canvas.getContext('2d', { willReadFrequently: true }).getImageData(I.x0, I.y0, I.w, I.h).data, id = tx.createImageData(I.w, I.h);
+        for (let i = 0; i < I.w * I.h; i++) { const o = i * 4, al = src[o + 3] / 255, lum = al * (src[o] + src[o + 1] + src[o + 2]) / 3; let v = 255 - clamp((lum - 60) * 1.6, 0, 255); if (hard) v = v < 150 ? 0 : 255; id.data[o] = id.data[o + 1] = id.data[o + 2] = v; id.data[o + 3] = 255; }
+        tx.putImageData(id, 0, 0); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0, c.width, c.height);
+        const r = await wk.recognize(c), words = [];
+        for (const b of r.data.blocks || []) for (const p of b.paragraphs) for (const ln of p.lines) for (const w of ln.words) words.push({ t: w.text, c: w.confidence, cy: (w.bbox.y0 + w.bbox.y1) / 2 / S });
+        return I.rows.map(R => words.filter(w => w.cy >= R.y0 && w.cy < R.y1 && w.c >= 80).map(w => w.t).join(' ')); };
+      const s1 = clamp(1500 / I.w, 1, 3), A = await read(s1, false), B = await read(s1 * 1.4, true);
+      const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-‐]/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\b(fc|sfc|club|saudi club)\b/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(w => w.length > 2 || w === 'al').join(' ');
+      if (state.standings.table !== a.id) return;
+      const names = A.map((t, i) => norm(t) === norm(B[i]) ? norm(t) : null); this.rowNames = names;
+      const hl = names.map((n, i) => n && SAUDI_CLUBS.includes(n) ? i : -1).filter(i => i >= 0);
+      console.info('[standings] rows', JSON.stringify(names));
+      const seen = names.filter(n => n && n.length >= 4), sau = seen.filter(n => SAUDI_CLUBS.includes(n)).length, domestic = sau >= 0.6 * I.rows.length || (seen.length >= 5 && sau / seen.length >= 0.6);
+      if (hl.length && !domestic && state.standings.auto !== false && !state.standings.hl.length) { state.standings.hl = hl; state.standings.auto = true; History.commit(); }
+      UI.syncStandings(); Stage.draw();
+    } catch (_) { } finally { try { await wk.terminate(); } catch (_) {} }
+  },
+};
 const PROLE = Object.freeze({ player: 'pf-player', accent: 'pf-accent', shadeSide: 'pf-shadeSide', shadeBottom: 'pf-shadeBottom', c1: 'pf-c1', c2: 'pf-c2', c3: 'pf-c3' });
 const PSLOT_LABEL = { player: 'Player photograph', shot1: 'Top panel screenshot', shot2: 'Middle panel screenshot', shot3: 'Bottom panel screenshot' };
 const Profile = {
@@ -3100,7 +3243,7 @@ const Profile = {
   },
   compose() {
     const p = preset(), old = {}; for (const [k, role] of Object.entries(PROLE)) old[k] = this.layer(role);
-    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
+    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
     for (const k of ['player', 'accent', 'shadeSide', 'shadeBottom']) { const l = plan[k]; if (!l) continue; if (old[k]) l.id = old[k].id; add.push(l); }
     plan.circles.forEach((l, i) => { const o = old['c' + (i + 1)]; if (o) { l.id = o.id; if (o.type === 'pcircle' && o.assetId === l.assetId) l.zoom = o.zoom; } add.push(l); });
     state.layers = [...keep, ...add]; state.footer = 'integrated'; TextLayout.cache.clear(); return plan;
@@ -3151,7 +3294,7 @@ const HeatMap = {
   },
   compose() {
     const p = preset(), old = {}; for (const [k, role] of Object.entries(HROLE)) old[k] = this.layer(role);
-    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
+    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
     for (const k of ['player', 'shadeSide', 'shadeBottom', 'medal']) { const l = plan[k]; if (!l) continue;
       if (old[k]) { l.id = old[k].id; if (k === 'medal' && old[k].type === 'hmedal') { l.bgOn = old[k].bgOn; l.tol = old[k].tol; l.zoom = old[k].zoom; } }
       add.push(l); }
@@ -3277,7 +3420,7 @@ const Rating = {
     const p = preset(), old = {};
     for (const [k, role] of Object.entries(RROLE)) old[k] = this.layer(role);
     const plan = this.plan(p.w, p.h);
-    const keep = state.layers.filter(l => !/^(tn|rt|hm|pf)-/.test(typeof l.role === 'string' ? l.role : ''));
+    const keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : ''));
     const add = [];
     for (const k of ['player', 'shadeSide', 'shadeBottom', 'card', 'medal']) {
       const l = plan[k]; if (!l) continue;
@@ -3388,6 +3531,19 @@ const UI = {
     });
 
     // Transfer News panel
+    // Competition Standings panel
+    document.querySelectorAll('[data-sslot]').forEach(el => {
+      const k = el.dataset.sslot, input = el.querySelector('input[type=file]');
+      el.querySelector('[data-pick]').onclick = () => input.click();
+      input.addEventListener('change', async () => { if (input.files[0]) await Standings.upload(k, input.files[0]); input.value = ''; });
+      el.querySelector('[data-lib]').addEventListener('change', e => { if (e.target.value) Standings.setSlot(k, e.target.value); });
+      el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('over'); });
+      el.addEventListener('dragleave', () => el.classList.remove('over'));
+      el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) Standings.upload(k, f); });
+    });
+    $('#stRows').addEventListener('click', e => { const b = e.target.closest('[data-row]'); if (b) Standings.toggle(+b.dataset.row); });
+    $('#btnStGenerate').onclick = async () => { await Fonts.ready; Standings.generate(); };
+    $('#btnStReset').onclick = () => Standings.resetLayout();
     // Three-Panel Player Profile panel
     document.querySelectorAll('[data-pslot]').forEach(el => {
       const k = el.dataset.pslot, input = el.querySelector('input[type=file]');
@@ -3658,13 +3814,14 @@ const UI = {
     $('#btnRedo').disabled = !History.canRedo();
     $('#emptyHint').style.display = state.layers.length ? 'none' : 'flex';
     $('#emptyHint').textContent = state.module === 'transfer' ? 'ADD THE PLAYER PHOTO + BOTH CLUB LOGOS, THEN TAP GENERATE DESIGN'
-      : state.module === 'rating-info' || state.module === 'rating-heat' ? 'ADD THE THREE PICTURES, THEN TAP GENERATE DESIGN' : state.module === 'three-panel' ? 'ADD THE FOUR PICTURES, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
+      : state.module === 'rating-info' || state.module === 'rating-heat' ? 'ADD THE THREE PICTURES, THEN TAP GENERATE DESIGN' : state.module === 'three-panel' ? 'ADD THE FOUR PICTURES, THEN TAP GENERATE DESIGN' : state.module === 'standings' ? 'ADD THE PHOTO + STANDINGS SCREENSHOT, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
     document.querySelectorAll('.module').forEach(b => b.classList.toggle('active', b.dataset.module === state.module));
     $('#transferPanel').hidden = state.module !== 'transfer';
     $('#ratingPanel').hidden = state.module !== 'rating-info';
     $('#heatPanel').hidden = state.module !== 'rating-heat';
     $('#profilePanel').hidden = state.module !== 'three-panel';
-    this.syncRating(); this.syncHeat(); this.syncProfile();
+    $('#standingsPanel').hidden = state.module !== 'standings';
+    this.syncRating(); this.syncHeat(); this.syncProfile(); this.syncStandings();
     this.syncTransfer();
     this.syncFooterWarn();
     const dirty = Saved.dirty();
@@ -3697,6 +3854,25 @@ const UI = {
     $('#btnSwap').disabled = !t.clubA && !t.clubB;
     $('#btnResetLayout').disabled = !Transfer.hasDesign();
     $('#btnGenerate').textContent = Transfer.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
+  },
+  syncStandings() {
+    const S = state.standings, all = Assets.all();
+    document.querySelectorAll('[data-sslot]').forEach(el => {
+      const k = el.dataset.sslot, a = S[k] && Assets.get(S[k]);
+      el.classList.toggle('filled', !!a);
+      const th = el.querySelector('.slot-thumb'), want = a ? a.id : '';
+      if (th.dataset.asset !== want) { th.dataset.asset = want; th.innerHTML = a ? thumbHTML(a) : ({ photo: '1', table: '2' })[k]; paintThumbs(th); }
+      el.querySelector('.slot-name').textContent = a ? `${a.name} · ${a.w} × ${a.h}` : 'Not chosen';
+      const sl = el.querySelector('[data-lib]'), opts = `<option value="">or use uploaded…</option>` + all.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+      if (sl._o !== opts) { sl.innerHTML = opts; sl._o = opts; } sl.value = ''; sl.disabled = !all.length;
+    });
+    $('#btnStReset').disabled = !Standings.hasDesign(); $('#btnStGenerate').textContent = Standings.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
+    const ta = S.table && Assets.get(S.table), I = ta && Kinds.table.info(ta), names = Standings.rowNames || [];
+    const html = I ? I.rows.map((R, i) => `<button class="sm${S.hl.includes(i) ? ' primary' : ''}" data-row="${i}">${S.hl.includes(i) ? '★ ' : ''}${esc(names[i] ? names[i].replace(/\b\w/g, c => c.toUpperCase()) : 'Row ' + (i + 1))}</button>`).join('') : '';
+    if ($('#stRows')._h !== html) { $('#stRows').innerHTML = html; $('#stRows')._h = html; }
+    const st = !ta ? 'Upload the two pictures, then tap Generate Design. Nothing needs typing.'
+      : `Picture 2: ${I ? I.rows.length + ' rows found' : 'too large to process'} · table used from the original pixels ✓` + (S.auto ? ' · Saudi clubs highlighted automatically' : '');
+    if ($('#stStatus').textContent !== st) $('#stStatus').textContent = st;
   },
   syncProfile() {
     const P = state.profile, all = Assets.all();
@@ -3778,7 +3954,7 @@ const UI = {
   },
   syncAssets() {
     const hist = History.referencedAssetIds();
-    const slots = [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds()];
+    const slots = [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds()];
     const usage = a => (state.layers.some(l => l.assetId === a.id) || slots.includes(a.id)) ? 'design' : hist.has(a.id) ? 'history' : 'unused';
     const badge = { design: '<span class="badge use">IN DESIGN</span>', history: '<span class="badge hist">IN UNDO HISTORY</span>', unused: '<span class="badge free">UNUSED</span>' };
     const all = Assets.all(), unused = all.filter(a => usage(a) === 'unused');
@@ -3801,7 +3977,7 @@ const UI = {
     const rows = [...state.layers].reverse().map((l, ri) => {
       const a = Layer.isImage(l) && Assets.get(l.assetId), i = state.layers.length - 1 - ri;
       const tile = t => `<div style="width:34px;height:34px;border-radius:5px;background:#F1F2F6;display:flex;align-items:center;justify-content:center;color:${BRAND.navy};font-weight:900;font-size:15px">${t}</div>`;
-      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'accent' ? tile('⟋') : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : (l.type === 'medal' || l.type === 'card' || l.type === 'hmedal' || l.type === 'pcircle') && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : tile('?');
+      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'accent' ? tile('⟋') : l.type === 'table' && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : (l.type === 'medal' || l.type === 'card' || l.type === 'hmedal' || l.type === 'pcircle') && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : tile('?');
       return `<div class="layer ${l.id === state.selectedId ? 'sel' : ''} ${l.visible ? '' : 'hidden'}" data-layer="${l.id}">
         ${thumb}
         <div class="lname" title="${esc(l.name)}">${esc(l.name)}</div>
@@ -3963,7 +4139,7 @@ UI.runDiag();         // self-test image loading on this device
 AutoSave.init().then(ok => ok && AutoSave.restore()).catch(() => {}).then(() => UI.runDiag());
 
 // Read-only hook for automated QC tests and future module development.
-window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, StatsOCR, HeatMap, Profile, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
+window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, StatsOCR, HeatMap, Profile, Standings, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
 })();
 </script>
 </body>
