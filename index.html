@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.9.1</title>
+<title>ALL ABOUT SPL STUDIO · v1.0</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.9.1</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 1.0</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -613,8 +613,14 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
       <h2>Export</h2>
       <label class="field">Resolution
         <select id="exportScale">
-          <option value="1">1× — exact canvas size</option>
-          <option value="2">2× — high-resolution</option>
+          <option value="2">High resolution — 2× (e.g. 2160 × 2700)</option>
+          <option value="1">Standard — 1× (e.g. 1080 × 1350)</option>
+        </select>
+      </label>
+      <label class="field">Photo enhancement
+        <select id="photoEnhance">
+          <option value="auto">Auto — gentle, adapted to each photo</option>
+          <option value="off">Off — original photo pixels only</option>
         </select>
       </label>
       <button class="primary export-btn" id="btnExport">Export PNG</button>
@@ -710,7 +716,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.9.1' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '1.0' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -930,7 +936,9 @@ const state = {
   preset: DEFAULT_PRESET,
   layers: [],         // bottom → top
   selectedId: null,
-  exportScale: 1,
+  exportScale: 2,
+  exportScaleSet: false,
+  photoEnhance: 'auto',
   module: 'transfer', // active module panel (UI only)
   footer: 'band',     // 'band' = white footer strip · 'integrated' = footer printed over the photo
   transfer: defaultTransfer(),   // Transfer News inputs (part of undo history + project)
@@ -1042,8 +1050,11 @@ const Kinds = {
     draw(ctx, l) {
       const a = Assets.get(l.assetId); if (!a) return;
       const r = Layer.rect(l);
-      if (l.enhance && 'filter' in ctx) ctx.filter = l.backdrop ? 'blur(28px) brightness(0.6) saturate(1.1)' : 'brightness(1.05) contrast(1.06) saturate(1.02)';
-      ctx.drawImage(BgRemove.source(l, a), l.crop.l, l.crop.t, Layer.srcW(l), Layer.srcH(l), r.x, r.y, r.w, r.h);
+      const src = BgRemove.source(l, a); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const P = Photo.isMain(l) ? Photo.get(ctx, l, a, src, r) : null;
+      if (P) { ctx.drawImage(P, r.x, r.y, r.w, r.h); return; }      // processed once at output size (see Photo)
+      if (l.enhance && 'filter' in ctx && (l.backdrop || state.photoEnhance !== 'off')) ctx.filter = l.backdrop ? 'blur(28px) brightness(0.6) saturate(1.1)' : 'brightness(1.05) contrast(1.06) saturate(1.02)';
+      ctx.drawImage(src, l.crop.l, l.crop.t, Layer.srcW(l), Layer.srcH(l), r.x, r.y, r.w, r.h);
       if (l.enhance && 'filter' in ctx) ctx.filter = 'none';
     },
   },
@@ -2191,6 +2202,80 @@ const History = {
    RENDERER — one function draws both the preview and the export,
    so the PNG is pixel-identical to the preview at 1×.
    ===================================================================== */
+/* PHOTO PIPELINE — the module's main photograph only (roles ending in -player / -photo). Source = the original
+   upload at full resolution (never a thumbnail). It is resampled once, in halving steps, straight to the pixel size it
+   occupies in the output (no repeated resizing), then a gentle, photo-adapted correction is applied:
+   levels (only if the photo is flat), exposure (only if clearly too dark / bright) and a light unsharp mask whose
+   strength follows the photo's own sharpness — much weaker when the photo has to be enlarged (no invented detail).
+   One tone curve for all three channels: hues, skin tones, kits and badges keep their colours; nothing is generated. */
+const Photo = {
+  stats: new Map(), cache: new Map(), timer: null, wanted: null,
+  isMain(l) { return typeof l.role === 'string' && /-(player|photo)$/.test(l.role) && !l.backdrop; },
+  clear() { for (const v of this.cache.values()) { v.c.width = v.c.height = 0; } this.cache.clear(); },
+  analyze(a) {
+    if (this.stats.has(a.id)) return this.stats.get(a.id);
+    const S = 400 / Math.max(a.w, a.h), w = Math.max(16, Math.round(a.w * Math.min(1, S))), h = Math.max(16, Math.round(a.h * Math.min(1, S)));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(a.img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, hist = new Uint32Array(256), L = new Float32Array(w * h); let sum = 0;
+    for (let i = 0; i < w * h; i++) { const v = 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]; L[i] = v; hist[v | 0]++; sum += v; }
+    const pct = q => { let n = 0, t = q * w * h; for (let i = 0; i < 256; i++) { n += hist[i]; if (n >= t) return i / 255; } return 1; };
+    const p1 = pct(0.01), p99 = pct(0.99), mean = sum / (w * h) / 255;
+    let lap = 0; for (let y = 1; y < h - 1; y++) for (let X = 1; X < w - 1; X++) { const i = y * w + X; lap += Math.abs(4 * L[i] - L[i - 1] - L[i + 1] - L[i - w] - L[i + w]); }
+    const sharp = lap / ((w - 2) * (h - 2)) / (255 * Math.max(0.2, p99 - p1));
+    // gentle corrections (each one only when the photo needs it)
+    const lo = p1 > 0.02 ? Math.min(0.05, p1) * 0.7 : 0, hi = p99 < 0.97 ? 1 - (1 - Math.max(0.9, p99)) * 0.7 : 1;
+    const m2 = clamp((mean - lo) / (hi - lo), 0.01, 0.99);
+    const gamma = m2 < 0.36 ? clamp(Math.log(0.41) / Math.log(m2), 0.84, 1) : m2 > 0.64 ? clamp(Math.log(0.58) / Math.log(m2), 1, 1.08) : 1;
+    const out = { p1, p99, mean, sharp, lo, hi, gamma, amount: clamp(0.55 - sharp * 4, 0.22, 0.45) };
+    this.stats.set(a.id, out); return out;
+  },
+  build(l, a, src, sw, sh, outW, outH) {
+    const st = this.analyze(a), up = outW / sw;
+    let cur = src, cx0 = l.crop.l, cy0 = l.crop.t, cw = sw, ch = sh;
+    while (cw > outW * 2 && ch > outH * 2) {      // halving steps keep fine detail without aliasing
+      const c = document.createElement('canvas'); c.width = Math.round(cw / 2); c.height = Math.round(ch / 2);
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(cur, cx0, cy0, cw, ch, 0, 0, c.width, c.height);
+      if (cur !== src) cur.width = cur.height = 0; cur = c; cx0 = 0; cy0 = 0; cw = c.width; ch = c.height;
+    }
+    const out = document.createElement('canvas'); out.width = outW; out.height = outH;
+    const x = out.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(cur, cx0, cy0, cw, ch, 0, 0, outW, outH);
+    if (cur !== src) cur.width = cur.height = 0;
+    const amount = up > 1.3 ? 0.1 : up > 1.05 ? Math.min(st.amount, 0.2) : st.amount;
+    const tone = st.lo > 0 || st.hi < 1 || st.gamma !== 1;
+    if (!tone && amount < 0.05) return out;
+    const lut = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) lut[i] = Math.round(255 * Math.pow(clamp((i / 255 - st.lo) / (st.hi - st.lo), 0, 1), st.gamma));
+    const BAND = 512;                              // processed in bands: low peak memory on iPhone
+    for (let y0 = 0; y0 < outH; y0 += BAND) {
+      const yA = Math.max(0, y0 - 1), yB = Math.min(outH, y0 + BAND + 1), hh = yB - yA, id = x.getImageData(0, yA, outW, hh), d = id.data, s0 = new Uint8ClampedArray(d);
+      for (let y = 0; y < hh; y++) for (let X = 0; X < outW; X++) { const i = (y * outW + X) * 4;
+        for (let k = 0; k < 3; k++) { let v = s0[i + k];
+          if (amount > 0.05 && y > 0 && y < hh - 1 && X > 0 && X < outW - 1) { const bl = (s0[i - 4 + k] + s0[i + 4 + k] + s0[i - outW * 4 + k] + s0[i + outW * 4 + k] + 4 * v) / 8, df = v - bl; if (Math.abs(df) > 2) v = v + df * amount * 2; }
+          d[i + k] = tone ? lut[clamp(Math.round(v), 0, 255)] : v; } }
+      x.putImageData(new ImageData(d.subarray((y0 - yA) * outW * 4, (Math.min(outH, y0 + BAND) - yA) * outW * 4).slice(), outW, Math.min(outH, y0 + BAND) - y0), 0, y0);
+    }
+    return out;
+  },
+  /* Returns the processed photo for this layer at its output pixel size, or null (draw the original) */
+  get(ctx, l, a, src, r) {
+    if (state.photoEnhance === 'off') return null;
+    const t = ctx.getTransform(), k = Math.hypot(t.a, t.b), sw = Layer.srcW(l), sh = Layer.srcH(l);
+    let outW = Math.round(r.w * k), outH = Math.round(r.h * k);
+    if (outW < 500) return null;                   // tiny renders (colour sampling): original
+    const f = Math.min(1, Math.sqrt(16e6 / (outW * outH)), 4096 / Math.max(outW, outH)); outW = Math.round(outW * f); outH = Math.round(outH * f);
+    const base = [a.id, src === a.img ? 'o' : 'b', l.crop.l, l.crop.t, sw, sh].join('|');
+    for (const [key, v] of this.cache) if (key.startsWith(base + '|') && Math.abs(v.w - outW) / outW < 0.12) { if (Renderer.exporting && v.w !== outW) continue; return v.c; }
+    const make = () => { const c = this.build(l, a, src, sw, sh, outW, outH); this.cache.set(base + '|' + outW, { c, w: outW });
+      while (this.cache.size > 3) { const [k0, v0] = this.cache.entries().next().value; v0.c.width = v0.c.height = 0; this.cache.delete(k0); } return c; };
+    if (Renderer.exporting) return make();
+    clearTimeout(this.timer); this.timer = setTimeout(() => { try { make(); Stage.draw(); } catch (_) {} }, 120);   // preview: prepared off the interaction path
+    return null;
+  },
+  note() {                                       // honest export note when the photo had to be enlarged
+    const l = state.layers.find(q => this.isMain(q) && q.visible !== false); if (!l) return '';
+    const a = Assets.get(l.assetId); if (!a) return ''; const r = Layer.rect(l), up = (r.w * state.exportScale) / Layer.srcW(l);
+    return up > 1.05 ? `Photo source ${a.w} × ${a.h} px — enlarged ${up.toFixed(1)}× for this size; detail is limited to the original.` : `Photo used at full original detail (${a.w} × ${a.h} px source).`;
+  },
+};
 const Renderer = {
   measureFooter(ctx, fs) {
     ctx.save();
@@ -2524,7 +2609,7 @@ const Actions = {
       const proj = {
         format: PROJECT_FORMAT, formatVersion: PROJECT_FORMAT_VERSION, appVersion: APP.version,
         savedAt: new Date().toISOString(),
-        canvas: { preset: state.preset, width: p.w, height: p.h }, exportScale: state.exportScale,
+        canvas: { preset: state.preset, width: p.w, height: p.h }, exportScale: state.exportScale, exportScaleSet: state.exportScaleSet, photoEnhance: state.photoEnhance,
         layers: JSON.parse(JSON.stringify(state.layers)), assets,
         modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)), standings: JSON.parse(JSON.stringify(state.standings)), fulltime: JSON.parse(JSON.stringify(state.fulltime)) },
         footer: state.footer,
@@ -2565,8 +2650,8 @@ const Actions = {
       Assets.releaseAll();
       for (const { id, file: f } of files) await Assets.add(f, id);
       state.preset = proj.canvas.preset;
-      state.exportScale = proj.exportScale === 2 ? 2 : 1;
-      $('#exportScale').value = String(state.exportScale);
+      state.exportScaleSet = !!proj.exportScaleSet; state.exportScale = state.exportScaleSet && proj.exportScale === 1 ? 1 : 2; state.photoEnhance = proj.photoEnhance === 'off' ? 'off' : 'auto';
+      $('#exportScale').value = String(state.exportScale); $('#photoEnhance').value = state.photoEnhance;
       state.layers = proj.layers.map(l => sanitizeLayer(l)).filter(Boolean);
       const t = proj.modules?.transfer || {}, okId = id => (id && Assets.get(id)) ? id : null;
       state.transfer = { ...defaultTransfer(),
@@ -2687,8 +2772,11 @@ const Actions = {
     const p = preset();
     const c = document.createElement('canvas');
     c.width = p.w * k; c.height = p.h * k;
-    Renderer.render(c.getContext('2d'), p.w, p.h, state.layers, k);
-    const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Export failed — this device ran out of canvas memory. Try 1× resolution.')), 'image/png'));
+    Renderer.exporting = true;
+    try { Renderer.render(c.getContext('2d'), p.w, p.h, state.layers, k); } finally { Renderer.exporting = false; }
+    const blob = await new Promise(res => c.toBlob(b => res(b), 'image/png'));
+    if (!blob) { c.width = c.height = 0; Photo.clear(); if (k > 1) { UI.toast('This device could not make the high-resolution file — saved at standard size instead.', 6000); return this.renderPNG(1); }
+      throw new Error('Export failed — this device ran out of canvas memory.'); }
     const out = { blob, w: c.width, h: c.height };
     c.width = c.height = 0;                       // release canvas memory promptly (iOS has a tight limit)
     return out;
@@ -2700,7 +2788,7 @@ const Actions = {
       const name = `ALL-ABOUT-SPL_${w}x${h}_${stamp()}.png`;
       lastExport = { blob, name };
       if (UI.useSheet()) {                         // iPhone: Save to Photos / Share / file / full-resolution
-        $('#exportInfo').innerHTML = `✓ <b>${name}</b><br>${w} × ${h} px · ${(blob.size / 1024).toFixed(0)} KB`;
+        $('#exportInfo').innerHTML = `✓ <b>${name}</b><br>${w} × ${h} px · ${(blob.size / 1024).toFixed(0)} KB<br>${esc(Photo.note())}`;
         await Sheet.open({ blob, name, type: 'image/png', kind: 'image', w, h });
         return { name, w, h, size: blob.size };
       }
@@ -2708,7 +2796,7 @@ const Actions = {
       // verify what was actually written (skipped where the browser lacks createImageBitmap)
       let ok = true;
       try { const bmp = await createImageBitmap(blob); ok = bmp.width === w && bmp.height === h; bmp.close && bmp.close(); } catch { ok = true; }
-      $('#exportInfo').innerHTML = `${ok ? '✓' : '⚠'} <b>${name}</b><br>${w} × ${h} px · ${(blob.size / 1024).toFixed(0)} KB` +
+      $('#exportInfo').innerHTML = `${ok ? '✓' : '⚠'} <b>${name}</b><br>${w} × ${h} px · ${(blob.size / 1024).toFixed(0)} KB<br>${esc(Photo.note())}` +
         (Env.iOS ? '<br>On iPhone: if no download appeared, use “Share / Save to Photos…”.' : '');
       $('#btnShare').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: 'image/png' })] }));
       UI.toast(`Exported ${w} × ${h} PNG`);
@@ -2920,7 +3008,7 @@ const AutoSave = {
   async save() {
     if (!this.db) return false;
     const used = new Set([...state.layers.flatMap(l => [l.assetId, l.heatId]).filter(Boolean), ...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds(), ...FullTime.slotIds()]);
-    const rec = { v: 1, savedAt: Date.now(), preset: state.preset, footer: state.footer, module: state.module, exportScale: state.exportScale,
+    const rec = { v: 1, savedAt: Date.now(), preset: state.preset, footer: state.footer, module: state.module, exportScale: state.exportScale, exportScaleSet: state.exportScaleSet, photoEnhance: state.photoEnhance,
       layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)), standings: JSON.parse(JSON.stringify(state.standings)), fulltime: JSON.parse(JSON.stringify(state.fulltime)),
       assets: Assets.all().filter(a => used.has(a.id)).map(a => ({ id: a.id, name: a.name, type: a.type, lastModified: a.file.lastModified, blob: a.file })) };
     try { await this.req('readwrite', st => st.put(rec, 'current')); this.lastSavedAt = rec.savedAt; return true; }
@@ -2938,7 +3026,8 @@ const AutoSave = {
       }
       state.preset = PRESETS[rec.preset] ? rec.preset : DEFAULT_PRESET;
       state.footer = ['integrated', 'framed'].includes(rec.footer) ? rec.footer : 'band';
-      state.exportScale = rec.exportScale === 2 ? 2 : 1; $('#exportScale').value = String(state.exportScale);
+      state.exportScaleSet = !!rec.exportScaleSet; state.exportScale = state.exportScaleSet && rec.exportScale === 1 ? 1 : 2; state.photoEnhance = rec.photoEnhance === 'off' ? 'off' : 'auto';
+      $('#exportScale').value = String(state.exportScale); $('#photoEnhance').value = state.photoEnhance;
       if (MODULES.some(m => m.id === rec.module && m.implemented)) state.module = rec.module;
       state.layers = (rec.layers || []).map(sanitizeLayer).filter(Boolean);
       const t = rec.transfer || {}, okId = id => (id && Assets.get(id)) ? id : null;
@@ -4122,7 +4211,8 @@ const UI = {
     $('#btnRedo').onclick = () => History.redo();
     $('#btnReset').onclick = () => Actions.reset();
     $('#btnExport').onclick = $('#btnExportTop').onclick = () => Actions.exportPNG();
-    $('#exportScale').onchange = e => { state.exportScale = +e.target.value; };
+    $('#exportScale').onchange = e => { state.exportScale = +e.target.value; state.exportScaleSet = true; };
+    $('#photoEnhance').onchange = e => { state.photoEnhance = e.target.value === 'off' ? 'off' : 'auto'; Photo.clear(); Stage.draw(); };
 
     // Properties
     const withSel = fn => () => { const l = sel(); if (l) fn(l); };
@@ -4565,7 +4655,7 @@ UI.runDiag();         // self-test image loading on this device
 AutoSave.init().then(ok => ok && AutoSave.restore()).catch(() => {}).then(() => UI.runDiag());
 
 // Read-only hook for automated QC tests and future module development.
-window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, StatsOCR, HeatMap, Profile, Standings, FullTime, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
+window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, StatsOCR, HeatMap, Profile, Standings, FullTime, Photo, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
 })();
 </script>
 </body>
