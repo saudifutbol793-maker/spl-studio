@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.8.2</title>
+<title>ALL ABOUT SPL STUDIO · v0.9</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.8.2</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.9</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -436,6 +436,35 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
       <details style="margin-top:10px" id="stHlBox"><summary style="font-weight:700;color:var(--navy);cursor:pointer">Highlight clubs (optional)</summary>
       <p class="tn-note">Tap a row to highlight it. Saudi clubs are highlighted automatically when their names can be read reliably.</p>
       <div id="stRows" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </details>
+    </section>
+
+    <section class="panel" id="fulltimePanel" data-tab="create" hidden>
+      <h2>Full-Time Match Result</h2>
+      <div class="rslot" data-fslot="photo">
+        <div class="slot-thumb">1</div>
+        <div class="slot-meta"><b>Picture 1 · Player or match photograph</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <div class="rslot" data-fslot="shot">
+        <div class="slot-thumb">2</div>
+        <div class="slot-meta"><b>Picture 2 · Match result screenshot</b><span class="slot-name">Not chosen</span>
+          <div class="row"><button class="sm" data-pick>Choose…</button><select data-lib aria-label="Use an uploaded image"></select></div></div>
+        <input type="file" accept="image/*" hidden>
+      </div>
+      <div class="info" id="ftStatus" style="margin-top:4px">Upload the two pictures, then tap Generate Design. Nothing needs typing.</div>
+      <button class="primary btn-gen" id="btnFtGenerate">Generate Design</button>
+      <button class="sm" id="btnFtReset" style="width:100%">Reset Layout</button>
+      <details style="margin-top:10px" id="ftFixBox"><summary style="font-weight:700;color:var(--navy);cursor:pointer">Check / correct match details (optional)</summary>
+      <p class="tn-note">Filled automatically from Picture 2. Change a field only if it was read wrongly; leave scorers empty when there are none.</p>
+      <div class="grid2" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">
+        <label class="field">Home club<input id="ftHomeName" type="text" autocomplete="off" placeholder=""></label><label class="field">Away club<input id="ftAwayName" type="text" autocomplete="off" placeholder=""></label><label class="field">Home score<input id="ftHomeScore" type="text" autocomplete="off" placeholder=""></label><label class="field">Away score<input id="ftAwayScore" type="text" autocomplete="off" placeholder=""></label>
+      </div>
+      <label class="field">Status heading<input id="ftStatusText" type="text" autocomplete="off" placeholder="e.g. Full time"></label>
+      <label class="field">Home scorers (one per line)<textarea id="ftHomeScorers" rows="3"></textarea></label>
+      <label class="field">Away scorers (one per line)<textarea id="ftAwayScorers" rows="3"></textarea></label>
+      <button class="sm" id="btnFtUseRead" style="width:100%">Restore the values read from Picture 2</button>
       </details>
     </section>
 
@@ -681,7 +710,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.8.2' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.9' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -702,6 +731,7 @@ const MODULES = [
   { id: 'three-panel', name: 'Three-Panel Player Profile', implemented: true, tag: 'PHASE 5' },
   { id: 'rating-heat', name: 'Rating & Heat Map',       implemented: true, tag: 'PHASE 4' },
   { id: 'standings',   name: 'Competition Standings',   implemented: true, tag: 'PHASE 6' },
+  { id: 'fulltime',    name: 'Full-Time Match Result',  implemented: true, tag: 'PHASE 7' },
 ];
 // Scale limits — the ONLY definition. Slider, handles, pinch, Fit/Fill,
 // 100%, project loading and the renderer all go through Layer.clampScale().
@@ -890,6 +920,7 @@ const Assets = {
    ===================================================================== */
 const defaultTransfer = () => ({ player: null, clubA: null, clubB: null, preset: 'OFFICIAL', headline: 'OFFICIAL', underline: false, caps: true,
                                  headColor: 'auto', arrowColor: '#D28149', overlay: 'subtle', logoBg: true, headSpace: 'auto' });
+const defaultFulltime = () => ({ photo: null, shot: null, read: null, fix: {} });
 const defaultStandings = () => ({ photo: null, table: null, hl: [], auto: null, nx: {} });
 const defaultProfile = () => ({ player: null, shot1: null, shot2: null, shot3: null, side: 'auto', names: {} });
 const defaultHeat = () => ({ player: null, ratingShot: null, heatShot: null, side: 'auto' });
@@ -907,6 +938,7 @@ const state = {
   heat: defaultHeat(),           // Rating & Heat Map inputs
   profile: defaultProfile(),     // Three-Panel Player Profile inputs
   standings: defaultStandings(), // Competition Standings inputs
+  fulltime: defaultFulltime(),   // Full-Time Match Result inputs
 };
 
 /* ---------------------------------------------------------------------
@@ -1346,6 +1378,73 @@ const Extract = {
     }
     let r = 1; for (const p of pts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cy));
     e.circle = { cx, cy, r, pts: pts.filter((_, i) => i % 3 === 0) }; return e.circle;
+  },
+};
+/* Full-Time Match Result: thin white frame across the bottom, original club logos (cropped from Picture 2),
+   verified text rendered natively, footer inside the frame. Data = values read from Picture 2, optionally corrected. */
+const FTFrame = {
+  U(W, H) { return Math.min(W, H); },
+  bottom(W, H) { return H - Math.round(this.U(W, H) * 0.028); },
+  footerTop(W, H, f) { return this.bottom(W, H) - f.bandH * 1.08; },
+};
+Kinds.ftpanel = {
+  label: 'Match result panel', locked: true,
+  rect() { const p = preset(); return { x: 0, y: 0, w: p.w, h: p.h }; },
+  get() { return 1; }, set() {}, min() { return 1; }, max() { return 1; }, ok(l) { return !!Assets.get(l.assetId); },
+  constrain(l) { l.x = 0; l.y = 0; },
+  layout(ctx, W, H, D) {                         // returns geometry; shrinks type if the frame would grow too tall
+    const U = FTFrame.U(W, H), f = Renderer.footerLayout(ctx, W, H), bottom = FTFrame.bottom(W, H), land = W / H > 1.3;
+    const hasSc = !!(D.scorers.home.length || D.scorers.away.length), nL = Math.max(D.scorers.home.length, D.scorers.away.length);
+    for (let z = 1; z >= 0.6; z -= 0.05) {
+      const g = { U, z, hasSc, nL, fx0: Math.round(U * 0.028), fx1: W - Math.round(U * 0.028), bottom, f };
+      g.stFs = U * 0.034 * z; g.scoreFs = U * (hasSc ? 0.11 : 0.125) * z; g.logo = U * (hasSc ? 0.13 : 0.15) * z; g.nameFs = U * 0.036 * z; g.scFs = U * 0.029 * z; g.lineH = g.scFs * 1.45;
+      g.pad = U * 0.014 * z; let y = 0; g.stY = y + g.pad + g.stFs * 0.6; y = D.status ? g.stY + g.stFs * 0.6 : g.pad;
+      g.mainY = y + g.logo / 2; y = g.mainY + g.logo / 2; g.nameY = y + g.nameFs * 0.85; y = g.nameY + g.nameFs * 0.6;
+      if (hasSc) { g.scY = y + U * 0.016 * z; y = g.scY + nL * g.lineH; }
+      y += U * 0.02 * z; g.divY = y; y += f.bandH * 1.08;
+      g.h = y; g.top = bottom - g.h;
+      if (g.top >= H * (land ? 0.3 : 0.5) || z <= 0.61) { const off = g.top; for (const k of ['stY', 'mainY', 'nameY', 'scY', 'divY']) if (g[k] != null) g[k] += off; return g; }
+    }
+  },
+  draw(ctx, l, W, H) {
+    const a = Assets.get(l.assetId), D = FullTime.data(); if (!a || !D) return;
+    const g = Kinds.ftpanel.layout(ctx, W, H, D), U = g.U, cx = W / 2, fw = g.fx1 - g.fx0;
+    ctx.save();
+    const gr = ctx.createLinearGradient(0, g.top - H * 0.14, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.3, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0.84)');
+    ctx.fillStyle = gr; ctx.fillRect(0, g.top - H * 0.14, W, H - g.top + H * 0.14);
+    ctx.lineWidth = Math.max(2, U * 0.0024); ctx.strokeStyle = 'rgba(255,255,255,0.92)'; roundRectPath(ctx, g.fx0, g.top, fw, g.bottom - g.top, U * 0.035); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(g.fx0 + fw * 0.045, g.divY, fw * 0.91, Math.max(2, U * 0.0024));
+    ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFFFFF';
+    const font = (w, z) => `${w} ${z}px ${FONT_UI}`, fit = (t, w0, z, max) => { ctx.font = font(w0, z); const m = ctx.measureText(t).width; return m > max ? z * max / m : z; };
+    if (D.status) { const z = fit(D.status, 600, g.stFs, fw * 0.3); ctx.font = font(600, z); ctx.textAlign = 'center'; ctx.fillText(D.status, cx, g.stY); }
+    // logos (original pixels, uniform scale) and names
+    const hx = g.fx0 + fw * 0.21, ax = g.fx1 - fw * 0.21, E = FullTime.logos(a);
+    for (const [side, x] of [['home', hx], ['away', ax]]) {
+      const L = E && E[side]; if (L) { const k = Math.min(g.logo / L.h, g.logo * 1.25 / L.w); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(L.canvas, L.x, L.y, L.w, L.h, x - L.w * k / 2, g.mainY - L.h * k / 2, L.w * k, L.h * k); }
+      const n = D[side].name; if (n) { const z = fit(n, 700, g.nameFs, fw * 0.36); ctx.font = font(700, z); ctx.textAlign = 'center'; ctx.fillText(n, x, g.nameY); }
+    }
+    // score: big numbers, smaller hyphen
+    if (D.home.score != null && D.away.score != null) {
+      let sf = g.scoreFs; ctx.font = font(700, sf);           // keep the score clear of both logos
+      const room = (ax - hx) / 2 - g.logo * 0.7 - U * 0.04, need = sf * 0.5 + Math.max(ctx.measureText(String(D.home.score)).width, ctx.measureText(String(D.away.score)).width);
+      if (need > room) sf *= room / need;
+      const gap = sf * 0.5; ctx.font = font(700, sf); ctx.textAlign = 'right'; ctx.fillText(String(D.home.score), cx - gap, g.mainY + sf * 0.04);
+      ctx.textAlign = 'left'; ctx.fillText(String(D.away.score), cx + gap, g.mainY + sf * 0.04);
+      ctx.font = font(700, sf * 0.62); ctx.textAlign = 'center'; ctx.fillText('-', cx, g.mainY);
+    }
+    // scorers under their teams + small ball icon
+    if (g.hasSc) {
+      const lim = fw / 2 - U * 0.09; let z = g.scFs; ctx.font = font(400, z);
+      for (const t of [...D.scorers.home, ...D.scorers.away]) { const m = ctx.measureText(t).width; if (m > lim) z = Math.min(z, g.scFs * lim / m); }
+      ctx.font = font(400, z);
+      D.scorers.home.forEach((t, i) => { ctx.textAlign = 'right'; ctx.fillText(t, cx - U * 0.065, g.scY + g.lineH * (i + 0.5)); });
+      D.scorers.away.forEach((t, i) => { ctx.textAlign = 'left'; ctx.fillText(t, cx + U * 0.065, g.scY + g.lineH * (i + 0.5)); });
+      const by = g.scY + g.lineH * 0.5, r = U * 0.016; ctx.lineWidth = Math.max(1.5, U * 0.0022); ctx.strokeStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(cx, by, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); for (let i = 0; i < 5; i++) { const an = -Math.PI / 2 + i * 2 * Math.PI / 5, px = cx + Math.cos(an) * r * 0.42, py = by + Math.sin(an) * r * 0.42; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; const sh = Math.max(1, U * 0.0015); ctx.fillRect(cx - sh / 2, by - r - U * 0.045, sh, U * 0.03); if (g.nL > 1 || true) ctx.fillRect(cx - sh / 2, by + r + U * 0.015, sh, U * 0.03);
+    }
+    ctx.restore();
   },
 };
 /* Competition Standings: the table's own pixels (logos, names, numbers) on a dark semi-transparent panel;
@@ -1815,7 +1914,8 @@ const StatsOCR = {
     const maxH = Math.max(...comps.map(c => c.y1 - c.y0 + 1));
     return chars.every((ch, i) => {
       const c = comps[i], ch2 = c.y1 - c.y0 + 1;
-      if (ch === '.' || ch === ',') return ch2 < maxH * 0.4;
+      if (ch === '.' || ch === ',' || ch === '-' || ch === '–' || ch === "'") return ch2 < maxH * 0.45;
+      if (ch === '+') return true;
       if (!/\d/.test(ch)) return ch2 > maxH * 0.4;
       const g = this.glyph(on, W, H, c.set); const r = g && this.classify(g); return !!r && r.dgt === +ch && r.sc > 0.45;
     });
@@ -2044,7 +2144,7 @@ const Saved = {
 };
 const History = {
   stack: [], index: -1,
-  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer, rating: state.rating, heat: state.heat, profile: state.profile, standings: state.standings }); },
+  snapshot() { return JSON.stringify({ preset: state.preset, layers: state.layers, transfer: state.transfer, footer: state.footer, rating: state.rating, heat: state.heat, profile: state.profile, standings: state.standings, fulltime: state.fulltime }); },
   commit() {
     state.layers.forEach(Layer.constrain);   // text can never be committed outside the safe margins
     const snap = this.snapshot();
@@ -2060,7 +2160,7 @@ const History = {
     this.index = i;
     const s = JSON.parse(this.stack[i]);
     state.preset = s.preset; state.layers = s.layers; state.transfer = { ...defaultTransfer(), ...(s.transfer || {}) }; state.footer = s.footer || 'band';
-    state.rating = { ...defaultRating(), ...(s.rating || {}) }; state.heat = { ...defaultHeat(), ...(s.heat || {}) }; state.profile = { ...defaultProfile(), ...(s.profile || {}) }; state.standings = { ...defaultStandings(), ...(s.standings || {}) };
+    state.rating = { ...defaultRating(), ...(s.rating || {}) }; state.heat = { ...defaultHeat(), ...(s.heat || {}) }; state.profile = { ...defaultProfile(), ...(s.profile || {}) }; state.standings = { ...defaultStandings(), ...(s.standings || {}) }; state.fulltime = { ...defaultFulltime(), ...(s.fulltime || {}) };
     if (!sel()) state.selectedId = null;
     Stage.fit(); UI.refresh();
     AutoSave.schedule();
@@ -2117,8 +2217,9 @@ const Renderer = {
   },
   drawFooter(ctx, W, H, style = 'band', textColor = BRAND.navy) {
     const f = this.footerLayout(ctx, W, H);
+    if (style === 'framed') { f.bandTop = FTFrame.footerTop(W, H, f); textColor = BRAND.white; }   // inside the result frame
     ctx.save();
-    if (style !== 'integrated') {                  // classic: white strip keeps the footer readable over any image
+    if (style === 'band') {                        // classic: white strip keeps the footer readable over any image
       ctx.fillStyle = BRAND.white;
       ctx.fillRect(0, f.bandTop, W, f.bandH);
       textColor = BRAND.navy;
@@ -2149,7 +2250,7 @@ const Renderer = {
     ctx.fillStyle = BRAND.white;
     ctx.fillRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    const footer = state.footer === 'integrated' ? 'integrated' : 'band';
+    const footer = ['integrated', 'framed'].includes(state.footer) ? state.footer : 'band';
     const colors = AutoColor.resolve(W, H, layers, footer);
     for (const l of layers) {
       if (!l.visible || !Layer.usable(l)) continue;
@@ -2356,7 +2457,7 @@ const Actions = {
     const p = preset(), band = this.contentArea().h;
     return state.layers.filter(l => {
       if (!l.visible || !Layer.usable(l) || Layer.kind(l).locked) return false;
-      if (l.cover && state.footer === 'integrated') return false;   // full-bleed photo is meant to run under the footer
+      if (l.cover && (state.footer === 'integrated' || state.footer === 'framed')) return false;   // full-bleed photo is meant to run under the footer
       const r = Layer.rect(l);
       return r.y + r.h > band + 0.5 && r.y < p.h && r.x < p.w && r.x + r.w > 0;
     });
@@ -2382,14 +2483,14 @@ const Actions = {
   },
   /* ---- Memory management ---- */
   assetUsage(id) {
-    if (state.layers.some(l => l.assetId === id || l.heatId === id) || [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds()].includes(id)) return 'design';
+    if (state.layers.some(l => l.assetId === id || l.heatId === id) || [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds(), ...FullTime.slotIds()].includes(id)) return 'design';
     if (History.referencedAssetIds().has(id)) return 'history';
     return 'unused';
   },
   purgeUnused() {
     const keep = History.referencedAssetIds();
     state.layers.forEach(l => l.assetId && keep.add(l.assetId));
-    [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds()].forEach(id => keep.add(id));
+    [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds(), ...FullTime.slotIds()].forEach(id => keep.add(id));
     let n = 0;
     for (const a of Assets.all()) if (!keep.has(a.id) && Assets.release(a.id)) n++;
     UI.refresh();
@@ -2416,7 +2517,7 @@ const Actions = {
         savedAt: new Date().toISOString(),
         canvas: { preset: state.preset, width: p.w, height: p.h }, exportScale: state.exportScale,
         layers: JSON.parse(JSON.stringify(state.layers)), assets,
-        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)), standings: JSON.parse(JSON.stringify(state.standings)) },
+        modules: { active: state.module, transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)), standings: JSON.parse(JSON.stringify(state.standings)), fulltime: JSON.parse(JSON.stringify(state.fulltime)) },
         footer: state.footer,
       };
       const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
@@ -2467,9 +2568,9 @@ const Actions = {
         headColor: okColor(t.headColor) ? t.headColor : 'auto', arrowColor: okColor(t.arrowColor) ? t.arrowColor : '#D28149',
         overlay: ['off', 'subtle', 'strong'].includes(t.overlay) ? t.overlay : 'subtle',
         logoBg: t.logoBg !== false, headSpace: (t.headSpace === 'auto' || t.headSpace == null) ? 'auto' : clamp(+t.headSpace || 0, 0, 0.6) };
-      state.footer = proj.footer === 'integrated' ? 'integrated' : 'band';
+      state.footer = ['integrated', 'framed'].includes(proj.footer) ? proj.footer : 'band';
       if (!proj.modules) { state.transfer.preset = 'OFFICIAL'; state.transfer.headline = 'OFFICIAL'; }
-      state.rating = Rating.sanitize(proj.modules?.rating, okId); state.heat = HeatMap.sanitize(proj.modules?.heat, okId); state.profile = Profile.sanitize(proj.modules?.profile, okId); state.standings = Standings.sanitize(proj.modules?.standings, okId);
+      state.rating = Rating.sanitize(proj.modules?.rating, okId); state.heat = HeatMap.sanitize(proj.modules?.heat, okId); state.profile = Profile.sanitize(proj.modules?.profile, okId); state.standings = Standings.sanitize(proj.modules?.standings, okId); state.fulltime = FullTime.sanitize(proj.modules?.fulltime, okId);
       if (MODULES.some(m => m.id === proj.modules?.active && m.implemented)) state.module = proj.modules.active;
       state.selectedId = null; TextLayout.cache.clear();
       Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
@@ -2525,6 +2626,7 @@ const Actions = {
     TextLayout.cache.clear();
     if (Transfer.hasDesign()) { Transfer.compose({ keepHeadlineStyle: true }); UI.toast(`Transfer layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     else if (Rating.hasDesign()) { Rating.compose(); UI.toast(`Rating layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
+    else if (FullTime.hasDesign()) { FullTime.compose(); UI.toast(`Result layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     else if (Standings.hasDesign()) { Standings.compose(); UI.toast(`Standings layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     else if (Profile.hasDesign()) { Profile.compose(); UI.toast(`Profile layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
     else if (HeatMap.hasDesign()) { HeatMap.compose(); UI.toast(`Heat map layout adapted to ${n.w} × ${n.h} — Undo restores the previous one.`); }
@@ -2583,6 +2685,7 @@ const Actions = {
     return out;
   },
   async exportPNG() {
+    if (FullTime.hasDesign() && FullTime.missing().length) { $('#ftFixBox').open = true; UI.toast('Before saving, please fill: ' + FullTime.missing().join(', ') + ' (under "Check / correct").', 8000); return; }
     try {
       const { blob, w, h } = await this.renderPNG();
       const name = `ALL-ABOUT-SPL_${w}x${h}_${stamp()}.png`;
@@ -2638,6 +2741,10 @@ function sanitizeLayer(l) {
       ...(okColor(l.color) ? { color: l.color } : {}), ...(Number.isFinite(+l.shaft) && l.shaft ? { shaft: clamp(+l.shaft, 0.1, 0.8) } : {}) };
     n.scale = Layer.clampScale(n, +l.scale);
     return n;
+  }
+  if (type === 'ftpanel') {
+    if (!Assets.get(l.assetId)) return null;
+    return { ...base, x: 0, y: 0, type, assetId: l.assetId, name: base.name || 'Match result panel' };
   }
   if (type === 'table') {
     if (!Assets.get(l.assetId)) return null;
@@ -2803,9 +2910,9 @@ const AutoSave = {
   schedule() { if (!this.db || this.restoring) return; clearTimeout(this.t); this.t = setTimeout(() => this.save(), 1200); },
   async save() {
     if (!this.db) return false;
-    const used = new Set([...state.layers.flatMap(l => [l.assetId, l.heatId]).filter(Boolean), ...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds()]);
+    const used = new Set([...state.layers.flatMap(l => [l.assetId, l.heatId]).filter(Boolean), ...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds(), ...FullTime.slotIds()]);
     const rec = { v: 1, savedAt: Date.now(), preset: state.preset, footer: state.footer, module: state.module, exportScale: state.exportScale,
-      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)), standings: JSON.parse(JSON.stringify(state.standings)),
+      layers: JSON.parse(JSON.stringify(state.layers)), transfer: JSON.parse(JSON.stringify(state.transfer)), rating: JSON.parse(JSON.stringify(state.rating)), heat: JSON.parse(JSON.stringify(state.heat)), profile: JSON.parse(JSON.stringify(state.profile)), standings: JSON.parse(JSON.stringify(state.standings)), fulltime: JSON.parse(JSON.stringify(state.fulltime)),
       assets: Assets.all().filter(a => used.has(a.id)).map(a => ({ id: a.id, name: a.name, type: a.type, lastModified: a.file.lastModified, blob: a.file })) };
     try { await this.req('readwrite', st => st.put(rec, 'current')); this.lastSavedAt = rec.savedAt; return true; }
     catch (e) { console.warn('[autosave]', e && e.message); return false; }
@@ -2821,13 +2928,13 @@ const AutoSave = {
         try { await Assets.add(new File([a.blob], a.name, { type: a.type, lastModified: a.lastModified }), a.id); } catch (e) { console.warn('[autosave] asset', e.message); }
       }
       state.preset = PRESETS[rec.preset] ? rec.preset : DEFAULT_PRESET;
-      state.footer = rec.footer === 'integrated' ? 'integrated' : 'band';
+      state.footer = ['integrated', 'framed'].includes(rec.footer) ? rec.footer : 'band';
       state.exportScale = rec.exportScale === 2 ? 2 : 1; $('#exportScale').value = String(state.exportScale);
       if (MODULES.some(m => m.id === rec.module && m.implemented)) state.module = rec.module;
       state.layers = (rec.layers || []).map(sanitizeLayer).filter(Boolean);
       const t = rec.transfer || {}, okId = id => (id && Assets.get(id)) ? id : null;
       state.transfer = { ...defaultTransfer(), ...t, player: okId(t.player), clubA: okId(t.clubA), clubB: okId(t.clubB) };
-      state.rating = Rating.sanitize(rec.rating, okId); state.heat = HeatMap.sanitize(rec.heat, okId); state.profile = Profile.sanitize(rec.profile, okId); state.standings = Standings.sanitize(rec.standings, okId);
+      state.rating = Rating.sanitize(rec.rating, okId); state.heat = HeatMap.sanitize(rec.heat, okId); state.profile = Profile.sanitize(rec.profile, okId); state.standings = Standings.sanitize(rec.standings, okId); state.fulltime = FullTime.sanitize(rec.fulltime, okId);
       TextLayout.cache.clear(); Stage.fit(); History.reset(); Saved.mark(); UI.refresh();
       UI.toast('Your last design was restored.');
       return true;
@@ -2998,7 +3105,7 @@ const Transfer = {
       ? { tracking: old.headline.tracking, lineHeight: old.headline.lineHeight, underline: old.headline.underline, caps: old.headline.caps,
           ...(old.headline.color ? { color: old.headline.color } : {}) } : {};
     const plan = this.plan(p.w, p.h, t, style);
-    const keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : ''));
+    const keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st|ft)-/.test(typeof l.role === 'string' ? l.role : ''));
     const add = [];
     for (const k of ['player', 'shadeLeft', 'shadeTop', 'shadeBottom', 'arrow', 'clubA', 'clubB', 'headline']) {
       const l = plan[k]; if (!l) continue;
@@ -3133,6 +3240,170 @@ const Transfer = {
    name, info line and statistics beneath it · footer printed over the photo.
    Every number comes from the user's typing; screenshots are references.
    ===================================================================== */
+const FROLE = Object.freeze({ photo: 'ft-photo', panel: 'ft-panel' });
+const SCORER_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.\- ]*\s\d{1,3}'(?:\+\d{1,2}')?(?:\s\((?:Pen|P|OG)\))?(?:,\s\d{1,3}'(?:\+\d{1,2}')?(?:\s\((?:Pen|P|OG)\))?)*$/;
+const STATUS_RE = /^(full ?time|full-time|ft|half ?time|ht|after extra time|aet|after penalties|ap|final|finished)$/i;
+const FullTime = {
+  logoCache: new Map(),
+  layer(role) { return state.layers.find(l => l.role === role) || null; },
+  hasDesign() { return state.layers.some(l => typeof l.role === 'string' && l.role.startsWith('ft-')); },
+  slotIds() { const f = state.fulltime || {}; return [f.photo, f.shot].filter(Boolean); },
+  sanitize(x, okId) {
+    x = x || {}; const str = v => typeof v === 'string' ? v.slice(0, 80) : null, sc = v => Number.isInteger(v) && v >= 0 && v < 100 ? v : null, arr = v => Array.isArray(v) ? v.filter(t => typeof t === 'string').map(t => t.slice(0, 90)).slice(0, 12) : [];
+    const side = o => ({ name: str(o && o.name), score: sc(o && o.score), scorers: arr(o && o.scorers), scorersOk: !!(o && o.scorersOk) });
+    const r = x.read && typeof x.read === 'object' ? { status: str(x.read.status), home: side(x.read.home), away: side(x.read.away), issues: arr(x.read.issues) } : null;
+    const fix = {}; for (const k of ['status', 'homeName', 'awayName', 'homeScore', 'awayScore', 'homeScorers', 'awayScorers']) if (typeof (x.fix || {})[k] === 'string') fix[k] = x.fix[k].slice(0, 400);
+    return { photo: okId(x.photo), shot: okId(x.shot), read: r, fix };
+  },
+  data() {                                       // values read from Picture 2, with any user corrections applied
+    const F = state.fulltime, r = F.read || { status: null, home: {}, away: {} }, fx = F.fix || {};
+    const num = (v, d) => v == null ? d : /^\d{1,2}$/.test(v.trim()) ? +v.trim() : null;
+    const lines = (v, d) => v == null ? d : v.split('\n').map(t => t.trim()).filter(Boolean);
+    const D = { status: fx.status != null ? (fx.status.trim() || null) : r.status,
+      home: { name: fx.homeName != null ? fx.homeName.trim() || null : r.home.name, score: num(fx.homeScore, r.home.score) },
+      away: { name: fx.awayName != null ? fx.awayName.trim() || null : r.away.name, score: num(fx.awayScore, r.away.score) } };
+    D.scorers = { home: lines(fx.homeScorers, r.home.scorersOk ? r.home.scorers : []), away: lines(fx.awayScorers, r.away.scorersOk ? r.away.scorers : []) };
+    return D;
+  },
+  missing() { const D = this.data(), m = []; if (!D.home.name) m.push('home club name'); if (!D.away.name) m.push('away club name'); if (D.home.score == null || D.away.score == null) m.push('final score'); return m; },
+  /* Club logos: the two largest non-text shapes left and right of centre in Picture 2 (original pixels, background blended). */
+  logos(a) {
+    if (this.logoCache.has(a.id)) return this.logoCache.get(a.id);
+    const e = Extract.get(a, { on: true, tol: 30 }); if (!e) return null;
+    const W = a.w, H = a.h, s = Math.max(1, Math.round(Math.max(W, H) / 500)), w = Math.ceil(W / s), h = Math.ceil(H / s), d = e.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    const bg = e.fill.match(/\w\w/g).map(v => parseInt(v, 16)), on = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = ((y * s) * W + x * s) * 4; on[y * w + x] = e.removed ? d[o + 3] > 60 : Math.hypot(d[o] - bg[0], d[o + 1] - bg[1], d[o + 2] - bg[2]) > 40; }
+    const lab = new Int32Array(w * h).fill(-1), comps = [];
+    for (let i = 0; i < w * h; i++) { if (!on[i] || lab[i] >= 0) continue; const st = [i], c = { x0: w, y0: h, x1: 0, y1: 0, n: 0 }; lab[i] = comps.length;
+      while (st.length) { const j = st.pop(), x = j % w, y = (j / w) | 0; c.n++; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y);
+        for (const k of [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j >= w ? j - w : -1, j < w * h - w ? j + w : -1]) if (k >= 0 && on[k] && lab[k] < 0) { lab[k] = comps.length; st.push(k); } }
+      comps.push(c); }
+    const pick = side => {
+      const inSide = c => { const mx = (c.x0 + c.x1) / 2; return side === 'home' ? mx < w * 0.4 : mx > w * 0.6; };
+      const big = comps.filter(c => inSide(c) && (c.x1 - c.x0) > w * 0.06 && (c.y1 - c.y0) > h * 0.06 && (c.y1 - c.y0) < h * 0.7).sort((p, q) => (q.x1 - q.x0) * (q.y1 - q.y0) - (p.x1 - p.x0) * (p.y1 - p.y0))[0];
+      if (!big) return null;
+      let b = { ...big }, grew = true; const near = w * 0.02;
+      while (grew) { grew = false; for (const c of comps) { if (c === big || !inSide(c) || c.n < 3) continue; const inside = c.x0 >= b.x0 - near && c.x1 <= b.x1 + near && c.y0 >= b.y0 - near && c.y1 <= b.y1 + near;
+        const tiny = (c.x1 - c.x0) < (big.x1 - big.x0) * 0.9; if (inside && tiny && (c.x0 < b.x0 || c.x1 > b.x1 || c.y0 < b.y0 || c.y1 > b.y1)) { b = { x0: Math.min(b.x0, c.x0), y0: Math.min(b.y0, c.y0), x1: Math.max(b.x1, c.x1), y1: Math.max(b.y1, c.y1) }; grew = true; } } }
+      return { canvas: e.canvas, x: Math.max(0, b.x0 * s - s), y: Math.max(0, b.y0 * s - s), w: Math.min(W, (b.x1 + 2) * s) - Math.max(0, b.x0 * s - s), h: Math.min(H, (b.y1 + 2) * s) - Math.max(0, b.y0 * s - s) };
+    };
+    const out = { home: pick('home'), away: pick('away') }; this.logoCache.set(a.id, out); return out;
+  },
+  /* Text read twice (two differently prepared images); each value kept only when both readings agree, confidence
+     is high and it has the expected form. Score digits also pass the independent digit-shape check. */
+  async read(a) {
+    const res = { status: null, home: { name: null, score: null, scorers: [], scorersOk: false }, away: { name: null, score: null, scorers: [], scorersOk: false }, issues: [] };
+    if (!StatsOCR.usable()) { res.issues.push('automatic reading needs the installed app'); return res; }
+    const e = Extract.get(a, { on: true, tol: 30 }); if (!e) { res.issues.push('image too large'); return res; }
+    const bg = e.fill.match(/\w\w/g).map(v => parseInt(v, 16)), W = a.w, H = a.h, src = e.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    const L = this.logos(a), mask = (x, y) => [L && L.home, L && L.away].some(q => q && x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+    const prep = (S, hard) => { const t = document.createElement('canvas'); t.width = W; t.height = H; const tx = t.getContext('2d'), id = tx.createImageData(W, H);
+      for (let i = 0; i < W * H; i++) { const o = i * 4, x = i % W, y = (i / W) | 0; let v;
+        if (mask(x, y) || (x > W * 0.46 && x < W * 0.54 && y > (L && (L.home || L.away) ? Math.max(...[L.home, L.away].filter(Boolean).map(q => q.y + q.h)) : H * 0.6))) v = 255; else { const al = e.removed ? src[o + 3] / 255 : 1, dd = al * Math.hypot(src[o] - bg[0], src[o + 1] - bg[1], src[o + 2] - bg[2]); v = 255 - clamp(dd * 1.6, 0, 255); if (hard) v = v < 150 ? 0 : 255; }
+        id.data[o] = id.data[o + 1] = id.data[o + 2] = v; id.data[o + 3] = 255; }
+      tx.putImageData(id, 0, 0); const c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S); const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.imageSmoothingQuality = 'high'; cx.drawImage(t, 0, 0, c.width, c.height); return c; };
+    let wk; try { wk = await StatsOCR.worker(); } catch (_) { res.issues.push('text reader unavailable'); return res; }
+    try {
+      const S1 = clamp(1400 / W, 1, 3), S2 = clamp(2000 / W, 1.4, 4), hard = prep(S2, true);
+      const lines = async (img, S) => { const r = await wk.recognize(img), out = [];
+        for (const b of r.data.blocks || []) for (const p of b.paragraphs) for (const ln of p.lines) { const ws = ln.words.filter(w => w.text.trim()); if (!ws.length) continue;
+          out.push({ t: ws.map(w => w.text).join(' ').replace(/[‘’`´"”“″°º]/g, "'").replace(/''/g, "'").replace(/\s+/g, ' ').trim(), c: Math.min(...ws.map(w => w.confidence)), x0: ln.bbox.x0 / S, x1: ln.bbox.x1 / S, y0: ln.bbox.y0 / S, y1: ln.bbox.y1 / S,
+            words: ws.map(w => ({ t: w.text, c: w.confidence, x: w.bbox.x0 / S, y: w.bbox.y0 / S, w: (w.bbox.x1 - w.bbox.x0) / S, h: (w.bbox.y1 - w.bbox.y0) / S })) }); } return out; };
+      // split each line where words are far apart (home and away text share a line in most apps)
+      const segs = L0 => { const out = []; for (const ln of L0) { const ws = [...ln.words].sort((p, q) => p.x - q.x), mh = ws.map(w => w.h).sort((p, q) => p - q)[ws.length >> 1]; let cur = null;
+        for (const w of ws) { if (cur && w.x - cur.x1 > mh * 1.8) { out.push(cur); cur = null; }
+          if (!cur) cur = { words: [], x0: w.x, x1: w.x + w.w, y0: w.y, y1: w.y + w.h }; cur.words.push(w); cur.x1 = Math.max(cur.x1, w.x + w.w); cur.y0 = Math.min(cur.y0, w.y); cur.y1 = Math.max(cur.y1, w.y + w.h); }
+        if (cur) out.push(cur); }
+        return out.map(g2 => ({ ...g2, t: g2.words.map(w => w.t).join(' ').replace(/[‘’`´"”“″°º]/g, "'").replace(/''/g, "'").replace(/\s+/g, ' ').trim(), c: Math.min(...g2.words.map(w => w.c)) })); };
+      const A = segs(await lines(prep(S1, false), S1)), B = segs(await lines(hard, S2));
+      const agree = ln => B.some(q => q.t === ln.t && Math.abs((q.y0 + q.y1) / 2 - (ln.y0 + ln.y1) / 2) < (ln.y1 - ln.y0) * 0.6 + 4 && Math.abs((q.x0 + q.x1) / 2 - (ln.x0 + ln.x1) / 2) < W * 0.04);
+      const ok = (ln, min = 80) => ln && ln.c >= min && agree(ln);
+      const mid = ln => (ln.x0 + ln.x1) / 2;
+      const soft1 = prep(S1, false), crops = {};
+      const reread = async ln => {                 // one text segment, read alone at two scales (single-line mode)
+        await wk.setParameters({ tessedit_pageseg_mode: '7' }); const outs = [];
+        for (const [hard2, f] of [[true, 70], [true, 100]]) { const hh = ln.y1 - ln.y0, S = clamp(f / hh, 1, 6), px = hh * 0.35, x0 = Math.max(0, ln.x0 - px), y0 = Math.max(0, ln.y0 - px), w = Math.min(W, ln.x1 + px) - x0, h = Math.min(H, ln.y1 + px) - y0;
+          const key = hard2 + '|' + S; const img = crops[key] || (crops[key] = prep(S, hard2)); const c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S);
+          c.getContext('2d').drawImage(img, x0 * S, y0 * S, w * S, h * S, 0, 0, c.width, c.height); const r = await wk.recognize(c);
+          outs.push({ c2: c, words: (r.data.words || []).map(q => ({ t: q.text.replace(/[‘’`´"”“″°º]/g, "'").replace(/''/g, "'"), x: q.bbox.x0, y: q.bbox.y0, w: q.bbox.x1 - q.bbox.x0, h: q.bbox.y1 - q.bbox.y0 })), t: (r.data.text || '').replace(/[‘’`´"”“″°º]/g, "'").replace(/''/g, "'").replace(/\s+/g, ' ').trim(), c: r.data.confidence }); }
+        await wk.setParameters({ tessedit_pageseg_mode: '3' });
+        if (!(outs[0].t && outs[0].t === outs[1].t && Math.min(outs[0].c, outs[1].c) >= 55)) return null;
+        return outs[1].words.every(q => StatsOCR.digitsOk(outs[1].c2, 1, { x: 0, y: 0 }, q)) ? outs[0].t : null; };   // minutes: digit shapes checked too
+      // score: centre area between the logos, read digits-only at two scales; shapes checked independently
+      const ly0 = L && (L.home || L.away) ? Math.min(...[L.home, L.away].filter(Boolean).map(q => q.y)) : H * 0.1, ly1 = L && (L.home || L.away) ? Math.max(...[L.home, L.away].filter(Boolean).map(q => q.y + q.h)) : H * 0.6;
+      const box = { x: Math.round(W * 0.28), y: Math.max(0, Math.round(ly0 - (ly1 - ly0) * 0.15)), w: Math.round(W * 0.44), h: Math.min(H, Math.round((ly1 - ly0) * 1.3)) };
+      await wk.setParameters({ tessedit_char_whitelist: '0123456789-–:', tessedit_pageseg_mode: '7' });
+      const readScore = async (soft, S) => { const img = prep(S, !soft), c = document.createElement('canvas'); c.width = Math.round(box.w * S); c.height = Math.round(box.h * S);
+        c.getContext('2d').drawImage(img, box.x * S, box.y * S, box.w * S, box.h * S, 0, 0, c.width, c.height); const r = await wk.recognize(c);
+        return { t: (r.data.text || '').replace(/\s+/g, ' ').trim(), c: r.data.confidence, img, words: (r.data.words || []).map(w => ({ t: w.text, x: box.x + w.bbox.x0 / S, y: box.y + w.bbox.y0 / S, w: (w.bbox.x1 - w.bbox.x0) / S, h: (w.bbox.y1 - w.bbox.y0) / S })) }; };
+      const s1 = await readScore(true, clamp(120 / (ly1 - ly0), 0.6, 3)), s2 = await readScore(false, clamp(180 / (ly1 - ly0), 0.8, 4));
+      await wk.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
+      const m1 = s1.t.match(/^(\d{1,2})\s*[-–:]\s*(\d{1,2})$/), m2 = s2.t.match(/^(\d{1,2})\s*[-–:]\s*(\d{1,2})$/);
+      const sl = m1 ? { y0: box.y, y1: box.y + box.h } : null;
+      if (m1 && m2 && m1[1] === m2[1] && m1[2] === m2[2] && Math.min(s1.c, s2.c) >= 50) {
+        const S2b = clamp(180 / (ly1 - ly0), 0.8, 4), dw = s2.words.filter(w => /\d/.test(w.t));
+        const shapeOk = dw.length && dw.every(w => StatsOCR.digitsOk(s2.img, S2b, { x: 0, y: 0 }, { ...w, t: w.t.replace(/[–:]/g, '-') }));
+        if (shapeOk) { res.home.score = +m1[1]; res.away.score = +m1[2]; } else res.issues.push('score could not be confirmed');
+      } else res.issues.push('score not read reliably');
+      const scoreY = sl ? sl.y0 : H * 0.3, scoreB = sl ? sl.y1 : H * 0.4;
+      // status heading: centred line above the score with a known wording
+      const st = A.filter(ln => mid(ln) > W * 0.3 && mid(ln) < W * 0.7 && ln.y1 <= scoreY + 2 && STATUS_RE.test(ln.t)).pop();
+      if (st && ok(st)) res.status = st.t;
+      // names (first text line under each logo) and scorers (following lines on that side)
+      for (const side of ['home', 'away']) {
+        const lg = L && L[side], inSide = ln => side === 'home' ? mid(ln) < W * 0.5 : mid(ln) > W * 0.5;
+        const below = A.filter(ln => inSide(ln) && ln.y0 > (lg ? lg.y + lg.h * 0.8 : scoreB) - 2 && !/^\d{1,2}$/.test(ln.t)).sort((p, q) => p.y0 - q.y0);
+        const nm = below.find(ln => (!lg || Math.abs(mid(ln) - (lg.x + lg.w / 2)) < W * 0.15) && /[A-Za-z]/.test(ln.t) && !/\d/.test(ln.t));
+        if (nm && ok(nm) && /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.\- ]{1,40}$/.test(nm.t)) res[side].name = nm.t; else res.issues.push(`${side} club name not read reliably`);
+        const rest = nm ? below.filter(ln => ln.y0 > nm.y1 && !/^(all about|home of)/i.test(ln.t)) : [];
+        const scl = rest.filter(ln => /\d/.test(ln.t) || /[A-Za-z]{3,}/.test(ln.t));
+        if (!scl.length) { res[side].scorersOk = true; continue; }
+        const got = []; for (const ln of scl) got.push(await reread(ln));
+        if (got.every(t => t && SCORER_RE.test(t))) { res[side].scorers = got; res[side].scorersOk = true; }
+        else res.issues.push(`${side} scorers not read reliably — add them under "Check / correct" if needed`);
+      }
+      for (const side of ['home', 'away']) {        // consistency: number of goal minutes must equal the score
+        const n = res[side].scorers.join(' ').match(/\d{1,3}'(?:\+\d{1,2}')?/g), sc = res[side].score;
+        if (res[side].scorers.length && sc != null && (n ? n.length : 0) !== sc) { res[side].scorers = []; res[side].scorersOk = false; res.issues.push(`${side} scorers do not add up to the score — check under "Check / correct"`); }
+      }
+    } catch (_) { res.issues.push('text reading failed'); }
+    finally { try { await wk.terminate(); } catch (_) {} }
+    return res;
+  },
+  plan(W, H) {
+    const F = state.fulltime, pa = F.photo && Assets.get(F.photo), sa = F.shot && Assets.get(F.shot), out = {};
+    if (pa) { const sc = Math.max(W / pa.w, H / pa.h), est = Subject.find(pa), w = pa.w * sc;
+      const l = Layer.create(pa, { role: FROLE.photo, name: 'Photo — ' + pa.name, cover: true, enhance: true });
+      l.scale = Layer.clampScale(l, sc); l.x = clamp(W / 2 - (est ? est.x : 0.5) * w, W - w, 0); l.y = 0; out.photo = l; }
+    if (sa) out.panel = { id: uid('l'), type: 'ftpanel', role: FROLE.panel, assetId: sa.id, name: 'Match result panel', x: 0, y: 0, visible: true };
+    return out;
+  },
+  compose() {
+    const p = preset(), old = {}; for (const [k, role] of Object.entries(FROLE)) old[k] = this.layer(role);
+    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st|ft)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
+    for (const k of ['photo', 'panel']) { const l = plan[k]; if (!l) continue; if (old[k]) l.id = old[k].id; add.push(l); }
+    state.layers = [...keep, ...add]; state.footer = 'framed'; TextLayout.cache.clear(); return plan;
+  },
+  async generate() {
+    const F = state.fulltime; if (!F.shot) { UI.toast('Add the match result screenshot (Picture 2) first.'); return false; }
+    if (this.busy) await this.busy;
+    this.compose(); state.selectedId = null; History.commit();
+    const miss = this.missing();
+    if (miss.length) { $('#ftFixBox').open = true; UI.toast('Please check: ' + miss.join(', ') + ' — could not be read reliably. Fill it under "Check / correct" before saving.', 8000); }
+    else UI.toast(F.photo ? 'Design generated — ready to Save to Photos.' : 'Design generated — Picture 1 missing.', 5000);
+    return true;
+  },
+  resetLayout() { if (!this.hasDesign()) { UI.toast('Generate a design first.'); return; } this.compose(); state.selectedId = null; History.commit(); UI.toast('Automatic layout restored.'); },
+  setSlot(k, id) {
+    const a = Assets.get(id); if (!a) return; state.fulltime[k] = id;
+    if (k === 'shot') { state.fulltime.read = null; state.fulltime.fix = {}; this.busy = this.read(a).then(r => { if (state.fulltime.shot === a.id) { state.fulltime.read = r; History.commit(); UI.syncFulltime(); Stage.draw(); } this.busy = null; }); }
+    if (this.hasDesign()) this.compose(); History.commit();
+  },
+  async upload(k, file) {
+    try { const a = await Assets.add(file); this.setSlot(k, a.id); UI.toast(`${k === 'photo' ? 'Photograph' : 'Result screenshot'} added — original preserved.`); return a; }
+    catch (err) { UI.toast(err.message); return null; }
+  },
+};
 const SROLE = Object.freeze({ backdrop: 'st-backdrop', photo: 'st-photo', shade: 'st-shadeBottom', table: 'st-table' });
 const SAUDI_CLUBS = ['hilal', 'nassr', 'nasr', 'al nasr', 'ittihad', 'ittihad jeddah', 'al ittihad jeddah', 'ahli', 'ahli jeddah', 'al ahli jeddah', 'qadsiah', 'qadisiyah', 'al qadisiya', 'al qadsia', 'al qadisiyah fc', 'shabab', 'ettifaq', 'taawoun', 'al taawon', 'al hilal', 'al nassr', 'al ittihad', 'al ahli', 'al qadsiah', 'al qadisiyah', 'al shabab', 'al ettifaq', 'al taawoun', 'al fateh', 'al fayha', 'al feiha', 'al khaleej',
   'al riyadh', 'al okhdood', 'al akhdoud', 'al kholood', 'al hazem', 'al najma', 'neom', 'damac', 'al raed', 'al orobah', 'al wehda', 'al ahli saudi', 'al hilal saudi', 'al nassr saudi', 'al ittihad saudi'];
@@ -3162,7 +3433,7 @@ const Standings = {
   },
   compose() {
     const p = preset(), old = {}; for (const [k, role] of Object.entries(SROLE)) old[k] = this.layer(role);
-    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
+    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st|ft)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
     for (const k of ['backdrop', 'photo', 'shade', 'table']) { const l = plan[k]; if (!l) continue; if (old[k]) l.id = old[k].id; add.push(l); }
     state.layers = [...keep, ...add]; state.footer = 'integrated'; TextLayout.cache.clear(); return plan;
   },
@@ -3298,7 +3569,7 @@ const Profile = {
   },
   compose() {
     const p = preset(), old = {}; for (const [k, role] of Object.entries(PROLE)) old[k] = this.layer(role);
-    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
+    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st|ft)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
     for (const k of ['player', 'accent', 'shadeSide', 'shadeBottom']) { const l = plan[k]; if (!l) continue; if (old[k]) l.id = old[k].id; add.push(l); }
     plan.circles.forEach((l, i) => { const o = old['c' + (i + 1)]; if (o) { l.id = o.id; if (o.type === 'pcircle' && o.assetId === l.assetId) l.zoom = o.zoom; } add.push(l); });
     state.layers = [...keep, ...add]; state.footer = 'integrated'; TextLayout.cache.clear(); return plan;
@@ -3349,7 +3620,7 @@ const HeatMap = {
   },
   compose() {
     const p = preset(), old = {}; for (const [k, role] of Object.entries(HROLE)) old[k] = this.layer(role);
-    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
+    const plan = this.plan(p.w, p.h), keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st|ft)-/.test(typeof l.role === 'string' ? l.role : '')), add = [];
     for (const k of ['player', 'shadeSide', 'shadeBottom', 'medal']) { const l = plan[k]; if (!l) continue;
       if (old[k]) { l.id = old[k].id; if (k === 'medal' && old[k].type === 'hmedal') { l.bgOn = old[k].bgOn; l.tol = old[k].tol; l.zoom = old[k].zoom; } }
       add.push(l); }
@@ -3475,7 +3746,7 @@ const Rating = {
     const p = preset(), old = {};
     for (const [k, role] of Object.entries(RROLE)) old[k] = this.layer(role);
     const plan = this.plan(p.w, p.h);
-    const keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st)-/.test(typeof l.role === 'string' ? l.role : ''));
+    const keep = state.layers.filter(l => !/^(tn|rt|hm|pf|st|ft)-/.test(typeof l.role === 'string' ? l.role : ''));
     const add = [];
     for (const k of ['player', 'shadeSide', 'shadeBottom', 'card', 'medal']) {
       const l = plan[k]; if (!l) continue;
@@ -3586,6 +3857,23 @@ const UI = {
     });
 
     // Transfer News panel
+    // Full-Time Match Result panel
+    document.querySelectorAll('[data-fslot]').forEach(el => {
+      const k = el.dataset.fslot, input = el.querySelector('input[type=file]');
+      el.querySelector('[data-pick]').onclick = () => input.click();
+      input.addEventListener('change', async () => { if (input.files[0]) await FullTime.upload(k, input.files[0]); input.value = ''; });
+      el.querySelector('[data-lib]').addEventListener('change', e => { if (e.target.value) FullTime.setSlot(k, e.target.value); });
+      el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('over'); });
+      el.addEventListener('dragleave', () => el.classList.remove('over'));
+      el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) FullTime.upload(k, f); });
+    });
+    for (const [id, key] of [['#ftHomeName', 'homeName'], ['#ftAwayName', 'awayName'], ['#ftHomeScore', 'homeScore'], ['#ftAwayScore', 'awayScore'], ['#ftStatusText', 'status'], ['#ftHomeScorers', 'homeScorers'], ['#ftAwayScorers', 'awayScorers']]) {
+      $(id).addEventListener('input', e => { state.fulltime.fix[key] = e.target.value; Stage.draw(); UI.syncFulltime(true); });
+      $(id).addEventListener('change', () => History.commit());
+    }
+    $('#btnFtUseRead').onclick = () => { state.fulltime.fix = {}; History.commit(); };
+    $('#btnFtGenerate').onclick = async () => { await Fonts.ready; await FullTime.generate(); };
+    $('#btnFtReset').onclick = () => FullTime.resetLayout();
     // Competition Standings panel
     document.querySelectorAll('[data-sslot]').forEach(el => {
       const k = el.dataset.sslot, input = el.querySelector('input[type=file]');
@@ -3869,14 +4157,15 @@ const UI = {
     $('#btnRedo').disabled = !History.canRedo();
     $('#emptyHint').style.display = state.layers.length ? 'none' : 'flex';
     $('#emptyHint').textContent = state.module === 'transfer' ? 'ADD THE PLAYER PHOTO + BOTH CLUB LOGOS, THEN TAP GENERATE DESIGN'
-      : state.module === 'rating-info' || state.module === 'rating-heat' ? 'ADD THE THREE PICTURES, THEN TAP GENERATE DESIGN' : state.module === 'three-panel' ? 'ADD THE FOUR PICTURES, THEN TAP GENERATE DESIGN' : state.module === 'standings' ? 'ADD THE PHOTO + STANDINGS SCREENSHOT, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
+      : state.module === 'rating-info' || state.module === 'rating-heat' ? 'ADD THE THREE PICTURES, THEN TAP GENERATE DESIGN' : state.module === 'three-panel' ? 'ADD THE FOUR PICTURES, THEN TAP GENERATE DESIGN' : state.module === 'standings' ? 'ADD THE PHOTO + STANDINGS SCREENSHOT, THEN TAP GENERATE DESIGN' : state.module === 'fulltime' ? 'ADD THE PHOTO + RESULT SCREENSHOT, THEN TAP GENERATE DESIGN' : 'UPLOAD AN IMAGE TO START';
     document.querySelectorAll('.module').forEach(b => b.classList.toggle('active', b.dataset.module === state.module));
     $('#transferPanel').hidden = state.module !== 'transfer';
     $('#ratingPanel').hidden = state.module !== 'rating-info';
     $('#heatPanel').hidden = state.module !== 'rating-heat';
     $('#profilePanel').hidden = state.module !== 'three-panel';
     $('#standingsPanel').hidden = state.module !== 'standings';
-    this.syncRating(); this.syncHeat(); this.syncProfile(); this.syncStandings();
+    $('#fulltimePanel').hidden = state.module !== 'fulltime';
+    this.syncRating(); this.syncHeat(); this.syncProfile(); this.syncStandings(); this.syncFulltime();
     this.syncTransfer();
     this.syncFooterWarn();
     const dirty = Saved.dirty();
@@ -3909,6 +4198,27 @@ const UI = {
     $('#btnSwap').disabled = !t.clubA && !t.clubB;
     $('#btnResetLayout').disabled = !Transfer.hasDesign();
     $('#btnGenerate').textContent = Transfer.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
+  },
+  syncFulltime(typing) {
+    const F = state.fulltime, all = Assets.all();
+    document.querySelectorAll('[data-fslot]').forEach(el => {
+      const k = el.dataset.fslot, a = F[k] && Assets.get(F[k]);
+      el.classList.toggle('filled', !!a);
+      const th = el.querySelector('.slot-thumb'), want = a ? a.id : '';
+      if (th.dataset.asset !== want) { th.dataset.asset = want; th.innerHTML = a ? thumbHTML(a) : ({ photo: '1', shot: '2' })[k]; paintThumbs(th); }
+      el.querySelector('.slot-name').textContent = a ? `${a.name} · ${a.w} × ${a.h}` : 'Not chosen';
+      const sl = el.querySelector('[data-lib]'), opts = `<option value="">or use uploaded…</option>` + all.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+      if (sl._o !== opts) { sl.innerHTML = opts; sl._o = opts; } sl.value = ''; sl.disabled = !all.length;
+    });
+    $('#btnFtReset').disabled = !FullTime.hasDesign(); $('#btnFtGenerate').textContent = FullTime.hasDesign() ? 'Generate Design (rebuild)' : 'Generate Design';
+    const D = FullTime.data(), r = F.read;
+    if (!typing) for (const [id, v] of [['#ftHomeName', D.home.name], ['#ftAwayName', D.away.name], ['#ftHomeScore', D.home.score], ['#ftAwayScore', D.away.score], ['#ftStatusText', D.status], ['#ftHomeScorers', D.scorers.home.join('\n')], ['#ftAwayScorers', D.scorers.away.join('\n')]])
+      if (document.activeElement !== $(id)) $(id).value = v == null ? '' : String(v);
+    const miss = F.shot ? FullTime.missing() : [];
+    const st = !F.shot ? 'Upload the two pictures, then tap Generate Design. Nothing needs typing.'
+      : FullTime.busy ? 'Reading Picture 2…' : !r ? 'Picture 2 added.'
+      : (miss.length ? `Needs checking: ${miss.join(', ')}.` : `Read from Picture 2 ✓ ${D.home.name} ${D.home.score} - ${D.away.score} ${D.away.name}`) + (r.issues.length ? ' · ' + r.issues.filter(t => !/club name|score/.test(t) || miss.length).join(' · ') : '');
+    if ($('#ftStatus').textContent !== st) $('#ftStatus').textContent = st;
   },
   syncStandings() {
     const S = state.standings, all = Assets.all();
@@ -4009,7 +4319,7 @@ const UI = {
   },
   syncAssets() {
     const hist = History.referencedAssetIds();
-    const slots = [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds()];
+    const slots = [...Transfer.slotIds(), ...Rating.slotIds(), ...HeatMap.slotIds(), ...Profile.slotIds(), ...Standings.slotIds(), ...FullTime.slotIds()];
     const usage = a => (state.layers.some(l => l.assetId === a.id) || slots.includes(a.id)) ? 'design' : hist.has(a.id) ? 'history' : 'unused';
     const badge = { design: '<span class="badge use">IN DESIGN</span>', history: '<span class="badge hist">IN UNDO HISTORY</span>', unused: '<span class="badge free">UNUSED</span>' };
     const all = Assets.all(), unused = all.filter(a => usage(a) === 'unused');
@@ -4032,7 +4342,7 @@ const UI = {
     const rows = [...state.layers].reverse().map((l, ri) => {
       const a = Layer.isImage(l) && Assets.get(l.assetId), i = state.layers.length - 1 - ri;
       const tile = t => `<div style="width:34px;height:34px;border-radius:5px;background:#F1F2F6;display:flex;align-items:center;justify-content:center;color:${BRAND.navy};font-weight:900;font-size:15px">${t}</div>`;
-      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'accent' ? tile('⟋') : l.type === 'table' && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : (l.type === 'medal' || l.type === 'card' || l.type === 'hmedal' || l.type === 'pcircle') && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : tile('?');
+      const thumb = a ? thumbHTML(a) : l.type === 'text' ? tile('T') : l.type === 'arrow' ? tile('→') : l.type === 'shade' ? tile('◐') : l.type === 'accent' ? tile('⟋') : l.type === 'ftpanel' ? tile('⚽') : l.type === 'table' && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : l.type === 'rating' ? tile('★') : l.type === 'stats' ? tile('≡') : (l.type === 'medal' || l.type === 'card' || l.type === 'hmedal' || l.type === 'pcircle') && Assets.get(l.assetId) ? thumbHTML(Assets.get(l.assetId)) : tile('?');
       return `<div class="layer ${l.id === state.selectedId ? 'sel' : ''} ${l.visible ? '' : 'hidden'}" data-layer="${l.id}">
         ${thumb}
         <div class="lname" title="${esc(l.name)}">${esc(l.name)}</div>
@@ -4194,7 +4504,7 @@ UI.runDiag();         // self-test image loading on this device
 AutoSave.init().then(ok => ok && AutoSave.restore()).catch(() => {}).then(() => UI.runDiag());
 
 // Read-only hook for automated QC tests and future module development.
-window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, StatsOCR, HeatMap, Profile, Standings, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
+window.STUDIO = Object.freeze({ APP, BRAND, PRESETS, MODULES, SCALE, TEXT, ARROW, state, History, Actions, Renderer, Layer, Kinds, TextLayout, BgRemove, Rating, RROLE, Subject, dominantColor, Extract, StatsOCR, HeatMap, Profile, Standings, FullTime, Assets, Stage, Saved, Transfer, HEADLINE_PRESETS, ROLE, safeMargin, ImageLoader, ImageLoadError, Env, UI, Fonts, AutoSave, Sheet, AutoColor });
 })();
 </script>
 </body>
