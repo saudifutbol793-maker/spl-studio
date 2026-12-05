@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPL Studio">
 <meta name="theme-color" content="#101049">
-<title>ALL ABOUT SPL STUDIO · v0.9</title>
+<title>ALL ABOUT SPL STUDIO · v0.9.1</title>
 <style>
 :root{
   --navy:#101049; --gold:#D28149; --white:#FFFFFF;
@@ -241,7 +241,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 <body>
 
 <header class="app">
-  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.9</span></div>
+  <div class="brand"><h1><i class="long">ALL ABOUT </i>SPL <span>STUDIO</span></h1><span class="ver" id="version">Version 0.9.1</span></div>
   <div class="toolbar">
     <button id="btnOpen" title="Open project (Ctrl/⌘+O)">Open</button>
     <button id="btnSave" title="Save project (Ctrl/⌘+S)">Save</button>
@@ -710,7 +710,7 @@ button.big{min-height:52px;font-size:16px;border-radius:12px;width:100%}
 /* =====================================================================
    CONFIG — permanent design system
    ===================================================================== */
-const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.9' };
+const APP = { name: 'ALL ABOUT SPL STUDIO', version: '0.9.1' };
 const BRAND = Object.freeze({ white: '#FFFFFF', navy: '#101049', gold: '#D28149' });
 const FOOTER = Object.freeze({
   segments: ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'],
@@ -1397,7 +1397,7 @@ Kinds.ftpanel = {
     const hasSc = !!(D.scorers.home.length || D.scorers.away.length), nL = Math.max(D.scorers.home.length, D.scorers.away.length);
     for (let z = 1; z >= 0.6; z -= 0.05) {
       const g = { U, z, hasSc, nL, fx0: Math.round(U * 0.028), fx1: W - Math.round(U * 0.028), bottom, f };
-      g.stFs = U * 0.034 * z; g.scoreFs = U * (hasSc ? 0.11 : 0.125) * z; g.logo = U * (hasSc ? 0.13 : 0.15) * z; g.nameFs = U * 0.036 * z; g.scFs = U * 0.029 * z; g.lineH = g.scFs * 1.45;
+      g.stFs = U * 0.036 * z; g.scoreFs = U * (hasSc ? 0.14 : 0.155) * z; g.logo = U * (hasSc ? 0.13 : 0.15) * z; g.nameFs = U * 0.036 * z; g.scFs = U * 0.03 * z; g.lineH = g.scFs * 1.45;
       g.pad = U * 0.014 * z; let y = 0; g.stY = y + g.pad + g.stFs * 0.6; y = D.status ? g.stY + g.stFs * 0.6 : g.pad;
       g.mainY = y + g.logo / 2; y = g.mainY + g.logo / 2; g.nameY = y + g.nameFs * 0.85; y = g.nameY + g.nameFs * 0.6;
       if (hasSc) { g.scY = y + U * 0.016 * z; y = g.scY + nL * g.lineH; }
@@ -1410,13 +1410,13 @@ Kinds.ftpanel = {
     const a = Assets.get(l.assetId), D = FullTime.data(); if (!a || !D) return;
     const g = Kinds.ftpanel.layout(ctx, W, H, D), U = g.U, cx = W / 2, fw = g.fx1 - g.fx0;
     ctx.save();
-    const gr = ctx.createLinearGradient(0, g.top - H * 0.14, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.3, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0.84)');
+    const gr = ctx.createLinearGradient(0, g.top - H * 0.14, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.3, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0.86)');
     ctx.fillStyle = gr; ctx.fillRect(0, g.top - H * 0.14, W, H - g.top + H * 0.14);
     ctx.lineWidth = Math.max(2, U * 0.0024); ctx.strokeStyle = 'rgba(255,255,255,0.92)'; roundRectPath(ctx, g.fx0, g.top, fw, g.bottom - g.top, U * 0.035); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(g.fx0 + fw * 0.045, g.divY, fw * 0.91, Math.max(2, U * 0.0024));
     ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFFFFF';
     const font = (w, z) => `${w} ${z}px ${FONT_UI}`, fit = (t, w0, z, max) => { ctx.font = font(w0, z); const m = ctx.measureText(t).width; return m > max ? z * max / m : z; };
-    if (D.status) { const z = fit(D.status, 600, g.stFs, fw * 0.3); ctx.font = font(600, z); ctx.textAlign = 'center'; ctx.fillText(D.status, cx, g.stY); }
+    if (D.status) { const z = fit(D.status, 600, g.stFs, fw * 0.3); ctx.font = font(600, z); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.textAlign = 'center'; ctx.fillText(D.status, cx, g.stY); }
     // logos (original pixels, uniform scale) and names
     const hx = g.fx0 + fw * 0.21, ax = g.fx1 - fw * 0.21, E = FullTime.logos(a);
     for (const [side, x] of [['home', hx], ['away', ax]]) {
@@ -1426,11 +1426,11 @@ Kinds.ftpanel = {
     // score: big numbers, smaller hyphen
     if (D.home.score != null && D.away.score != null) {
       let sf = g.scoreFs; ctx.font = font(700, sf);           // keep the score clear of both logos
-      const room = (ax - hx) / 2 - g.logo * 0.7 - U * 0.04, need = sf * 0.5 + Math.max(ctx.measureText(String(D.home.score)).width, ctx.measureText(String(D.away.score)).width);
+      const room = (ax - hx) / 2 - g.logo * 0.68 - U * 0.035, need = sf * 0.5 + Math.max(ctx.measureText(String(D.home.score)).width, ctx.measureText(String(D.away.score)).width);
       if (need > room) sf *= room / need;
-      const gap = sf * 0.5; ctx.font = font(700, sf); ctx.textAlign = 'right'; ctx.fillText(String(D.home.score), cx - gap, g.mainY + sf * 0.04);
+      const gap = sf * 0.42; ctx.font = font(800, sf); ctx.textAlign = 'right'; ctx.fillText(String(D.home.score), cx - gap, g.mainY + sf * 0.04);
       ctx.textAlign = 'left'; ctx.fillText(String(D.away.score), cx + gap, g.mainY + sf * 0.04);
-      ctx.font = font(700, sf * 0.62); ctx.textAlign = 'center'; ctx.fillText('-', cx, g.mainY);
+      ctx.font = font(800, sf * 0.6); ctx.textAlign = 'center'; ctx.fillText('-', cx, g.mainY);
     }
     // scorers under their teams + small ball icon
     if (g.hasSc) {
@@ -2217,7 +2217,16 @@ const Renderer = {
   },
   drawFooter(ctx, W, H, style = 'band', textColor = BRAND.navy) {
     const f = this.footerLayout(ctx, W, H);
-    if (style === 'framed') { f.bandTop = FTFrame.footerTop(W, H, f); textColor = BRAND.white; }   // inside the result frame
+    if (style === 'framed') {                      // inside the result frame: compact bold system type, gold separators
+      const top = FTFrame.footerTop(W, H, f), U = FTFrame.U(W, H), segs = ['ALL ABOUT SPL', 'HOME OF SAUDI FOOTBALL', '@SAUDIFUTBOL'];
+      let fs = U * 0.022; const sepGap = () => fs * 1.1, meas = () => { ctx.font = `700 ${fs}px ${FONT_UI}`; return segs.reduce((t2, g2) => t2 + ctx.measureText(g2).width, 0) + 2 * (2 * sepGap() + Math.max(2, fs * 0.12)); };
+      while (meas() > (W - 2 * U * 0.028) * 0.9 && fs > 8) fs -= 0.5;
+      const cy = top + f.bandH * 0.55; let x = (W - meas()) / 2;
+      ctx.save(); ctx.font = `700 ${fs}px ${FONT_UI}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      segs.forEach((g2, i) => { ctx.fillStyle = BRAND.white; ctx.fillText(g2, x, cy); x += ctx.measureText(g2).width;
+        if (i < segs.length - 1) { x += sepGap(); ctx.fillStyle = BRAND.gold; ctx.fillRect(Math.round(x), Math.round(cy - fs * 0.62), Math.max(2, fs * 0.12), Math.round(fs * 1.24)); x += Math.max(2, fs * 0.12) + sepGap(); } });
+      ctx.restore(); f.bandTop = top; return f;
+    }
     ctx.save();
     if (style === 'band') {                        // classic: white strip keeps the footer readable over any image
       ctx.fillStyle = BRAND.white;
@@ -3278,13 +3287,25 @@ const FullTime = {
       while (st.length) { const j = st.pop(), x = j % w, y = (j / w) | 0; c.n++; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y);
         for (const k of [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j >= w ? j - w : -1, j < w * h - w ? j + w : -1]) if (k >= 0 && on[k] && lab[k] < 0) { lab[k] = comps.length; st.push(k); } }
       comps.push(c); }
+    // Root cause of missing logos: thin, outline or multi-part logos (e.g. red line marks) have no single large connected
+    // part. Parts closer than ~1% of the width are grouped first, then the group is cut at empty rows so names below drop off.
+    const r = Math.max(2, Math.round(w * 0.009)), dil = new Uint8Array(w * h), rowRun = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) { let last = -1e9; for (let x = 0; x < w; x++) { if (on[y * w + x]) last = x; rowRun[y * w + x] = x - last <= r ? 1 : 0; } last = 1e9; for (let x = w - 1; x >= 0; x--) { if (on[y * w + x]) last = x; if (last - x <= r) rowRun[y * w + x] = 1; } }
+    for (let x = 0; x < w; x++) { let last = -1e9; for (let y = 0; y < h; y++) { if (rowRun[y * w + x]) last = y; if (y - last <= r) dil[y * w + x] = 1; } last = 1e9; for (let y = h - 1; y >= 0; y--) { if (rowRun[y * w + x]) last = y; if (last - y <= r) dil[y * w + x] = 1; } }
+    const glab = new Int32Array(w * h).fill(-1), groups = [];
+    for (let i = 0; i < w * h; i++) { if (!dil[i] || glab[i] >= 0) continue; const st = [i], gx = []; glab[i] = groups.length;
+      while (st.length) { const j = st.pop(), x = j % w; if (on[j]) gx.push(j); for (const k of [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j >= w ? j - w : -1, j < w * h - w ? j + w : -1]) if (k >= 0 && dil[k] && glab[k] < 0) { glab[k] = groups.length; st.push(k); } }
+      if (!gx.length) { groups.push(null); continue; }
+      // split at empty rows; keep the tallest band (the logo, not a club name underneath)
+      const ys = new Map(); let x0 = w, x1 = 0; for (const j of gx) { const y = (j / w) | 0, x = j % w; ys.set(y, 1); }
+      const yl = [...ys.keys()].sort((p, q) => p - q), bands = []; for (const y of yl) { const b2 = bands[bands.length - 1]; if (b2 && y - b2[1] <= Math.max(2, r * 0.6)) b2[1] = y; else bands.push([y, y]); }
+      const tb = bands.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0]; let y0 = tb[0], y1 = tb[1], n = 0;
+      for (const j of gx) { const y = (j / w) | 0, x = j % w; if (y < y0 || y > y1) continue; x0 = Math.min(x0, x); x1 = Math.max(x1, x); n++; }
+      groups.push({ x0, x1, y0, y1, n }); }
     const pick = side => {
-      const inSide = c => { const mx = (c.x0 + c.x1) / 2; return side === 'home' ? mx < w * 0.4 : mx > w * 0.6; };
-      const big = comps.filter(c => inSide(c) && (c.x1 - c.x0) > w * 0.06 && (c.y1 - c.y0) > h * 0.06 && (c.y1 - c.y0) < h * 0.7).sort((p, q) => (q.x1 - q.x0) * (q.y1 - q.y0) - (p.x1 - p.x0) * (p.y1 - p.y0))[0];
-      if (!big) return null;
-      let b = { ...big }, grew = true; const near = w * 0.02;
-      while (grew) { grew = false; for (const c of comps) { if (c === big || !inSide(c) || c.n < 3) continue; const inside = c.x0 >= b.x0 - near && c.x1 <= b.x1 + near && c.y0 >= b.y0 - near && c.y1 <= b.y1 + near;
-        const tiny = (c.x1 - c.x0) < (big.x1 - big.x0) * 0.9; if (inside && tiny && (c.x0 < b.x0 || c.x1 > b.x1 || c.y0 < b.y0 || c.y1 > b.y1)) { b = { x0: Math.min(b.x0, c.x0), y0: Math.min(b.y0, c.y0), x1: Math.max(b.x1, c.x1), y1: Math.max(b.y1, c.y1) }; grew = true; } } }
+      const cand = groups.filter(g => { if (!g) return false; const gw = g.x1 - g.x0 + 1, gh = g.y1 - g.y0 + 1, mx = (g.x0 + g.x1) / 2;
+        return (side === 'home' ? mx < w * 0.42 : mx > w * 0.58) && gh > h * 0.07 && gh < h * 0.75 && gw > w * 0.035 && gw / gh > 0.3 && gw / gh < 2.4; });
+      const b = cand.sort((p, q) => (q.x1 - q.x0) * (q.y1 - q.y0) - (p.x1 - p.x0) * (p.y1 - p.y0))[0]; if (!b) return null;
       return { canvas: e.canvas, x: Math.max(0, b.x0 * s - s), y: Math.max(0, b.y0 * s - s), w: Math.min(W, (b.x1 + 2) * s) - Math.max(0, b.x0 * s - s), h: Math.min(H, (b.y1 + 2) * s) - Math.max(0, b.y0 * s - s) };
     };
     const out = { home: pick('home'), away: pick('away') }; this.logoCache.set(a.id, out); return out;
@@ -3322,16 +3343,46 @@ const FullTime = {
       const soft1 = prep(S1, false), crops = {};
       const reread = async ln => {                 // one text segment, read alone at two scales (single-line mode)
         await wk.setParameters({ tessedit_pageseg_mode: '7' }); const outs = [];
-        for (const [hard2, f] of [[true, 70], [true, 100]]) { const hh = ln.y1 - ln.y0, S = clamp(f / hh, 1, 6), px = hh * 0.35, x0 = Math.max(0, ln.x0 - px), y0 = Math.max(0, ln.y0 - px), w = Math.min(W, ln.x1 + px) - x0, h = Math.min(H, ln.y1 + px) - y0;
-          const key = hard2 + '|' + S; const img = crops[key] || (crops[key] = prep(S, hard2)); const c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S);
-          c.getContext('2d').drawImage(img, x0 * S, y0 * S, w * S, h * S, 0, 0, c.width, c.height); const r = await wk.recognize(c);
+        for (const [hard2, f] of [[true, 60], [true, 80], [true, 110]]) { const hh = ln.y1 - ln.y0, S = clamp(f / hh, 1, 6), px = hh * 0.35, x0 = Math.max(0, ln.x0 - px), y0 = Math.max(0, ln.y0 - px), w = Math.min(W, ln.x1 + px) - x0, h = Math.min(H, ln.y1 + px) - y0;
+          const key = hard2 + '|' + S; const img = crops[key] || (crops[key] = prep(S, hard2)), M2 = Math.round(hh * S * 0.6); const c = document.createElement('canvas'); c.width = Math.round(w * S) + 2 * M2; c.height = Math.round(h * S) + 2 * M2;
+          const cx2 = c.getContext('2d'); cx2.fillStyle = '#fff'; cx2.fillRect(0, 0, c.width, c.height); cx2.drawImage(img, x0 * S, y0 * S, w * S, h * S, M2, M2, c.width - 2 * M2, c.height - 2 * M2);; const r = await wk.recognize(c);   // white margin: text never touches the edge
           outs.push({ c2: c, words: (r.data.words || []).map(q => ({ t: q.text.replace(/[‘’`´"”“″°º]/g, "'").replace(/''/g, "'"), x: q.bbox.x0, y: q.bbox.y0, w: q.bbox.x1 - q.bbox.x0, h: q.bbox.y1 - q.bbox.y0 })), t: (r.data.text || '').replace(/[‘’`´"”“″°º]/g, "'").replace(/''/g, "'").replace(/\s+/g, ' ').trim(), c: r.data.confidence }); }
         await wk.setParameters({ tessedit_pageseg_mode: '3' });
-        if (!(outs[0].t && outs[0].t === outs[1].t && Math.min(outs[0].c, outs[1].c) >= 55)) return null;
-        return outs[1].words.every(q => StatsOCR.digitsOk(outs[1].c2, 1, { x: 0, y: 0 }, q)) ? outs[0].t : null; };   // minutes: digit shapes checked too
+        // up to five independent readings (whole-image soft pass, whole-image hard pass, three single-line crops): at least two must agree
+        const bq = B.find(q => Math.abs((q.y0 + q.y1) / 2 - (ln.y0 + ln.y1) / 2) < (ln.y1 - ln.y0) * 0.6 + 4 && Math.abs((q.x0 + q.x1) / 2 - (ln.x0 + ln.x1) / 2) < W * 0.04);
+        const cands = [...outs.filter(o => o.c >= 55).map(o => o.t), ln.c >= 40 ? ln.t : null, bq && bq.c >= 40 ? bq.t : null].filter(Boolean);
+        const letters = t => t.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
+        const order = [...new Set(cands)].sort((p2, q2) => cands.filter(u => u === q2).length - cands.filter(u => u === p2).length);
+        for (const best of order) {
+          // whole text agreed by two readings, or: letters agreed by two readings and every digit confirmed by its shape
+          if (cands.filter(u => u === best).length < 2 && cands.filter(u => letters(u) === letters(best)).length < 2) continue;
+        let host = outs.find(o => o.t === best);
+        if (!host) { const hh = ln.y1 - ln.y0, S = clamp(110 / hh, 1, 6), px = hh * 0.35, x0 = Math.max(0, ln.x0 - px), y0 = Math.max(0, ln.y0 - px), w = Math.min(W, ln.x1 + px) - x0, h = Math.min(H, ln.y1 + px) - y0;
+          const img = crops['true|' + S] || (crops['true|' + S] = prep(S, true)), M2 = Math.round(hh * S * 0.6), c = document.createElement('canvas'); c.width = Math.round(w * S) + 2 * M2; c.height = Math.round(h * S) + 2 * M2;
+          const cx2 = c.getContext('2d'); cx2.fillStyle = '#fff'; cx2.fillRect(0, 0, c.width, c.height); cx2.drawImage(img, x0 * S, y0 * S, w * S, h * S, M2, M2, c.width - 2 * M2, c.height - 2 * M2);
+          // word boxes for the agreed text: split the line image into words by the agreed text (digit check needs word boxes) — use whole-pass words scaled into this crop
+          const ws = (bq && bq.t === best ? bq.words : ln.words).map(q => ({ t: q.t.replace(/[‘’`´"”“″°º]/g, "'").replace(/''/g, "'"), x: M2 + (q.x - x0) * S, y: M2 + (q.y - y0) * S, w: q.w * S, h: q.h * S }));
+          host = { c2: c, words: ws, t: best, c: 99 }; }
+        const o0 = { ...host, t: best }, o1 = host;
+        if (!o1.words.every(q => StatsOCR.digitsOk(o1.c2, 1, { x: 0, y: 0 }, q))) continue;   // minutes: digit shapes checked too
+        const comps = (cv, thr) => { const x = cv.getContext('2d', { willReadFrequently: true }), w2 = cv.width, h2 = cv.height, d2 = x.getImageData(0, 0, w2, h2).data, onn = new Uint8Array(w2 * h2), seen = new Uint8Array(w2 * h2); let n = 0;
+          for (let i = 0; i < w2 * h2; i++) onn[i] = d2[i * 4] < thr; for (let i = 0; i < w2 * h2; i++) { if (!onn[i] || seen[i]) continue; let sz = 0; const st2 = [i]; seen[i] = 1;
+            while (st2.length) { const j = st2.pop(), X = j % w2, Y = (j / w2) | 0; sz++; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k2 = (Y + dy) * w2 + X + dx; if (X + dx >= 0 && X + dx < w2 && Y + dy >= 0 && Y + dy < h2 && onn[k2] && !seen[k2]) { seen[k2] = 1; st2.push(k2); } } }
+            if (sz > 6) n++; } return n; };
+        const rc = document.createElement('canvas'); rc.width = Math.round(o0.t.length * 70 + 40); rc.height = 140; const rx = rc.getContext('2d'); rx.fillStyle = '#fff'; rx.fillRect(0, 0, rc.width, rc.height);
+        rx.fillStyle = '#000'; rx.font = `600 90px Arial, ${FONT_UI}`; rx.textBaseline = 'middle'; rx.fillText(o0.t, 20, 72);
+          if (comps(o1.c2, 128) === comps(rc, 128)) return best;
+        }
+        return null; };   // letter shapes: e.g. a dropped accent (ñ → n) is caught
       // score: centre area between the logos, read digits-only at two scales; shapes checked independently
       const ly0 = L && (L.home || L.away) ? Math.min(...[L.home, L.away].filter(Boolean).map(q => q.y)) : H * 0.1, ly1 = L && (L.home || L.away) ? Math.max(...[L.home, L.away].filter(Boolean).map(q => q.y + q.h)) : H * 0.6;
       const box = { x: Math.round(W * 0.28), y: Math.max(0, Math.round(ly0 - (ly1 - ly0) * 0.15)), w: Math.round(W * 0.44), h: Math.min(H, Math.round((ly1 - ly0) * 1.3)) };
+      {                                          // narrow to the tallest text band in the centre (the score), excluding status lines
+        const x0 = box.x, x1 = box.x + box.w, prof = []; for (let y = box.y; y < Math.min(H, box.y + box.h); y++) { let n = 0; for (let x = x0; x < x1; x += 2) { const o = (y * W + x) * 4, al = e.removed ? src[o + 3] / 255 : 1; if (al * Math.hypot(src[o] - bg[0], src[o + 1] - bg[1], src[o + 2] - bg[2]) > 60) n++; } prof.push(n); }
+        const bands = []; prof.forEach((n, i) => { if (n > 0) { const b2 = bands[bands.length - 1]; if (b2 && i - b2[1] <= 2) b2[1] = i; else bands.push([i, i]); } });
+        const tall = bands.sort((p2, q2) => (q2[1] - q2[0]) - (p2[1] - p2[0]))[0];
+        if (tall && tall[1] - tall[0] > 8) { const hh = tall[1] - tall[0], yy = box.y + tall[0]; box.y = Math.max(0, Math.round(yy - hh * 0.2)); box.h = Math.round(hh * 1.4); }
+      }
       await wk.setParameters({ tessedit_char_whitelist: '0123456789-–:', tessedit_pageseg_mode: '7' });
       const readScore = async (soft, S) => { const img = prep(S, !soft), c = document.createElement('canvas'); c.width = Math.round(box.w * S); c.height = Math.round(box.h * S);
         c.getContext('2d').drawImage(img, box.x * S, box.y * S, box.w * S, box.h * S, 0, 0, c.width, c.height); const r = await wk.recognize(c);
@@ -3347,14 +3398,15 @@ const FullTime = {
       } else res.issues.push('score not read reliably');
       const scoreY = sl ? sl.y0 : H * 0.3, scoreB = sl ? sl.y1 : H * 0.4;
       // status heading: centred line above the score with a known wording
-      const st = A.filter(ln => mid(ln) > W * 0.3 && mid(ln) < W * 0.7 && ln.y1 <= scoreY + 2 && STATUS_RE.test(ln.t)).pop();
+      const st = A.filter(ln => mid(ln) > W * 0.3 && mid(ln) < W * 0.7 && STATUS_RE.test(ln.t)).sort((p2, q2) => Math.abs(p2.y0 - scoreY) - Math.abs(q2.y0 - scoreY))[0];   // above or below the score
       if (st && ok(st)) res.status = st.t;
       // names (first text line under each logo) and scorers (following lines on that side)
       for (const side of ['home', 'away']) {
         const lg = L && L[side], inSide = ln => side === 'home' ? mid(ln) < W * 0.5 : mid(ln) > W * 0.5;
         const below = A.filter(ln => inSide(ln) && ln.y0 > (lg ? lg.y + lg.h * 0.8 : scoreB) - 2 && !/^\d{1,2}$/.test(ln.t)).sort((p, q) => p.y0 - q.y0);
         const nm = below.find(ln => (!lg || Math.abs(mid(ln) - (lg.x + lg.w / 2)) < W * 0.15) && /[A-Za-z]/.test(ln.t) && !/\d/.test(ln.t));
-        if (nm && ok(nm) && /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.\- ]{1,40}$/.test(nm.t)) res[side].name = nm.t; else res.issues.push(`${side} club name not read reliably`);
+        const nmT = nm && ok(nm, 60) ? await reread(nm) : null;
+        if (nmT && /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.\- ]{1,40}$/.test(nmT)) res[side].name = nmT; else res.issues.push(`${side} club name not read reliably`);
         const rest = nm ? below.filter(ln => ln.y0 > nm.y1 && !/^(all about|home of)/i.test(ln.t)) : [];
         const scl = rest.filter(ln => /\d/.test(ln.t) || /[A-Za-z]{3,}/.test(ln.t));
         if (!scl.length) { res[side].scorersOk = true; continue; }
@@ -3366,15 +3418,24 @@ const FullTime = {
         const n = res[side].scorers.join(' ').match(/\d{1,3}'(?:\+\d{1,2}')?/g), sc = res[side].score;
         if (res[side].scorers.length && sc != null && (n ? n.length : 0) !== sc) { res[side].scorers = []; res[side].scorersOk = false; res.issues.push(`${side} scorers do not add up to the score — check under "Check / correct"`); }
       }
-    } catch (_) { res.issues.push('text reading failed'); }
+    } catch (err) { res.issues.push('text reading failed'); }
     finally { try { await wk.terminate(); } catch (_) {} }
     return res;
   },
+  subjectTop(a, est) {                           // first row with clear detail in the player's column (sharp subject vs soft background)
+    const S = 160 / Math.max(a.w, a.h), w = Math.max(8, Math.round(a.w * S)), h = Math.max(8, Math.round(a.h * S)), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(a.img, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data;
+    const cx = est ? est.x : 0.5, hw = est ? Math.max(0.1, est.half) : 0.2, x0 = Math.max(1, Math.round((cx - hw) * w)), x1 = Math.min(w - 1, Math.round((cx + hw) * w)), e = [];
+    for (let y = 0; y < h - 1; y++) { let n = 0; for (let X = x0; X < x1; X++) { const o = (y * w + X) * 4, o2 = o + 4, o3 = o + w * 4; n += Math.abs(d[o] - d[o2]) + Math.abs(d[o + 1] - d[o3 + 1]); } e.push(n / (x1 - x0)); }
+    const mx = Math.max(...e); if (!mx) return null; const t = e.findIndex(v => v > mx * 0.3); return t < 0 ? null : t / h;
+  },
   plan(W, H) {
     const F = state.fulltime, pa = F.photo && Assets.get(F.photo), sa = F.shot && Assets.get(F.shot), out = {};
-    if (pa) { const sc = Math.max(W / pa.w, H / pa.h), est = Subject.find(pa), w = pa.w * sc;
+    if (pa) { const sc = Math.max(W / pa.w, H / pa.h), est = Subject.find(pa), w = pa.w * sc, ph = pa.h * sc;
       const l = Layer.create(pa, { role: FROLE.photo, name: 'Photo — ' + pa.name, cover: true, enhance: true });
-      l.scale = Layer.clampScale(l, sc); l.x = clamp(W / 2 - (est ? est.x : 0.5) * w, W - w, 0); l.y = 0; out.photo = l; }
+      l.scale = Layer.clampScale(l, sc); l.x = clamp(W / 2 - (est ? est.x : 0.5) * w, W - w, 0); l.y = 0;
+      if (ph > H + 2) { const top = this.subjectTop(pa, est); if (top != null) l.y = Math.round(clamp(-(top * ph - H * 0.06), H - ph, 0)); }
+      out.photo = l; }
     if (sa) out.panel = { id: uid('l'), type: 'ftpanel', role: FROLE.panel, assetId: sa.id, name: 'Match result panel', x: 0, y: 0, visible: true };
     return out;
   },
